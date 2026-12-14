@@ -8,13 +8,20 @@ Arnés de caracterización (ADR-016): levanta el legado en un compose aislado (`
 
 ## Comandos
 
-- Pendiente (T9): `task legado:up`, `task legado:test`.
-- `gitleaks detect` — escaneo de secretos.
+- `task legado:snapshot [SRC=dump|local]` — snapshot en el volumen `sv-legado-snapshot` (`local` = `mysqldump` de solo lectura, R12).
+- `task legado:up` / `legado:down` / `legado:down:volumes` / `legado:logs -- gateway` — ciclo de vida de `legado-ref`.
+- `task legado:test [ESC=<componente>/<nombre>] [ACTUALIZAR=1]` — escenarios contra `golden/` (ACTUALIZAR reescribe).
+- `task legado:verificar` — pruebas de T9: humo ×2 = mismo dorado, `git status` del legado limpio, `MySQL80` sin escrituras.
+- `task test` (unitarias; una sola: `task test -- -run TestCorrer ./internal/ejecutor`), `task lint` (golangci-lint en contenedor), `task secretos` (gitleaks).
 
 ## Arquitectura
 
-- Pendiente (T9): compose `legado-ref`, escenarios, normalizadores, `task legado:up` / `legado:test`.
+- `compose.legado-ref.yaml`: MySQL 8.0.28 + security/backend/gateway construidos con los `Dockerfile` del legado. Red `sv-legado-ref` interna; solo el gateway se publica en `127.0.0.1:${SV_LEGADO_PORT}`. El servicio `cli` (perfil `herramientas`) crea el snapshot y lee contadores del `MySQL80`.
+- `cmd/arnes` (Go): `snapshot`, `restaurar`, `probar`, `verificar`. `internal/`: `config` (entorno), `legado` (lee `application.properties` en runtime), `legadoref` (docker compose exec/run), `escenario` (YAML), `ejecutor` (HTTP con deadline), `normalizar`, `dorado`.
+- `escenarios/<componente>/<nombre>.yaml` → `golden/<componente>/<nombre>.json`. Formato en `README.md`.
 - Solo lectura sobre `../../Java-Backend`, `../../Angular-Frontend` y `../../bd`. No escribir en el MySQL local del host (MySQL80:3306).
+- Los dorados no llevan secretos: los tokens se reemplazan por `<TOKEN>` y el arnés falla si aparece un valor sensible conocido. Las peticiones no se graban.
+- Cuando un escenario registra un bug conocido del legado, anotar `decision_v2` (corregir o preservar) con la referencia.
 
 ## Reglas de oro
 

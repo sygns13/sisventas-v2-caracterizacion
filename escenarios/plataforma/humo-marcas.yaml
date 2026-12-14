@@ -1,0 +1,29 @@
+# Humo del arnés (01-plataforma T9): token del usuario de prueba → GET /api/backend/marcas → dorado.
+nombre: humo-marcas
+descripcion: >-
+  El gateway legado entrega un token (password grant con el cliente leído en runtime del legado) y el
+  backend lista las marcas de la empresa del token (paginado por defecto del legado: page=0, size=5).
+referencias:
+  - 01-plataforma/tasks.md T9
+  - 00-evaluacion/backend.md (MarcaController, SetClaims → empresa del token)
+pasos:
+  - nombre: listar-marcas
+    metodo: GET
+    ruta: /api/backend/marcas
+    estado: 200
+  - nombre: listar-marcas-pagina-2
+    metodo: GET
+    ruta: /api/backend/marcas?page=1&size=5
+    estado: 200
+  - nombre: sin-token
+    metodo: GET
+    ruta: /api/backend/marcas
+    auth: ninguna
+    estado: 401
+verificaciones:
+  - nombre: marcas-por-empresa
+    sql: SELECT empresa_id, borrado, COUNT(*) AS total FROM marcas GROUP BY empresa_id, borrado ORDER BY empresa_id, borrado
+normalizar:
+  claves:
+    # El 401 del gateway legado (AuthException) devuelve LocalDateTime.now() serializado por campos
+    timestamp: <FECHA>
