@@ -1,0 +1,72 @@
+# 02-identidad T1, escenario 5: usuario con activo != 1 → login rechazado.
+nombre: login-usuario-inactivo
+descripcion: >-
+  El usuario de prueba crea un usuario sintético (POST /api/backend/users), que inicia sesión. Se desactiva
+  con GET /api/backend/users/altabaja/{id}/0 (activo = 0) y su login se rechaza (UserDetails con
+  enabled = false). El access token emitido antes de desactivarlo sigue sirviendo en /api/backend hasta que
+  vence: el gateway solo consulta oauth_access_token.
+referencias:
+  - 02-identidad/tasks.md T1 (escenario 5)
+  - 02-identidad/requirements.md §3 L5
+  - Java-Backend/sisventas-security/src/main/java/com/bcs/security/service/impl/UserDetailServiceImpl.java:48
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/controller/UserController.java:191-205
+decision_v2: >-
+  Preservar: usuario deshabilitado en el IdP no inicia sesión (02-identidad L5). Corregir: deshabilitarlo
+  termina sus sesiones y su refresh deja de servir; el access token vigente vence en 10 min como máximo
+  (IDN-NF1).
+pasos:
+  - nombre: crear-usuario
+    metodo: POST
+    ruta: /api/backend/users
+    cuerpo:
+      name: sv-inactivo
+      email: sv-inactivo@ejemplo.test
+      password: "{{clave_prueba}}"
+      tipoUser: {id: 7}
+      datos: {nombres: Prueba, apellidoPaterno: Inactivo, documento: "00000005", tipoDocumento: {id: 2}}
+    estado: 201
+    capturar: {id_usuario: id}
+  - nombre: login-activo
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: sv-inactivo, password: "{{clave_prueba}}"}
+    estado: 200
+    capturar: {access: access_token}
+  - nombre: desactivar
+    metodo: GET
+    ruta: /api/backend/users/altabaja/{{id_usuario}}/0
+    estado: 200
+  - nombre: login-inactivo
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: sv-inactivo, password: "{{clave_prueba}}"}
+    estado: 400
+  - nombre: token-previo-sigue-sirviendo
+    metodo: GET
+    ruta: /api/backend/marcas?page=0&size=1
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access}}"}
+    estado: 200
+verificaciones:
+  - nombre: estado-usuario
+    sql: SELECT name, tipo_user_id, empresa_id, activo, borrado FROM users WHERE name = 'sv-inactivo'
+normalizar:
+  claves:
+    password: <HASH>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    expires_in: <SEGUNDOS>
+    auth_level_1: <TIPO_USER_ID>
+    auth_level_2: <EMPRESA_ID>
+    auth_level_3: <USER_ID>
+    user_email: <EMAIL>
+    company_doc: <RUC>
+    company_name: <RAZON_SOCIAL>
+    user_type_doc_id: <TIPO_DOC_ID>
+    user_type_doc_desc: <TIPO_DOC>
+    user_doc: <DOCUMENTO>
+    user_names: <NOMBRES>
+    user_last_name_1: <APELLIDO>
+    user_last_name_2: <APELLIDO>

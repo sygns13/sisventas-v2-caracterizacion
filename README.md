@@ -30,6 +30,7 @@ task test / task lint / task secretos
 ```
 escenarios/<componente>/<nombre>.yaml ──► arnes probar ──► golden/<componente>/<nombre>.json
                                            │ 1. restaura el snapshot (y la clave del usuario de prueba)
+                                           │    + `preparacion` del escenario, si tiene (SQL en la copia)
                                            │ 2. token: POST /api/security/oauth/token (cliente leído en runtime)
                                            │ 3. pasos HTTP contra el gateway (127.0.0.1:SV_LEGADO_PORT)
                                            │ 4. verificaciones SQL de solo lectura en el MySQL legado-ref
@@ -40,7 +41,7 @@ escenarios/<componente>/<nombre>.yaml ──► arnes probar ──► golden/<c
 - **Legado sin modificar.** Las imágenes se construyen con los `Dockerfile` del legado tal cual (contexto de solo lectura). La configuración se pasa por entorno (`SPRING_DATASOURCE_*`, `ZUUL_ROUTES_*`), como en su compose de producción.
 - **Secretos.** El client id y el secreto OAuth, y las credenciales del `MySQL80` (solo para la verificación), se leen en runtime de `Java-Backend/sisventas-security/src/main/resources/application.properties` y no se escriben en disco. El MySQL del contenedor usa una clave nueva de `.env`. El snapshot (hashes y tokens del legado, P-SEG-11) vive solo en el volumen `sv-legado-snapshot`.
 - **Usuario de prueba.** En la copia restaurada, el hash de `SV_LEGADO_USUARIO_PRUEBA` (por defecto `admin2`, empresa 1) se reemplaza por `bcrypt(SV_LEGADO_CLAVE_PRUEBA)`. El dump original no cambia.
-- **Dorados.** Guardan solo respuestas (estado y cuerpo) y filas de las verificaciones, en JSON con claves ordenadas. Los tokens (`access_token`, `refresh_token`, `jti` y cualquier JWT) se reemplazan siempre por `<TOKEN>`. Cada escenario agrega sus reglas en `normalizar`. Si el resultado contiene la clave de prueba, el secreto del cliente o un token, la ejecución falla.
+- **Dorados.** Guardan solo respuestas (estado y cuerpo) y filas de las verificaciones, en JSON con claves ordenadas. Los tokens (`access_token`, `refresh_token`, `jti` y cualquier JWT) se reemplazan siempre por `<TOKEN>`. Cada escenario agrega sus reglas en `normalizar`. Si el resultado contiene la clave de prueba, su hash de preparación, el secreto del cliente o un token, la ejecución falla.
 
 ## Formato de escenario
 
@@ -49,6 +50,12 @@ nombre: humo-marcas                 # igual al nombre del archivo
 descripcion: …
 referencias: [01-plataforma/tasks.md T9]
 decision_v2: …                      # si caracteriza un bug: corregir o preservar, con referencia
+preparacion:                        # opcional (R117): datos que el legado no deja crear por API
+  - nombre: empresa-2
+    sql: |                          # escritura SOLO en la copia legado-ref, tras restaurar y antes del token
+      INSERT INTO empresas (id, razonsocial, activo, borrado) VALUES (2, 'X', 1, 0);
+      INSERT INTO users (name, password, …) VALUES ('sv-x', '{{hash_clave_prueba}}', …);
+      # variables: usuario_prueba, hash_clave_prueba (bcrypt de la clave de prueba). Sin USE, GRANT, usuarios, bases ni archivos
 pasos:
   - nombre: crear
     metodo: POST                    # GET POST PUT DELETE PATCH
@@ -60,6 +67,19 @@ pasos:
   - nombre: leer
     metodo: GET
     ruta: /api/backend/marcas/{{id_marca}}   # variables: capturadas, usuario_prueba, clave_prueba
+    estado: 200
+  - nombre: login-otro-usuario      # login como otro usuario: capturar el token y mandarlo como cabecera
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: sv-x, password: "{{clave_prueba}}"}
+    estado: 200
+    capturar: {access_x: access_token}   # se captura el valor real; en el dorado queda <TOKEN>
+  - nombre: como-otro-usuario
+    metodo: GET
+    ruta: /api/backend/marcas
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access_x}}"}
     estado: 200
 verificaciones:                     # una sentencia SELECT/SHOW/WITH
   - nombre: total

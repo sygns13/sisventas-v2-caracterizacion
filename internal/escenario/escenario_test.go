@@ -48,6 +48,19 @@ func TestCargarValido(t *testing.T) {
 	}
 }
 
+func TestCargarConPreparacion(t *testing.T) {
+	dir := t.TempDir()
+	y := strings.Replace(valido, "pasos:", "preparacion:\n  - nombre: empresa-2\n    sql: |\n      INSERT INTO empresas (id) VALUES (2);\n      INSERT INTO users (id, password) VALUES (9, '{{hash_clave_prueba}}');\npasos:", 1)
+	escribir(t, dir, "plataforma/humo", y)
+	e, err := Cargar(dir, "plataforma/humo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(e.Preparacion) != 1 || e.Preparacion[0].Nombre != "empresa-2" || !strings.Contains(e.Preparacion[0].SQL, "users") {
+		t.Fatalf("preparación inesperada: %+v", e.Preparacion)
+	}
+}
+
 func TestCargarRechazaIDFueraDeEscenarios(t *testing.T) {
 	for _, id := range []string{"../x/humo", "plataforma/../../x", "a/b/c", "Plataforma/Humo"} {
 		if _, err := Cargar(t.TempDir(), id); err == nil || !strings.Contains(err.Error(), "<componente>/<nombre>") {
@@ -58,13 +71,17 @@ func TestCargarRechazaIDFueraDeEscenarios(t *testing.T) {
 
 func TestCargarInvalido(t *testing.T) {
 	casos := map[string]struct{ yaml, espera string }{
-		"campo desconocido": {strings.Replace(valido, "descripcion:", "descripción:", 1), "not found"},
-		"sql de escritura":  {strings.Replace(valido, "SELECT COUNT(*) AS total FROM marcas", "DELETE FROM marcas", 1), "solo una sentencia"},
-		"dos sentencias":    {strings.Replace(valido, "FROM marcas", "FROM marcas; DROP TABLE marcas", 1), "solo una sentencia"},
-		"sin estado":        {strings.Replace(valido, "    estado: 200\n", "", 1), "estado HTTP"},
-		"ruta fuera de api": {strings.Replace(valido, "/api/backend/marcas", "/actuator", 1), "/api/"},
-		"auth inválido":     {strings.Replace(valido, "    estado: 200", "    estado: 200\n    auth: root", 1), "auth"},
-		"nombre distinto":   {strings.Replace(valido, "nombre: humo", "nombre: otro", 1), "distinto"},
+		"campo desconocido":   {strings.Replace(valido, "descripcion:", "descripción:", 1), "not found"},
+		"sql de escritura":    {strings.Replace(valido, "SELECT COUNT(*) AS total FROM marcas", "DELETE FROM marcas", 1), "solo una sentencia"},
+		"dos sentencias":      {strings.Replace(valido, "FROM marcas", "FROM marcas; DROP TABLE marcas", 1), "solo una sentencia"},
+		"sin estado":          {strings.Replace(valido, "    estado: 200\n", "", 1), "estado HTTP"},
+		"ruta fuera de api":   {strings.Replace(valido, "/api/backend/marcas", "/actuator", 1), "/api/"},
+		"auth inválido":       {strings.Replace(valido, "    estado: 200", "    estado: 200\n    auth: root", 1), "auth"},
+		"nombre distinto":     {strings.Replace(valido, "nombre: humo", "nombre: otro", 1), "distinto"},
+		"preparación vacía":   {strings.Replace(valido, "pasos:", "preparacion:\n  - nombre: x\n    sql: \"\"\npasos:", 1), "sql vacío"},
+		"preparación use":     {strings.Replace(valido, "pasos:", "preparacion:\n  - nombre: x\n    sql: USE mysql\npasos:", 1), "solo datos"},
+		"preparación grant":   {strings.Replace(valido, "pasos:", "preparacion:\n  - nombre: x\n    sql: GRANT ALL ON *.* TO x\npasos:", 1), "solo datos"},
+		"preparación outfile": {strings.Replace(valido, "pasos:", "preparacion:\n  - nombre: x\n    sql: SELECT 1 INTO OUTFILE '/tmp/x'\npasos:", 1), "solo datos"},
 	}
 	for nombre, c := range casos {
 		t.Run(nombre, func(t *testing.T) {

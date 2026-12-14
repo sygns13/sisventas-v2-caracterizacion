@@ -1,0 +1,167 @@
+{
+  "escenario": "identidad/login-usuario-inactivo",
+  "pasos": [
+    {
+      "nombre": "crear-usuario",
+      "metodo": "POST",
+      "ruta": "/api/backend/users",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "almacen": "General - Todas",
+        "almacenId": null,
+        "borrado": 0,
+        "createdAt": "<FECHA>",
+        "datos": {
+          "activo": null,
+          "apellidoMaterno": "",
+          "apellidoPaterno": "Inactivo",
+          "borrado": null,
+          "createdAt": null,
+          "direccion": "",
+          "documento": "00000005",
+          "email": "sv-inactivo@ejemplo.test",
+          "empresaId": 1,
+          "id": 6,
+          "nombres": "Prueba",
+          "telefono": "",
+          "tipoDocumento": {
+            "activo": null,
+            "borrado": null,
+            "createdAt": null,
+            "descripcion": "LIBRETA ELECTORAL O DNI",
+            "id": 2,
+            "key": "1",
+            "tipo": "DNI",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": null,
+          "userGestionaId": 2,
+          "userId": 9
+        },
+        "email": "sv-inactivo@ejemplo.test",
+        "empresaId": 1,
+        "id": 9,
+        "modificarPassword": null,
+        "name": "sv-inactivo",
+        "password": "<HASH>",
+        "remember_token": null,
+        "tipoUser": {
+          "activo": 2,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "vendedor",
+          "id": 7,
+          "nombre": "Vendedor",
+          "updatedAd": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2,
+        "verificationToken": null
+      }
+    },
+    {
+      "nombre": "login-activo",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 200,
+      "cuerpo": {
+        "access_token": "<TOKEN>",
+        "auth_level_1": "<TIPO_USER_ID>",
+        "auth_level_2": "<EMPRESA_ID>",
+        "auth_level_3": "<USER_ID>",
+        "company_doc": "<RUC>",
+        "company_name": "<RAZON_SOCIAL>",
+        "expires_in": "<SEGUNDOS>",
+        "jti": "<TOKEN>",
+        "refresh_token": "<TOKEN>",
+        "scope": "read write delete",
+        "token_type": "bearer",
+        "user_doc": "<DOCUMENTO>",
+        "user_email": "<EMAIL>",
+        "user_last_name_1": "<APELLIDO>",
+        "user_last_name_2": "<APELLIDO>",
+        "user_names": "<NOMBRES>",
+        "user_type_doc_desc": "<TIPO_DOC>",
+        "user_type_doc_id": "<TIPO_DOC_ID>"
+      }
+    },
+    {
+      "nombre": "desactivar",
+      "metodo": "GET",
+      "ruta": "/api/backend/users/altabaja/{{id_usuario}}/0",
+      "estado": 200,
+      "cuerpo": null
+    },
+    {
+      "nombre": "login-inactivo",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 400,
+      "cuerpo": {
+        "error": "invalid_grant",
+        "error_description": "User is disabled"
+      }
+    },
+    {
+      "nombre": "token-previo-sigue-sirviendo",
+      "metodo": "GET",
+      "ruta": "/api/backend/marcas?page=0&size=1",
+      "estado": 200,
+      "cuerpo": {
+        "content": [
+          {
+            "activo": 1,
+            "borrado": 2,
+            "createdAt": null,
+            "empresaId": 1,
+            "id": 1,
+            "nombre": "SIN MARCA",
+            "updatedAd": "<FECHA>",
+            "userId": 2
+          }
+        ],
+        "empty": false,
+        "first": true,
+        "last": false,
+        "number": 0,
+        "numberOfElements": 1,
+        "pageable": {
+          "offset": 0,
+          "pageNumber": 0,
+          "pageSize": 1,
+          "paged": true,
+          "sort": {
+            "empty": true,
+            "sorted": false,
+            "unsorted": true
+          },
+          "unpaged": false
+        },
+        "size": 1,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": true
+        },
+        "totalElements": 5,
+        "totalPages": 5
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "estado-usuario",
+      "filas": [
+        {
+          "activo": "0",
+          "borrado": "0",
+          "empresa_id": "1",
+          "name": "sv-inactivo",
+          "tipo_user_id": "7"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+# 02-identidad T1, escenario 4: GET /api/security/tokens/anular/{token} → el token deja de servir en el gateway.
+nombre: anular-token
+descripcion: >-
+  El logout del legado es GET /api/security/tokens/anular/{token}, con el token en la URL. No pide
+  autenticación: el gateway solo exige token en /api/backend/** (no hay anyRequest().authenticated()), así
+  que quien conozca un token puede anularlo. Tras anular, el mismo access token recibe 401 en /api/backend
+  (JdbcTokenStore del gateway). Anular otra vez un token ya anulado también responde 200.
+referencias:
+  - 02-identidad/tasks.md T1 (escenario 4)
+  - 02-identidad/requirements.md §3 L6; H-IDN-04
+  - Java-Backend/sisventas-security/src/main/java/com/bcs/security/controller/TokenController.java:17-21
+  - Java-Backend/sisventas-gateway/src/main/java/com/bcs/gateway/sisventasgateway/ResourceServerConfig.java:50-52
+decision_v2: >-
+  Corregir: logout OIDC RP-initiated en el IdP + revocación del refresh token, sin token en la URL ni
+  endpoint de anulación abierto (02-identidad L6, H-IDN-04). El access token vence solo (10 min, IDN-NF1).
+pasos:
+  - nombre: login
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: "{{usuario_prueba}}", password: "{{clave_prueba}}"}
+    estado: 200
+    capturar: {access: access_token}
+  - nombre: antes-de-anular
+    metodo: GET
+    ruta: /api/backend/marcas?page=0&size=1
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access}}"}
+    estado: 200
+  - nombre: anular-sin-autenticacion
+    metodo: GET
+    ruta: /api/security/tokens/anular/{{access}}
+    auth: ninguna
+    estado: 200
+  - nombre: despues-de-anular
+    metodo: GET
+    ruta: /api/backend/marcas?page=0&size=1
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access}}"}
+    estado: 401
+  - nombre: anular-otra-vez
+    metodo: GET
+    ruta: /api/security/tokens/anular/{{access}}
+    auth: ninguna
+    estado: 200
+verificaciones:
+  - nombre: tokens-del-usuario
+    sql: SELECT COUNT(*) AS access_tokens FROM oauth_access_token WHERE user_name = 'admin2'
+normalizar:
+  claves:
+    timestamp: <FECHA>
+    expires_in: <SEGUNDOS>
+    auth_level_1: <TIPO_USER_ID>
+    auth_level_2: <EMPRESA_ID>
+    auth_level_3: <USER_ID>
+    user_email: <EMAIL>
+    company_doc: <RUC>
+    company_name: <RAZON_SOCIAL>
+    user_type_doc_id: <TIPO_DOC_ID>
+    user_type_doc_desc: <TIPO_DOC>
+    user_doc: <DOCUMENTO>
+    user_names: <NOMBRES>
+    user_last_name_1: <APELLIDO>
+    user_last_name_2: <APELLIDO>

@@ -1,0 +1,85 @@
+# 02-identidad T1, escenario 8: mismo username en dos empresas → permitido (candidato 28 de backend.md).
+nombre: username-dos-empresas
+descripcion: >-
+  El dump tiene una sola empresa y el legado no tiene API para crear otra: la preparación crea la empresa 2
+  y su administrador sintético (solo en la copia legado-ref). Ese administrador crea, por API, un usuario
+  con el mismo username que el usuario de prueba de la empresa 1: se acepta, porque la unicidad de
+  username y email se valida solo dentro de la empresa (en la empresa 1 el mismo alta se rechaza con 422).
+  Con dos filas del mismo name, el login por username de ese usuario deja de funcionar
+  (findOneUsuario espera un solo resultado).
+referencias:
+  - 02-identidad/tasks.md T1 (escenario 8)
+  - 00-evaluacion/backend.md candidato 28; trazabilidad.md §6 fila 28
+  - 02-identidad/requirements.md §3 L7; IDN-R5
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/UserServiceImpl.java:578-607
+  - Java-Backend/sisventas-security/src/main/java/com/bcs/security/dao/UsuarioDAO.java:12-13
+decision_v2: >-
+  Cambiar: login por email, único en el realm (IDN-R5, P-SEG-08, R15); un usuario en varias empresas es
+  una sola cuenta con membresías y roles por empresa (H-IDN-10, R53-R56). La migración detecta los
+  duplicados (H-IDN-08).
+preparacion:
+  - nombre: empresa-2-y-su-admin
+    sql: |
+      INSERT INTO empresas (id, ruc, razonsocial, descripcion, telefono, direccion, email, activo, borrado, user_id, nombre_comercial, activo_cpe)
+      VALUES (2, '20000000002', 'EMPRESA SINTETICA 2', 'Empresa de caracterizacion', '', '', 'empresa2@ejemplo.test', 1, 0, 1, 'EMPRESA SINTETICA 2', 0);
+      INSERT INTO users (name, email, password, tipo_user_id, user_id, empresa_id, activo, borrado, almacen_id)
+      VALUES ('sv-admin-e2', 'sv-admin-e2@ejemplo.test', '{{hash_clave_prueba}}', 5, NULL, 2, 1, 0, 0);
+pasos:
+  - nombre: login-admin-empresa-2
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: sv-admin-e2, password: "{{clave_prueba}}"}
+    estado: 200
+    capturar: {access_e2: access_token}
+  - nombre: mismo-username-en-empresa-1
+    metodo: POST
+    ruta: /api/backend/users
+    cuerpo:
+      name: "{{usuario_prueba}}"
+      email: sv-duplicado-e1@ejemplo.test
+      password: "{{clave_prueba}}"
+      tipoUser: {id: 7}
+      datos: {nombres: Prueba, apellidoPaterno: Duplicado, documento: "00000081", tipoDocumento: {id: 2}}
+    estado: 422
+  - nombre: mismo-username-en-empresa-2
+    metodo: POST
+    ruta: /api/backend/users
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access_e2}}"}
+    cuerpo:
+      name: "{{usuario_prueba}}"
+      email: sv-duplicado-e2@ejemplo.test
+      password: "{{clave_prueba}}"
+      tipoUser: {id: 7}
+      datos: {nombres: Prueba, apellidoPaterno: Duplicado, documento: "00000082", tipoDocumento: {id: 2}}
+    estado: 201
+  - nombre: login-username-duplicado
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: "{{usuario_prueba}}", password: "{{clave_prueba}}"}
+    estado: 401
+verificaciones:
+  - nombre: filas-con-el-mismo-name
+    sql: SELECT empresa_id, tipo_user_id, activo, borrado FROM users WHERE name = 'admin2' ORDER BY empresa_id
+normalizar:
+  claves:
+    password: <HASH>
+    createdAt: <FECHA>
+    fecha: <FECHA>
+    updatedAd: <FECHA>
+    expires_in: <SEGUNDOS>
+    auth_level_1: <TIPO_USER_ID>
+    auth_level_2: <EMPRESA_ID>
+    auth_level_3: <USER_ID>
+    user_email: <EMAIL>
+    company_doc: <RUC>
+    company_name: <RAZON_SOCIAL>
+    user_type_doc_id: <TIPO_DOC_ID>
+    user_type_doc_desc: <TIPO_DOC>
+    user_doc: <DOCUMENTO>
+    user_names: <NOMBRES>
+    user_last_name_1: <APELLIDO>
+    user_last_name_2: <APELLIDO>
+    timestamp: <FECHA>

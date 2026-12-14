@@ -1,0 +1,48 @@
+# 02-identidad T1, escenario 1: login con grant password válido.
+nombre: login-valido
+descripcion: >-
+  POST /api/security/oauth/token (grant password, Basic con el cliente del legado) con el usuario de prueba
+  responde 200 con access/refresh token JWT y claims propios (auth_level_1 = tipo de usuario,
+  auth_level_2 = empresa, auth_level_3 = usuario, user_email y datos de empresa/usuario). Los valores se
+  normalizan (tokens y claims): el dorado registra qué claims existen, no sus valores. Visto en el código,
+  no en el dorado: user_last_name_1 y user_last_name_2 salen ambos del apellido materno
+  (CustomTokenEnhancer.java:49-50).
+referencias:
+  - 02-identidad/tasks.md T1 (escenario 1)
+  - 02-identidad/requirements.md §3 L1, L8
+  - Java-Backend/sisventas-security/src/main/java/com/bcs/security/oauth/CustomTokenEnhancer.java:31-55
+  - Java-Backend/sisventas-security/src/main/java/com/bcs/security/oauth/AuthorizationServerConfig.java:78-84
+decision_v2: >-
+  Corregir: Authorization Code + PKCE con cliente público sin secreto; JWT asimétrico con iss, aud, sub,
+  tenant, roles, email y name en lugar de auth_level_* (02-identidad H-IDN-01, design §2.1; requirements §3
+  "Se corrige": secreto del cliente en el SPA, clave simétrica). Se preserva una sola empresa por token (L1).
+pasos:
+  - nombre: login
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: "{{usuario_prueba}}", password: "{{clave_prueba}}"}
+    estado: 200
+  - nombre: token-sirve-en-backend
+    metodo: GET
+    ruta: /api/backend/marcas?page=0&size=1
+    estado: 200
+verificaciones:
+  - nombre: token-guardado-en-bd
+    sql: SELECT client_id, authentication_id IS NOT NULL AS con_autenticacion FROM oauth_access_token WHERE user_name = 'admin2'
+normalizar:
+  claves:
+    expires_in: <SEGUNDOS>
+    auth_level_1: <TIPO_USER_ID>
+    auth_level_2: <EMPRESA_ID>
+    auth_level_3: <USER_ID>
+    user_email: <EMAIL>
+    company_doc: <RUC>
+    company_name: <RAZON_SOCIAL>
+    user_type_doc_id: <TIPO_DOC_ID>
+    user_type_doc_desc: <TIPO_DOC>
+    user_doc: <DOCUMENTO>
+    user_names: <NOMBRES>
+    user_last_name_1: <APELLIDO>
+    user_last_name_2: <APELLIDO>
+    client_id: <CLIENTE>

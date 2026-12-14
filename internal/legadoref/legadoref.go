@@ -113,6 +113,15 @@ func (c Compose) Restaurar(ctx context.Context, usuario, clave string) error {
 	return nil
 }
 
+// Preparar ejecuta SQL de preparación de un escenario en sisventas2019 del contenedor (nunca en el host).
+// El cliente mysql corta en la primera sentencia con error.
+func (c Compose) Preparar(ctx context.Context, sql string) error {
+	if _, err := c.mysql(ctx, strings.TrimSpace(sql)+"\n", "--batch"); err != nil {
+		return fmt.Errorf("preparar: %w", err)
+	}
+	return nil
+}
+
 // Consultar ejecuta una consulta de verificación y devuelve las filas (valores como texto; NULL → nil).
 func (c Compose) Consultar(ctx context.Context, sql string) ([]map[string]*string, error) {
 	out, err := c.mysql(ctx, strings.TrimRight(strings.TrimSpace(sql), ";")+";\n", "--batch")

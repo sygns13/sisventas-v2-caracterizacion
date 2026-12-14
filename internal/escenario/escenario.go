@@ -28,6 +28,7 @@ type Escenario struct {
 	Descripcion    string         `yaml:"descripcion"`
 	Referencias    []string       `yaml:"referencias"` // reglas / bugs del legado (backend.md, trazabilidad.md)
 	DecisionV2     string         `yaml:"decision_v2"` // corregir o preservar, con referencia (EJECUCION.md §3.2)
+	Preparacion    []Preparacion  `yaml:"preparacion"` // SQL de escritura sobre la copia legado-ref, tras restaurar
 	Pasos          []Paso         `yaml:"pasos"`
 	Verificaciones []Verificacion `yaml:"verificaciones"`
 	Normalizar     Normalizacion  `yaml:"normalizar"`
@@ -46,6 +47,15 @@ type Paso struct {
 	Cuerpo     any               `yaml:"cuerpo"`     // JSON
 	Estado     int               `yaml:"estado"`     // código HTTP esperado
 	Capturar   map[string]string `yaml:"capturar"`   // variable: ruta con puntos en la respuesta JSON (a.b.0.c)
+}
+
+// Preparacion es SQL que el arnés ejecuta en el MySQL de legado-ref después de restaurar el snapshot y antes
+// del token, para crear datos que el legado no permite crear por su API (p. ej. una segunda empresa).
+// Nunca toca el MySQL80 del host. Admite las variables {{usuario_prueba}} y {{hash_clave_prueba}}
+// (bcrypt de la clave de prueba).
+type Preparacion struct {
+	Nombre string `yaml:"nombre"`
+	SQL    string `yaml:"sql"`
 }
 
 // Verificacion es una consulta SQL de solo lectura sobre el MySQL legado-ref.
@@ -71,6 +81,8 @@ var (
 	reVar    = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
 	// Solo lectura: las verificaciones no deben cambiar el estado que verifican.
 	reSoloLectura = regexp.MustCompile(`(?is)^\s*(select|show|with)\b`)
+	// La preparación solo cambia datos de sisventas2019: sin cambiar de base, usuarios, permisos ni archivos.
+	rePrepProhibido = regexp.MustCompile(`(?is)\b(use|grant|revoke|create\s+user|alter\s+user|drop\s+(database|schema)|create\s+(database|schema)|outfile|dumpfile|load\s+data|shutdown)\b`)
 )
 
 // Cargar lee y valida un escenario. dir es la carpeta escenarios/; id es <componente>/<nombre>.
@@ -131,6 +143,19 @@ func (e *Escenario) validar() error {
 	}
 	if len(e.Pasos) == 0 {
 		errs = append(errs, errors.New("sin pasos"))
+	}
+	vistosPrep := map[string]bool{}
+	for i, p := range e.Preparacion {
+		if !reNombre.MatchString(p.Nombre) || vistosPrep[p.Nombre] {
+			errs = append(errs, fmt.Errorf("preparación %d: nombre vacío, inválido o repetido", i+1))
+		}
+		vistosPrep[p.Nombre] = true
+		if strings.TrimSpace(p.SQL) == "" {
+			errs = append(errs, fmt.Errorf("preparación %s: sql vacío", p.Nombre))
+		}
+		if rePrepProhibido.MatchString(p.SQL) {
+			errs = append(errs, fmt.Errorf("preparación %s: solo datos de la BD legado (sin USE, GRANT, usuarios, bases ni archivos)", p.Nombre))
+		}
 	}
 	vistos := map[string]bool{}
 	for i, p := range e.Pasos {

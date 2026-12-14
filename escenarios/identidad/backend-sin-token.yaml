@@ -1,0 +1,34 @@
+# 02-identidad T1, escenario 9: /api/backend/* sin token (o con token inválido) a través del gateway → 401.
+nombre: backend-sin-token
+descripcion: >-
+  El gateway (resource server con JdbcTokenStore) rechaza con 401 las peticiones a /api/backend/** sin
+  Bearer o con un Bearer que no está en oauth_access_token, antes de llegar al backend (cuyo Spring
+  Security es permitAll).
+referencias:
+  - 02-identidad/tasks.md T1 (escenario 9)
+  - 02-identidad/requirements.md H-IDN-02, H-IDN-03
+  - Java-Backend/sisventas-gateway/src/main/java/com/bcs/gateway/sisventasgateway/ResourceServerConfig.java:50-52
+decision_v2: >-
+  Preservar el 401 en el borde (ForwardAuth de authz, H-IDN-02) y corregir la falta de validación en el
+  servicio: libs-go/auth valida el JWT también dentro de la red (H-IDN-03, defensa en profundidad).
+pasos:
+  - nombre: listar-sin-token
+    metodo: GET
+    ruta: /api/backend/marcas
+    auth: ninguna
+    estado: 401
+  - nombre: listar-token-invalido
+    metodo: GET
+    ruta: /api/backend/marcas
+    auth: ninguna
+    cabeceras: {Authorization: Bearer no-es-un-token}
+    estado: 401
+  - nombre: crear-usuario-sin-token
+    metodo: POST
+    ruta: /api/backend/users
+    auth: ninguna
+    cuerpo: {name: sv-sin-token}
+    estado: 401
+normalizar:
+  claves:
+    timestamp: <FECHA>

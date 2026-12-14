@@ -1,0 +1,71 @@
+# 02-identidad T1, escenario 7: un Vendedor llama a POST /api/backend/users → aceptado (sin roles).
+nombre: vendedor-crea-usuario
+descripcion: >-
+  El usuario de prueba crea un Vendedor (tipo_users 7). Con el token del Vendedor, POST
+  /api/backend/users crea un Super Administrador (tipo_users 5) de la misma empresa: el legado no
+  autoriza por rol (el gateway solo pide un token válido y el backend es permitAll), así que cualquier
+  autenticado escala privilegios. Además, la respuesta del alta expone el hash bcrypt de la contraseña
+  (password, normalizado a <HASH>).
+referencias:
+  - 02-identidad/tasks.md T1 (escenario 7)
+  - 00-evaluacion/seguridad.md §3.2
+  - "02-identidad/requirements.md §3 (Se corrige: sin roles efectivos; hashes expuestos por la API); IDN-R3, IDN-R4, §5.1"
+  - Java-Backend/sisventas-gateway/src/main/java/com/bcs/gateway/sisventasgateway/ResourceServerConfig.java:52-53
+decision_v2: >-
+  Corregir: autorización por permiso derivado de los roles en cada servicio (IDN-R3, matriz §5.1, R15);
+  nadie asigna un rol de mayor privilegio que el suyo (IDN-R4). Un Vendedor recibe 403. Las credenciales
+  viven solo en el IdP; ninguna API devuelve hashes.
+pasos:
+  - nombre: crear-vendedor
+    metodo: POST
+    ruta: /api/backend/users
+    cuerpo:
+      name: sv-vendedor
+      email: sv-vendedor@ejemplo.test
+      password: "{{clave_prueba}}"
+      tipoUser: {id: 7}
+      datos: {nombres: Prueba, apellidoPaterno: Vendedor, documento: "00000007", tipoDocumento: {id: 2}}
+    estado: 201
+  - nombre: login-vendedor
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: sv-vendedor, password: "{{clave_prueba}}"}
+    estado: 200
+    capturar: {access_vendedor: access_token}
+  - nombre: vendedor-crea-superadmin
+    metodo: POST
+    ruta: /api/backend/users
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access_vendedor}}"}
+    cuerpo:
+      name: sv-escalado
+      email: sv-escalado@ejemplo.test
+      password: "{{clave_prueba}}"
+      tipoUser: {id: 5}
+      datos: {nombres: Prueba, apellidoPaterno: Escalado, documento: "00000077", tipoDocumento: {id: 2}}
+    estado: 201
+verificaciones:
+  - nombre: usuarios-creados
+    sql: >-
+      SELECT u.name, u.tipo_user_id, t.nombre AS tipo, u.empresa_id, c.name AS creado_por
+      FROM users u JOIN tipo_users t ON t.id = u.tipo_user_id LEFT JOIN users c ON c.id = u.user_id
+      WHERE u.name IN ('sv-vendedor', 'sv-escalado') ORDER BY u.id
+normalizar:
+  claves:
+    password: <HASH>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    expires_in: <SEGUNDOS>
+    auth_level_1: <TIPO_USER_ID>
+    auth_level_2: <EMPRESA_ID>
+    auth_level_3: <USER_ID>
+    user_email: <EMAIL>
+    company_doc: <RUC>
+    company_name: <RAZON_SOCIAL>
+    user_type_doc_id: <TIPO_DOC_ID>
+    user_type_doc_desc: <TIPO_DOC>
+    user_doc: <DOCUMENTO>
+    user_names: <NOMBRES>
+    user_last_name_1: <APELLIDO>
+    user_last_name_2: <APELLIDO>
