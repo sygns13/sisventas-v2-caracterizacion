@@ -1,0 +1,159 @@
+{
+  "escenario": "plataforma/humo-marcas",
+  "pasos": [
+    {
+      "nombre": "listar-marcas",
+      "metodo": "GET",
+      "ruta": "/api/backend/marcas",
+      "estado": 200,
+      "cuerpo": {
+        "content": [
+          {
+            "activo": 1,
+            "borrado": 2,
+            "createdAt": null,
+            "empresaId": 1,
+            "id": 1,
+            "nombre": "SIN MARCA",
+            "updatedAd": "2023-12-27 17:42:01",
+            "userId": 2
+          },
+          {
+            "activo": 1,
+            "borrado": 0,
+            "createdAt": "2021-02-26 09:40:58",
+            "empresaId": 1,
+            "id": 8,
+            "nombre": "asdsad",
+            "updatedAd": "2021-02-26 09:40:58",
+            "userId": 2
+          },
+          {
+            "activo": 1,
+            "borrado": 0,
+            "createdAt": "2020-08-31 04:05:20",
+            "empresaId": 1,
+            "id": 2,
+            "nombre": "Gloria edi",
+            "updatedAd": "2020-08-31 04:07:12",
+            "userId": 2
+          },
+          {
+            "activo": 0,
+            "borrado": 0,
+            "createdAt": "2020-08-31 04:05:28",
+            "empresaId": 1,
+            "id": 3,
+            "nombre": "Marca 2 asd sadsad",
+            "updatedAd": "2023-12-27 17:09:13",
+            "userId": 2
+          },
+          {
+            "activo": 0,
+            "borrado": 0,
+            "createdAt": "2020-08-31 04:05:49",
+            "empresaId": 1,
+            "id": 4,
+            "nombre": "Marca Disabled",
+            "updatedAd": "2020-08-31 04:42:00",
+            "userId": 2
+          }
+        ],
+        "empty": false,
+        "first": true,
+        "last": true,
+        "number": 0,
+        "numberOfElements": 5,
+        "pageable": {
+          "offset": 0,
+          "pageNumber": 0,
+          "pageSize": 5,
+          "paged": true,
+          "sort": {
+            "empty": true,
+            "sorted": false,
+            "unsorted": true
+          },
+          "unpaged": false
+        },
+        "size": 5,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": true
+        },
+        "totalElements": 5,
+        "totalPages": 1
+      }
+    },
+    {
+      "nombre": "listar-marcas-pagina-2",
+      "metodo": "GET",
+      "ruta": "/api/backend/marcas?page=1&size=5",
+      "estado": 200,
+      "cuerpo": {
+        "content": [],
+        "empty": true,
+        "first": false,
+        "last": true,
+        "number": 1,
+        "numberOfElements": 0,
+        "pageable": {
+          "offset": 5,
+          "pageNumber": 1,
+          "pageSize": 5,
+          "paged": true,
+          "sort": {
+            "empty": true,
+            "sorted": false,
+            "unsorted": true
+          },
+          "unpaged": false
+        },
+        "size": 5,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": true
+        },
+        "totalElements": 5,
+        "totalPages": 1
+      }
+    },
+    {
+      "nombre": "sin-token",
+      "metodo": "GET",
+      "ruta": "/api/backend/marcas",
+      "estado": 401,
+      "cuerpo": {
+        "error": "401",
+        "exception": "No autorizado",
+        "message": "No estas autorizado para acceder a este recurso",
+        "path": "/api/backend/marcas",
+        "timestamp": "<FECHA>"
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "marcas-por-empresa",
+      "filas": [
+        {
+          "borrado": "0",
+          "empresa_id": "1",
+          "total": "4"
+        },
+        {
+          "borrado": "1",
+          "empresa_id": "1",
+          "total": "3"
+        },
+        {
+          "borrado": "2",
+          "empresa_id": "1",
+          "total": "1"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+# Tareas del arnés de caracterización (go-task; 01-plataforma design §3 y §8, ADR-016).
+# Requiere ../plataforma (generar-env.ps1, versions.env de las herramientas Go) y el workspace legado en ../..
+version: "3"
+
+dotenv: [".env", "versions.env", "../plataforma/versions.env"]
+
+vars:
+  PS: '{{if eq OS "windows"}}powershell{{else}}pwsh{{end}} -NoProfile -ExecutionPolicy Bypass -File'
+  COMPOSE: docker compose --env-file versions.env --env-file .env -f compose.legado-ref.yaml
+  ARNES: go run ./cmd/arnes
+  RAIZ: "{{.ROOT_DIR}}/.."
+  GOCACHE_VOL: -v sv-gomodcache:/go/pkg/mod -v sv-gobuildcache:/root/.cache/go-build
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  env:
+    desc: Genera .env desde .env.example con valores aleatorios (no cambia los existentes)
+    cmds:
+      - '{{.PS}} ../plataforma/scripts/generar-env.ps1 -Ejemplo "{{.ROOT_DIR}}/.env.example" -Destino "{{.ROOT_DIR}}/.env"'
+
+  test:
+    desc: "Pruebas unitarias del arnés (sin Docker). Una sola: task test -- -run TestCorrer ./internal/ejecutor"
+    cmds: ['go test {{if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}./...{{end}}']
+
+  lint:
+    desc: golangci-lint (contenedor)
+    cmds:
+      - >-
+        docker run --rm -v "{{.RAIZ}}:/w" {{.GOCACHE_VOL}} -v sv-golangcicache:/root/.cache/golangci-lint
+        -e GOFLAGS=-buildvcs=false -w /w/caracterizacion {{.SV_IMG_GOLANGCI}} golangci-lint run ./...
+
+  secretos:
+    desc: Escaneo de secretos de la historia git (igual que CI)
+    cmds:
+      - gitleaks detect --redact
+
+  legado:build:
+    desc: Construye security, backend y gateway con los Dockerfile del legado (contexto de solo lectura)
+    deps: [env]
+    cmds:
+      - "{{.COMPOSE}} build security backend gateway"
+
+  legado:snapshot:
+    desc: "Crea el snapshot en el volumen sv-legado-snapshot: task legado:snapshot [SRC=dump|local] (local = mysqldump de solo lectura, R12)"
+    deps: [env]
+    cmds:
+      - '{{.ARNES}} snapshot -origen {{default "dump" .SRC}}'
+
+  legado:up:
+    desc: Levanta legado-ref (MySQL 8.0.28 + security, backend, gateway) sobre el snapshot restaurado
+    deps: [env]
+    cmds:
+      - "{{.COMPOSE}} up -d --wait --wait-timeout 120 mysql"
+      - "{{.ARNES}} restaurar"
+      - "{{.COMPOSE}} up -d --build --wait --wait-timeout 300 security backend gateway"
+      - "{{.COMPOSE}} ps"
+
+  legado:test:
+    desc: "Corre escenarios contra el legado y compara con golden/: task legado:test [ESC=plataforma/humo-marcas] [ACTUALIZAR=1]"
+    cmds:
+      - '{{.ARNES}} probar {{if eq (default "0" .ACTUALIZAR) "1"}}-actualizar{{end}} {{.ESC}}'
+
+  legado:verificar:
+    desc: "Pruebas de T9: humo 2 veces = mismo dorado; git del legado limpio; MySQL80 del host sin escrituras"
+    cmds:
+      - "{{.ARNES}} verificar {{.ESC}}"
+
+  legado:logs:
+    desc: "Logs del legado (task legado:logs -- gateway)"
+    interactive: true
+    cmds:
+      - "{{.COMPOSE}} logs -f --tail 200 {{.CLI_ARGS}}"
+
+  legado:down:
+    desc: Detiene legado-ref (conserva el snapshot y los datos)
+    cmds:
+      - "{{.COMPOSE}} down --remove-orphans"
+
+  legado:down:volumes:
+    desc: Detiene legado-ref y borra sus volúmenes, incluido el snapshot (sv-legado-mysql, sv-legado-snapshot)
+    cmds:
+      - "{{.COMPOSE}} --profile herramientas down --remove-orphans -v"

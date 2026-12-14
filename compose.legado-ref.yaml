@@ -1,0 +1,133 @@
+# Compose legado-ref (01-plataforma design §8, ADR-016, H-PLT-09).
+# Construye el legado con sus propios Dockerfile (contexto de solo lectura, sin modificar archivos)
+# contra un MySQL 8.0.28 en contenedor cargado desde un snapshot (volumen, fuera de git).
+#
+# Redes:
+#   sv-legado-ref        interna (internal: true): mysql, security, backend, gateway. Sin salida al host:
+#                        el legado no puede alcanzar el MySQL80 del host aunque se configure mal.
+#   sv-legado-ref-borde  solo para publicar el gateway en 127.0.0.1 y para la herramienta `cli`
+#                        (snapshot desde la BD local y lectura de contadores del MySQL80; solo lectura).
+#
+# Configuración: solo SPRING_DATASOURCE_* y ZUUL_ROUTES_* por entorno (igual que el compose de producción
+# del legado). Las claves del legado ya van dentro de sus jar; aquí no se copia ninguna.
+name: sv-legado-ref
+
+x-java: &java
+  restart: "no"
+  networks: [sv-legado-ref]
+  depends_on:
+    mysql:
+      condition: service_healthy
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+
+x-datasource: &datasource
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sisventas2019?useUnicode=true&useJDBCCompliantTimezoneShift=true&useLegacyDatetimeCode=false&serverTimezone=UTC
+  SPRING_DATASOURCE_USERNAME: root
+  SPRING_DATASOURCE_PASSWORD: ${SV_LEGADO_MYSQL_ROOT_PASSWORD:?falta SV_LEGADO_MYSQL_ROOT_PASSWORD (task env)}
+
+services:
+  mysql:
+    image: ${SV_IMG_MYSQL_LEGADO:?falta versions.env}
+    # Igual que el MySQL de producción del legado (documentacion_deploy hostinger/docker-compose.yml)
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+    environment:
+      MYSQL_ROOT_PASSWORD: ${SV_LEGADO_MYSQL_ROOT_PASSWORD:?falta SV_LEGADO_MYSQL_ROOT_PASSWORD (task env)}
+      MYSQL_DATABASE: sisventas2019
+    volumes:
+      - sv-legado-mysql:/var/lib/mysql
+      - sv-legado-snapshot:/snapshot:ro
+    networks: [sv-legado-ref]
+    mem_limit: 1g
+    healthcheck:
+      # TCP en 127.0.0.1: durante la inicialización el servidor temporal no escucha en TCP (port: 0)
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  security:
+    <<: *java
+    build:
+      context: ${SV_LEGADO_RAIZ:-../..}/Java-Backend/sisventas-security
+    image: sv-legado-ref/security:local
+    environment:
+      <<: *datasource
+      SERVER_PORT: "8010"
+    mem_limit: 512m
+    healthcheck: &salud-java
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8010"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
+
+  backend:
+    <<: *java
+    build:
+      context: ${SV_LEGADO_RAIZ:-../..}/Java-Backend/sisventas-backend
+    image: sv-legado-ref/backend:local
+    environment:
+      <<: *datasource
+      SERVER_PORT: "8005"
+    mem_limit: 768m
+    healthcheck:
+      <<: *salud-java
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8005"]
+
+  gateway:
+    <<: *java
+    build:
+      context: ${SV_LEGADO_RAIZ:-../..}/Java-Backend/sisventas-gateway
+    image: sv-legado-ref/gateway:local
+    environment:
+      <<: *datasource
+      SERVER_PORT: "8020"
+      ZUUL_ROUTES_BACKEND_URL: http://backend:8005/
+      ZUUL_ROUTES_SECURITY_URL: http://security:8010/
+      RIBBON_EUREKA_ENABLED: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      security:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks: [sv-legado-ref, sv-legado-ref-borde]
+    ports:
+      - "127.0.0.1:${SV_LEGADO_PORT:-58020}:8020"
+    mem_limit: 512m
+    healthcheck:
+      <<: *salud-java
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8020"]
+
+  # Herramienta de un solo uso (docker compose run): crea el snapshot y lee contadores del MySQL80 del host.
+  # Con el host solo hace mysqldump --single-transaction y SHOW GLOBAL STATUS (lectura).
+  cli:
+    image: ${SV_IMG_MYSQL_LEGADO:?falta versions.env}
+    profiles: [herramientas]
+    entrypoint: []
+    command: ["true"]
+    networks: [sv-legado-ref-borde]
+    volumes:
+      - sv-legado-snapshot:/snapshot
+      - ${SV_LEGADO_RAIZ:-../..}/bd:/bd:ro
+    extra_hosts:
+      - host.docker.internal:host-gateway
+
+networks:
+  sv-legado-ref:
+    name: sv-legado-ref
+    internal: true
+  sv-legado-ref-borde:
+    name: sv-legado-ref-borde
+
+volumes:
+  sv-legado-mysql:
+    name: sv-legado-mysql
+  # Contiene hashes y tokens del legado (P-SEG-11): nunca sale del volumen
+  sv-legado-snapshot:
+    name: sv-legado-snapshot
