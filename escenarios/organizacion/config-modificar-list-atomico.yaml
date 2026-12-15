@@ -1,0 +1,40 @@
+# 03-organizacion T1, escenario 8: PUT /configs/modificar-list con un valor inválido entre válidos → no se guarda ninguno.
+nombre: config-modificar-list-atomico
+descripcion: >-
+  Se valida toda la lista antes de grabar: con cant_copias_comp = 3 y vista_previa_comp = 0 (válidos) y
+  type_impresora_vtas = 9 (inválido) responde 422 con el mensaje del inválido y no guarda ninguno (listar-all
+  y la verificación muestran los valores originales: 2 y 1). Una lista válida posterior sí se graba
+  (cant_copias_comp = 4). La atomicidad viene de validar primero; además la clase es @Transactional.
+referencias:
+  - 03-organizacion/tasks.md T1 (escenario 8)
+  - 03-organizacion/requirements.md §3 L8 (VAL-09)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ConfigServiceImpl.java:110-145
+decision_v2: >-
+  Preservar: guardar preferencias es atómico (H-ORG-06); las validaciones de L8 pasan a la configuración
+  tipada y un valor inválido → 422 sin cambios.
+pasos:
+  - nombre: lista-con-un-invalido
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    cuerpo:
+      - {id: cant_copias_comp, nombre: "Cantidad de Copias (sin Vista Previa)", valor: "3"}
+      - {id: vista_previa_comp, nombre: "Vista previa de comprobantes de venta", valor: "0"}
+      - {id: type_impresora_vtas, nombre: "Tipo de Impresora para Imprimir Comprobantes de Venta", valor: "9"}
+    estado: 422
+  - nombre: configs-tras-el-rechazo
+    metodo: GET
+    ruta: /api/backend/configs/listar-all
+    estado: 200
+  - nombre: lista-valida
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    cuerpo:
+      - {id: cant_copias_comp, nombre: "Cantidad de Copias (sin Vista Previa)", valor: "4"}
+    estado: 200
+verificaciones:
+  - nombre: valores-finales
+    sql: >-
+      SELECT id, empresa_id, valor FROM configs
+      WHERE id IN ('cant_copias_comp', 'vista_previa_comp', 'type_impresora_vtas') ORDER BY id
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>, createdAt: <FECHA>, updatedAd: <FECHA>}

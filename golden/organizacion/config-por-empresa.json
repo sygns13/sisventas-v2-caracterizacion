@@ -1,0 +1,238 @@
+{
+  "escenario": "organizacion/config-por-empresa",
+  "pasos": [
+    {
+      "nombre": "empresa-1-listar-all",
+      "metodo": "GET",
+      "ruta": "/api/backend/configs/listar-all",
+      "estado": 200,
+      "cuerpo": [
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "cajas_enabled",
+          "nivel": 1,
+          "nombre": "Uso de Cajas para Ventas",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "0"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "cant_copias_comp",
+          "nivel": 1,
+          "nombre": "Cantidad de Copias (sin Vista Previa)",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "2"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "impresora_reportes",
+          "nivel": 1,
+          "nombre": "Impresora por Defecto Reportes",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "Ninguno"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "impresora_tikets",
+          "nivel": 1,
+          "nombre": "Impresora Por Defecto Vouchers de Venta",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "Ninguno"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "impresora_ventas",
+          "nivel": 1,
+          "nombre": "Impresora por Defecto Comprobantes de Venta",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "Ninguno"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "type_impresora_vtas",
+          "nivel": 1,
+          "nombre": "Tipo de Impresora para Imprimir Comprobantes de Venta",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "1"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "url_consulta_cpe",
+          "nivel": 1,
+          "nombre": "URL de Consulta de CPEs",
+          "updatedAd": null,
+          "userId": 2,
+          "valor": "https://csi.sivepe.com.pe/consulta_cpe"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "vista_previa_comp",
+          "nivel": 1,
+          "nombre": "Vista previa de comprobantes de venta",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "1"
+        }
+      ]
+    },
+    {
+      "nombre": "empresa-1-leer-igv-global",
+      "metodo": "GET",
+      "ruta": "/api/backend/configs/igv_peru",
+      "estado": 404,
+      "cuerpo": {
+        "detalles": "uri=/configs/igv_peru",
+        "fecha": "<FECHA>",
+        "mensaje": "ID NO ENCONTRADO igv_peru"
+      }
+    },
+    {
+      "nombre": "login-admin-empresa-2",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 200,
+      "cuerpo": {
+        "access_token": "<TOKEN>",
+        "auth_level_1": "<TIPO_USER_ID>",
+        "auth_level_2": "<EMPRESA_ID>",
+        "auth_level_3": "<USER_ID>",
+        "company_doc": "<RUC>",
+        "company_name": "<RAZON_SOCIAL>",
+        "expires_in": "<SEGUNDOS>",
+        "jti": "<TOKEN>",
+        "refresh_token": "<TOKEN>",
+        "scope": "read write delete",
+        "token_type": "bearer",
+        "user_doc": null,
+        "user_email": "<EMAIL>",
+        "user_last_name_1": null,
+        "user_last_name_2": null,
+        "user_names": null,
+        "user_type_doc_desc": null,
+        "user_type_doc_id": null
+      }
+    },
+    {
+      "nombre": "empresa-2-listar-all",
+      "metodo": "GET",
+      "ruta": "/api/backend/configs/listar-all",
+      "estado": 200,
+      "cuerpo": []
+    },
+    {
+      "nombre": "empresa-2-modificar-cajas",
+      "metodo": "PUT",
+      "ruta": "/api/backend/configs",
+      "estado": 404,
+      "cuerpo": {
+        "detalles": "uri=/configs",
+        "fecha": "<FECHA>",
+        "mensaje": "ID NO ENCONTRADO cajas_enabled"
+      }
+    },
+    {
+      "nombre": "empresa-2-modificar-list-cajas",
+      "metodo": "PUT",
+      "ruta": "/api/backend/configs/modificar-list",
+      "estado": 200,
+      "cuerpo": 1
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "configs-por-empresa",
+      "filas": [
+        {
+          "empresa_id": "0",
+          "id": "change_pen_usd",
+          "nivel": "0",
+          "valor": "3.60"
+        },
+        {
+          "empresa_id": "0",
+          "id": "igv_peru",
+          "nivel": "0",
+          "valor": "18"
+        },
+        {
+          "empresa_id": "1",
+          "id": "cajas_enabled",
+          "nivel": "1",
+          "valor": "0"
+        },
+        {
+          "empresa_id": "1",
+          "id": "cant_copias_comp",
+          "nivel": "1",
+          "valor": "2"
+        },
+        {
+          "empresa_id": "1",
+          "id": "impresora_reportes",
+          "nivel": "1",
+          "valor": "Ninguno"
+        },
+        {
+          "empresa_id": "1",
+          "id": "impresora_tikets",
+          "nivel": "1",
+          "valor": "Ninguno"
+        },
+        {
+          "empresa_id": "1",
+          "id": "impresora_ventas",
+          "nivel": "1",
+          "valor": "Ninguno"
+        },
+        {
+          "empresa_id": "1",
+          "id": "type_impresora_vtas",
+          "nivel": "1",
+          "valor": "1"
+        },
+        {
+          "empresa_id": "1",
+          "id": "url_consulta_cpe",
+          "nivel": "1",
+          "valor": "https://csi.sivepe.com.pe/consulta_cpe"
+        },
+        {
+          "empresa_id": "1",
+          "id": "vista_previa_comp",
+          "nivel": "1",
+          "valor": "1"
+        }
+      ]
+    }
+  ]
+}

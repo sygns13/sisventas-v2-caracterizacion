@@ -1,0 +1,32 @@
+# 03-organizacion T1, escenario 4: DELETE /almacens/{id} de un almacén con stock → aceptado.
+nombre: almacen-eliminar-con-stock
+descripcion: >-
+  El almacén 2 de la empresa 1 tiene filas de stock con cantidad > 0. DELETE lo marca borrado = 1 (204):
+  validacionEliminacion no tiene ninguna regla, y el stock queda con almacen_id apuntando a un almacén
+  borrado.
+referencias:
+  - 03-organizacion/tasks.md T1 (escenario 4)
+  - 03-organizacion/requirements.md §5 ORG-R3
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/AlmacenServiceImpl.java:381-395
+decision_v2: >-
+  Corregir: nada se borra; los establecimientos se desactivan (ORG-R3) y la v2 no ofrece DELETE.
+pasos:
+  - nombre: stock-antes
+    metodo: GET
+    ruta: /api/backend/almacens/2
+    estado: 200
+  - nombre: eliminar
+    metodo: DELETE
+    ruta: /api/backend/almacens/2
+    estado: 204
+  - nombre: leer-eliminado
+    metodo: GET
+    ruta: /api/backend/almacens/2
+    estado: 404
+verificaciones:
+  - nombre: almacen
+    sql: SELECT id, empresa_id, activo, borrado FROM almacens WHERE id = 2
+  - nombre: stock-que-queda
+    sql: SELECT COUNT(*) AS filas, SUM(cantidad > 0) AS con_cantidad FROM stocks WHERE almacen_id = 2
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>, createdAt: <FECHA>, updatedAd: <FECHA>}

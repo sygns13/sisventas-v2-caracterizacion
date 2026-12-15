@@ -1,0 +1,55 @@
+{
+  "escenario": "organizacion/almacen-duplicado-misma-empresa",
+  "pasos": [
+    {
+      "nombre": "mismo-nombre",
+      "metodo": "POST",
+      "ruta": "/api/backend/almacens",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/almacens",
+        "fecha": "<FECHA>",
+        "mensaje": "El nombre del local ingresado ya se encuentra registrado. El nombre del local ingresado ya se encuentra registrado. "
+      }
+    },
+    {
+      "nombre": "mismo-codigo",
+      "metodo": "POST",
+      "ruta": "/api/backend/almacens",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/almacens",
+        "fecha": "<FECHA>",
+        "mensaje": "El código del local ingresado ya se encuentra registrado. El código del local ingresado ya se encuentra registrado. "
+      }
+    },
+    {
+      "nombre": "nombre-y-codigo-nuevos",
+      "metodo": "POST",
+      "ruta": "/api/backend/almacens",
+      "estado": 201,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "almacenes-afectados",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "2",
+          "codigo": "12",
+          "empresa_id": "1",
+          "nombre": "Sede Principal"
+        },
+        {
+          "activo": null,
+          "borrado": "0",
+          "codigo": "sv-cod-nuevo",
+          "empresa_id": "1",
+          "nombre": "sv-almacen-nuevo"
+        }
+      ]
+    }
+  ]
+}

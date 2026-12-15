@@ -1,0 +1,59 @@
+{
+  "escenario": "organizacion/almacen-mismo-nombre-otra-empresa",
+  "pasos": [
+    {
+      "nombre": "login-admin-empresa-2",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 200,
+      "cuerpo": {
+        "access_token": "<TOKEN>",
+        "auth_level_1": "<TIPO_USER_ID>",
+        "auth_level_2": "<EMPRESA_ID>",
+        "auth_level_3": "<USER_ID>",
+        "company_doc": "<RUC>",
+        "company_name": "<RAZON_SOCIAL>",
+        "expires_in": "<SEGUNDOS>",
+        "jti": "<TOKEN>",
+        "refresh_token": "<TOKEN>",
+        "scope": "read write delete",
+        "token_type": "bearer",
+        "user_doc": null,
+        "user_email": "<EMAIL>",
+        "user_last_name_1": null,
+        "user_last_name_2": null,
+        "user_names": null,
+        "user_type_doc_desc": null,
+        "user_type_doc_id": null
+      }
+    },
+    {
+      "nombre": "mismo-nombre-y-codigo-en-empresa-2",
+      "metodo": "POST",
+      "ruta": "/api/backend/almacens",
+      "estado": 201,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "sede-principal-por-empresa",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "2",
+          "codigo": "12",
+          "empresa_id": "1",
+          "nombre": "Sede Principal"
+        },
+        {
+          "activo": null,
+          "borrado": "0",
+          "codigo": "12",
+          "empresa_id": "2",
+          "nombre": "Sede Principal"
+        }
+      ]
+    }
+  ]
+}

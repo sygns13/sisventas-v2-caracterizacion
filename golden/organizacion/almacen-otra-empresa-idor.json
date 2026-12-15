@@ -1,0 +1,64 @@
+{
+  "escenario": "organizacion/almacen-otra-empresa-idor",
+  "pasos": [
+    {
+      "nombre": "leer-almacen-de-empresa-2",
+      "metodo": "GET",
+      "ruta": "/api/backend/almacens/100",
+      "estado": 200,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "codigo": "sv-e2",
+        "createdAt": "2026-01-01 00:00:00",
+        "departamento": {
+          "activo": null,
+          "borrado": null,
+          "codigo": null,
+          "createdAt": null,
+          "id": 2,
+          "nombre": "ANCASH",
+          "paisId": null,
+          "updatedAd": null
+        },
+        "direccion": "Direccion sintetica",
+        "distrito": {
+          "activo": null,
+          "borrado": null,
+          "codigo": null,
+          "createdAt": null,
+          "id": 85,
+          "nombre": "HUARAZ",
+          "provinciaId": null,
+          "updatedAd": null
+        },
+        "distritoId": 85,
+        "empresaId": 2,
+        "id": 100,
+        "nombre": "sv-almacen-empresa-2",
+        "pais": {
+          "activo": null,
+          "borrado": null,
+          "codigo": null,
+          "createdAt": null,
+          "id": 1,
+          "inicial": "PE",
+          "nombre": "PERU",
+          "updatedAd": null
+        },
+        "provincia": {
+          "activo": null,
+          "borrado": null,
+          "codigo": null,
+          "createdAt": null,
+          "departamentoId": null,
+          "id": 8,
+          "nombre": "HUARAZ",
+          "updatedAd": null
+        },
+        "updatedAd": "2026-01-01 00:00:00",
+        "userId": 1
+      }
+    }
+  ]
+}

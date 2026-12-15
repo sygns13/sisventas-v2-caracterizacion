@@ -1,0 +1,26 @@
+# 03-organizacion T1, escenario 6: ubigeo en cascada departamentos → provincias → distritos.
+nombre: ubigeo-cascada
+descripcion: >-
+  Cascada de un código conocido: país 1 (Perú) → departamento 2 (ANCASH, código "02") → provincia 8
+  (HUARAZ, código "01") → sus distritos. Las rutas cuelgan de /almacens y usan ids internos, no el código
+  INEI.
+referencias:
+  - 03-organizacion/tasks.md T1 (escenario 6)
+  - 03-organizacion/requirements.md §3 L2, L10; ORG-R7
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/controller/AlmacenController.java:152-183
+decision_v2: >-
+  Preservar la cascada (L2); el catálogo pasa a datos versionados de ubigeo INEI en contratos/catalogos/
+  (ORG-R7, P-ORG-04), con el código INEI como clave.
+pasos:
+  - nombre: departamentos-peru
+    metodo: GET
+    ruta: /api/backend/almacens/departamentos/1
+    estado: 200
+  - nombre: provincias-ancash
+    metodo: GET
+    ruta: /api/backend/almacens/provincias/2
+    estado: 200
+  - nombre: distritos-huaraz
+    metodo: GET
+    ruta: /api/backend/almacens/distritos/8
+    estado: 200

@@ -1,0 +1,26 @@
+# 03-organizacion T1, escenario 3: GET /almacens/{id} de otra empresa → devuelve el almacén (IDOR).
+nombre: almacen-otra-empresa-idor
+descripcion: >-
+  La preparación crea la empresa 2 con un almacén (id 100), solo en la copia legado-ref. El usuario de prueba
+  (empresa 1) lo lee con GET /api/backend/almacens/100 y recibe 200 con el almacén completo: listarPorId
+  filtra solo por id y borrado, no por el empresa_id del token.
+referencias:
+  - 03-organizacion/tasks.md T1 (escenario 3)
+  - "03-organizacion/requirements.md §3 (Se corrige: IDOR de GET /almacens/{id}); H-ORG-03"
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/AlmacenServiceImpl.java:174-186
+decision_v2: >-
+  Corregir: un establecimiento de otro tenant responde 404 (03-organizacion H-ORG-03; RLS, ADR-005).
+preparacion:
+  - nombre: empresa-2-con-almacen
+    sql: |
+      INSERT INTO empresas (id, ruc, razonsocial, descripcion, telefono, direccion, email, activo, borrado, user_id, nombre_comercial, activo_cpe)
+      VALUES (2, '20000000002', 'EMPRESA SINTETICA 2', 'Empresa de caracterizacion', '', '', 'empresa2@ejemplo.test', 1, 0, 1, 'EMPRESA SINTETICA 2', 0);
+      INSERT INTO almacens (id, nombre, direccion, empresa_id, user_id, activo, borrado, created_at, updated_at, distrito_id, codigo)
+      VALUES (100, 'sv-almacen-empresa-2', 'Direccion sintetica', 2, 1, 1, 0, '2026-01-01 00:00:00', '2026-01-01 00:00:00', 85, 'sv-e2');
+pasos:
+  - nombre: leer-almacen-de-empresa-2
+    metodo: GET
+    ruta: /api/backend/almacens/100
+    estado: 200
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

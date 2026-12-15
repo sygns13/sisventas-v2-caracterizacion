@@ -1,0 +1,104 @@
+{
+  "escenario": "organizacion/almacen-eliminar-con-stock",
+  "pasos": [
+    {
+      "nombre": "stock-antes",
+      "metodo": "GET",
+      "ruta": "/api/backend/almacens/2",
+      "estado": 200,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "codigo": "2",
+        "createdAt": "<FECHA>",
+        "departamento": {
+          "activo": null,
+          "borrado": null,
+          "codigo": null,
+          "createdAt": null,
+          "id": 2,
+          "nombre": "ANCASH",
+          "paisId": null,
+          "updatedAd": null
+        },
+        "direccion": "direccion",
+        "distrito": {
+          "activo": null,
+          "borrado": null,
+          "codigo": null,
+          "createdAt": null,
+          "id": 85,
+          "nombre": "HUARAZ",
+          "provinciaId": null,
+          "updatedAd": null
+        },
+        "distritoId": 85,
+        "empresaId": 1,
+        "id": 2,
+        "nombre": "Sucursal 2 edited fs dsffdsf",
+        "pais": {
+          "activo": null,
+          "borrado": null,
+          "codigo": null,
+          "createdAt": null,
+          "id": 1,
+          "inicial": "PE",
+          "nombre": "PERU",
+          "updatedAd": null
+        },
+        "provincia": {
+          "activo": null,
+          "borrado": null,
+          "codigo": null,
+          "createdAt": null,
+          "departamentoId": null,
+          "id": 8,
+          "nombre": "HUARAZ",
+          "updatedAd": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "eliminar",
+      "metodo": "DELETE",
+      "ruta": "/api/backend/almacens/2",
+      "estado": 204,
+      "cuerpo": null
+    },
+    {
+      "nombre": "leer-eliminado",
+      "metodo": "GET",
+      "ruta": "/api/backend/almacens/2",
+      "estado": 404,
+      "cuerpo": {
+        "detalles": "uri=/almacens/2",
+        "fecha": "<FECHA>",
+        "mensaje": "ID NO ENCONTRADO 2"
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "almacen",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "1",
+          "empresa_id": "1",
+          "id": "2"
+        }
+      ]
+    },
+    {
+      "nombre": "stock-que-queda",
+      "filas": [
+        {
+          "con_cantidad": "4",
+          "filas": "4"
+        }
+      ]
+    }
+  ]
+}
