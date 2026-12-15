@@ -1,0 +1,83 @@
+# 03-organizacion T1, escenario extra (respuesta del usuario a la duda 3): alcance de configs por empresa.
+nombre: config-por-empresa
+descripcion: >-
+  configs tiene clave (id, empresa_id): 8 claves por empresa (empresa 1) y 2 filas "globales" con
+  empresa_id = 0 y nivel 0 (igv_peru, change_pen_usd). Toda la API filtra por el empresa_id del token: la
+  empresa 1 no ve las globales (GET /configs/igv_peru → 404) y una empresa nueva (2, creada en la
+  preparación) lista [] y no puede modificar ninguna clave: PUT → 404, y modificar-list → 200 pero sin
+  filas afectadas (no hay INSERT y POST /configs no funciona). Ventas, en cambio, lee igv_peru por id sin
+  empresa (VentaServiceImpl.java:530), así que todas las empresas usan el IGV global.
+referencias:
+  - 03-organizacion/tasks.md T1 (escenario extra, decidido por el usuario)
+  - 03-organizacion/requirements.md §1 (configs con filas globales empresa_id = 0)
+  - bd/dump_sysventas_16-12-2025.sql:478-499
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ConfigServiceImpl.java:147-228
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:530
+decision_v2: >-
+  Corregir: no hay filas globales; cada empresa recibe sus tasas y preferencias al crearse (H-ORG-02,
+  H-ORG-04 a H-ORG-06) y todo se lee con el tenant del token (ADR-005).
+preparacion:
+  - nombre: empresa-2-y-su-admin
+    sql: |
+      INSERT INTO empresas (id, ruc, razonsocial, descripcion, telefono, direccion, email, activo, borrado, user_id, nombre_comercial, activo_cpe)
+      VALUES (2, '20000000002', 'EMPRESA SINTETICA 2', 'Empresa de caracterizacion', '', '', 'empresa2@ejemplo.test', 1, 0, 1, 'EMPRESA SINTETICA 2', 0);
+      INSERT INTO users (name, email, password, tipo_user_id, user_id, empresa_id, activo, borrado, almacen_id)
+      VALUES ('sv-admin-e2', 'sv-admin-e2@ejemplo.test', '{{hash_clave_prueba}}', 5, NULL, 2, 1, 0, 0);
+pasos:
+  - nombre: empresa-1-listar-all
+    metodo: GET
+    ruta: /api/backend/configs/listar-all
+    estado: 200
+  - nombre: empresa-1-leer-igv-global
+    metodo: GET
+    ruta: /api/backend/configs/igv_peru
+    estado: 404
+  - nombre: login-admin-empresa-2
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: sv-admin-e2, password: "{{clave_prueba}}"}
+    estado: 200
+    capturar: {access_e2: access_token}
+  - nombre: empresa-2-listar-all
+    metodo: GET
+    ruta: /api/backend/configs/listar-all
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access_e2}}"}
+    estado: 200
+  - nombre: empresa-2-modificar-cajas
+    metodo: PUT
+    ruta: /api/backend/configs
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access_e2}}"}
+    cuerpo: {id: cajas_enabled, nombre: Uso de Cajas para Ventas, valor: "1"}
+    estado: 404
+  - nombre: empresa-2-modificar-list-cajas
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access_e2}}"}
+    cuerpo: [{id: cajas_enabled, nombre: Uso de Cajas para Ventas, valor: "1"}]
+    estado: 200
+verificaciones:
+  - nombre: configs-por-empresa
+    sql: SELECT id, empresa_id, nivel, valor FROM configs ORDER BY empresa_id, id
+normalizar:
+  claves:
+    fecha: <FECHA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    expires_in: <SEGUNDOS>
+    auth_level_1: <TIPO_USER_ID>
+    auth_level_2: <EMPRESA_ID>
+    auth_level_3: <USER_ID>
+    user_email: <EMAIL>
+    company_doc: <RUC>
+    company_name: <RAZON_SOCIAL>
+    user_type_doc_id: <TIPO_DOC_ID>
+    user_type_doc_desc: <TIPO_DOC>
+    user_doc: <DOCUMENTO>
+    user_names: <NOMBRES>
+    user_last_name_1: <APELLIDO>
+    user_last_name_2: <APELLIDO>

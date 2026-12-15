@@ -1,0 +1,33 @@
+# 03-organizacion T1, escenario 7: PUT /configs con igv_peru = 150 → 422 (candidato 27, L7).
+nombre: config-igv-fuera-de-rango
+descripcion: >-
+  Diferencia con la spec (tasks.md T1 esc. 7 espera 422 en PUT /configs; anotada en preguntas.md R169):
+  igv_peru es una fila global (empresa_id = 0, nivel 0), así que PUT /configs, que primero busca la clave con
+  el empresa_id del token, responde 404 "ID NO ENCONTRADO igv_peru" sin validar. La regla 0..100 (L7) solo se
+  alcanza por PUT /configs/modificar-list, que no comprueba que la fila exista: 150 → 422 "El valor del IGV
+  ingresado no es válido…". El valor sigue en 18. Con un valor válido, modificar-list respondería 200 sin
+  cambiar nada (el UPDATE filtra empresa_id del token; ver config-por-empresa).
+referencias:
+  - 03-organizacion/tasks.md T1 (escenario 7)
+  - 00-evaluacion/backend.md candidato 27; trazabilidad.md §6 fila 27
+  - 03-organizacion/requirements.md §3 L7
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ConfigServiceImpl.java:497-509
+decision_v2: >-
+  Preservar el rango y corregir el lugar: el IGV pasa a tasas_impuesto por empresa con vigencia
+  (H-ORG-04), 0 < porcentaje < 100 con 2 decimales (L7); fuera de rango → 422 con el campo en errors.
+pasos:
+  - nombre: put-igv-150
+    metodo: PUT
+    ruta: /api/backend/configs
+    cuerpo: {id: igv_peru, nombre: IGV (%), valor: "150"}
+    estado: 404
+  - nombre: modificar-list-igv-150
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    cuerpo: [{id: igv_peru, nombre: IGV (%), valor: "150"}]
+    estado: 422
+verificaciones:
+  - nombre: igv
+    sql: SELECT id, empresa_id, nivel, valor, activo, borrado FROM configs WHERE id = 'igv_peru'
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

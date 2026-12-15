@@ -1,0 +1,38 @@
+# 03-organizacion T1, escenario 1: POST /almacens con nombre o código repetido en la misma empresa → 422 (L3).
+nombre: almacen-duplicado-misma-empresa
+descripcion: >-
+  En la empresa 1 ya existe el almacén vivo "Sede Principal" con código "12" (borrado = 2 cuenta como no
+  borrado: el filtro es borrado != 1). Un alta con el mismo nombre y código nuevo y otra con nombre nuevo y
+  el mismo código se rechazan con 422 (el mensaje sale duplicado: registrar concatena los errores dos veces,
+  AlmacenServiceImpl.java:80-93). Un alta con nombre y código nuevos se acepta (201, sin cuerpo), pero queda
+  con activo = NULL: registrar fija borrado y no activo, así que no aparece en /listar-all (activo = 1).
+referencias:
+  - 03-organizacion/tasks.md T1 (escenario 1)
+  - 03-organizacion/requirements.md §3 L3
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/AlmacenServiceImpl.java:300-327
+decision_v2: >-
+  Preservar: nombre y código interno del establecimiento únicos por empresa (L3, H-ORG-03); en la v2 la
+  unicidad la garantiza además una restricción de BD.
+pasos:
+  - nombre: mismo-nombre
+    metodo: POST
+    ruta: /api/backend/almacens
+    cuerpo: {nombre: Sede Principal, codigo: sv-cod-nuevo, direccion: "", distritoId: 85}
+    estado: 422
+  - nombre: mismo-codigo
+    metodo: POST
+    ruta: /api/backend/almacens
+    cuerpo: {nombre: sv-almacen-nuevo, codigo: "12", direccion: "", distritoId: 85}
+    estado: 422
+  - nombre: nombre-y-codigo-nuevos
+    metodo: POST
+    ruta: /api/backend/almacens
+    cuerpo: {nombre: sv-almacen-nuevo, codigo: sv-cod-nuevo, direccion: "", distritoId: 85}
+    estado: 201
+verificaciones:
+  - nombre: almacenes-afectados
+    sql: >-
+      SELECT empresa_id, nombre, codigo, activo, borrado FROM almacens
+      WHERE nombre IN ('Sede Principal', 'sv-almacen-nuevo') OR codigo IN ('12', 'sv-cod-nuevo') ORDER BY id
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

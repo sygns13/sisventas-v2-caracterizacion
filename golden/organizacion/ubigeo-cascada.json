@@ -1,0 +1,599 @@
+{
+  "escenario": "organizacion/ubigeo-cascada",
+  "pasos": [
+    {
+      "nombre": "departamentos-peru",
+      "metodo": "GET",
+      "ruta": "/api/backend/almacens/departamentos/1",
+      "estado": 200,
+      "cuerpo": [
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "01",
+          "createdAt": null,
+          "id": 1,
+          "nombre": "AMAZONAS",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "02",
+          "createdAt": null,
+          "id": 2,
+          "nombre": "ANCASH",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "03",
+          "createdAt": null,
+          "id": 3,
+          "nombre": "APURIMAC",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "04",
+          "createdAt": null,
+          "id": 4,
+          "nombre": "AREQUIPA",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "05",
+          "createdAt": null,
+          "id": 5,
+          "nombre": "AYACUCHO",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "06",
+          "createdAt": null,
+          "id": 6,
+          "nombre": "CAJAMARCA",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "07",
+          "createdAt": null,
+          "id": 7,
+          "nombre": "CUSCO",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "08",
+          "createdAt": null,
+          "id": 8,
+          "nombre": "HUANCAVELICA",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "09",
+          "createdAt": null,
+          "id": 9,
+          "nombre": "HUANUCO",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "10",
+          "createdAt": null,
+          "id": 10,
+          "nombre": "ICA",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "11",
+          "createdAt": null,
+          "id": 11,
+          "nombre": "JUNIN",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "12",
+          "createdAt": null,
+          "id": 12,
+          "nombre": "LA LIBERTAD",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "13",
+          "createdAt": null,
+          "id": 13,
+          "nombre": "LAMBAYEQUE",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "14",
+          "createdAt": null,
+          "id": 14,
+          "nombre": "LIMA",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "15",
+          "createdAt": null,
+          "id": 15,
+          "nombre": "LORETO",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "16",
+          "createdAt": null,
+          "id": 16,
+          "nombre": "MADRE DE DIOS",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "17",
+          "createdAt": null,
+          "id": 17,
+          "nombre": "MOQUEGUA",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "18",
+          "createdAt": null,
+          "id": 18,
+          "nombre": "PASCO",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "19",
+          "createdAt": null,
+          "id": 19,
+          "nombre": "PIURA",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "20",
+          "createdAt": null,
+          "id": 20,
+          "nombre": "PUNO",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "21",
+          "createdAt": null,
+          "id": 21,
+          "nombre": "SAN MARTIN",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "22",
+          "createdAt": null,
+          "id": 22,
+          "nombre": "TACNA",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "23",
+          "createdAt": null,
+          "id": 23,
+          "nombre": "TUMBES",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "24",
+          "createdAt": null,
+          "id": 24,
+          "nombre": "CALLAO",
+          "paisId": 1,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "25",
+          "createdAt": null,
+          "id": 25,
+          "nombre": "UCAYALI",
+          "paisId": 1,
+          "updatedAd": null
+        }
+      ]
+    },
+    {
+      "nombre": "provincias-ancash",
+      "metodo": "GET",
+      "ruta": "/api/backend/almacens/provincias/2",
+      "estado": 200,
+      "cuerpo": [
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "01",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 8,
+          "nombre": "HUARAZ",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "02",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 9,
+          "nombre": "AIJA",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "03",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 10,
+          "nombre": "BOLOGNESI",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "04",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 11,
+          "nombre": "CARHUAZ",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "05",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 12,
+          "nombre": "CASMA",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "06",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 13,
+          "nombre": "CORONGO",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "07",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 14,
+          "nombre": "HUAYLAS",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "08",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 15,
+          "nombre": "HUARI",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "09",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 16,
+          "nombre": "MARISCAL LUZURIAGA",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "10",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 17,
+          "nombre": "PALLASCA",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "11",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 18,
+          "nombre": "POMABAMBA",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "12",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 19,
+          "nombre": "RECUAY",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "13",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 20,
+          "nombre": "SANTA",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "14",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 21,
+          "nombre": "SIHUAS",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "15",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 22,
+          "nombre": "YUNGAY",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "16",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 23,
+          "nombre": "ANTONIO RAIMONDI",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "17",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 24,
+          "nombre": "CARLOS FERMIN FITZCARRALD",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "18",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 25,
+          "nombre": "ASUNCION",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "19",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 26,
+          "nombre": "HUARMEY",
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "20",
+          "createdAt": null,
+          "departamentoId": 2,
+          "id": 27,
+          "nombre": "OCROS",
+          "updatedAd": null
+        }
+      ]
+    },
+    {
+      "nombre": "distritos-huaraz",
+      "metodo": "GET",
+      "ruta": "/api/backend/almacens/distritos/8",
+      "estado": 200,
+      "cuerpo": [
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "01",
+          "createdAt": null,
+          "id": 85,
+          "nombre": "HUARAZ",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "02",
+          "createdAt": null,
+          "id": 86,
+          "nombre": "INDEPENDENCIA",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "03",
+          "createdAt": null,
+          "id": 87,
+          "nombre": "COCHABAMBA",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "04",
+          "createdAt": null,
+          "id": 88,
+          "nombre": "COLCABAMBA",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "05",
+          "createdAt": null,
+          "id": 89,
+          "nombre": "HUANCHAY",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "06",
+          "createdAt": null,
+          "id": 90,
+          "nombre": "JANGAS",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "07",
+          "createdAt": null,
+          "id": 91,
+          "nombre": "LA LIBERTAD",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "08",
+          "createdAt": null,
+          "id": 92,
+          "nombre": "OLLEROS",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "09",
+          "createdAt": null,
+          "id": 93,
+          "nombre": "PAMPAS GRANDE",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "10",
+          "createdAt": null,
+          "id": 94,
+          "nombre": "PARIACOTO",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "11",
+          "createdAt": null,
+          "id": 95,
+          "nombre": "PIRA",
+          "provinciaId": 8,
+          "updatedAd": null
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "12",
+          "createdAt": null,
+          "id": 96,
+          "nombre": "TARICA",
+          "provinciaId": 8,
+          "updatedAd": null
+        }
+      ]
+    }
+  ]
+}

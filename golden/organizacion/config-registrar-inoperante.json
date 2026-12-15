@@ -1,0 +1,26 @@
+{
+  "escenario": "organizacion/config-registrar-inoperante",
+  "pasos": [
+    {
+      "nombre": "registrar",
+      "metodo": "POST",
+      "ruta": "/api/backend/configs",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/configs",
+        "fecha": "<FECHA>",
+        "mensaje": null
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "filas-sv",
+      "filas": [
+        {
+          "filas": "0"
+        }
+      ]
+    }
+  ]
+}

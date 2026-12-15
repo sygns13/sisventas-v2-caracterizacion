@@ -1,0 +1,728 @@
+{
+  "escenario": "organizacion/almacen-altabaja-por-get",
+  "pasos": [
+    {
+      "nombre": "desactivar",
+      "metodo": "GET",
+      "ruta": "/api/backend/almacens/altabaja/2/0",
+      "estado": 200,
+      "cuerpo": null
+    },
+    {
+      "nombre": "activos-tras-desactivar",
+      "metodo": "GET",
+      "ruta": "/api/backend/almacens/listar-all",
+      "estado": 200,
+      "cuerpo": [
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "asdsa2",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "nombre": "AMAZONAS",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "asdsa",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 2,
+            "nombre": "ASUNCION",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 2,
+          "empresaId": 1,
+          "id": 24,
+          "nombre": "asdsa2",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 1,
+            "nombre": "CHACHAPOYAS",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "asdsadsa",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "nombre": "AMAZONAS",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 2,
+            "nombre": "ASUNCION",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 2,
+          "empresaId": 1,
+          "id": 20,
+          "nombre": "asdsadsad sadsa",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 1,
+            "nombre": "CHACHAPOYAS",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "asdsadsaasd",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "nombre": "AMAZONAS",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 2,
+            "nombre": "ASUNCION",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 2,
+          "empresaId": 1,
+          "id": 21,
+          "nombre": "asdsadsad sadsaasd",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 1,
+            "nombre": "CHACHAPOYAS",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "asdas",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "nombre": "AMAZONAS",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "asdsad",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 32,
+            "nombre": "CHURUJA",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 32,
+          "empresaId": 1,
+          "id": 26,
+          "nombre": "asdasd",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 3,
+            "nombre": "BONGARA",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "1",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 2,
+            "nombre": "ANCASH",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "Av. Luzuriaga N° 814",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 85,
+            "nombre": "HUARAZ",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 85,
+          "empresaId": 1,
+          "id": 9,
+          "nombre": "local nuevo",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 8,
+            "nombre": "HUARAZ",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 2,
+          "codigo": "12",
+          "createdAt": null,
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 2,
+            "nombre": "ANCASH",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "Av. Luzuriaga N° 814",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 85,
+            "nombre": "HUARAZ",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 85,
+          "empresaId": 1,
+          "id": 1,
+          "nombre": "Sede Principal",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 8,
+            "nombre": "HUARAZ",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "sadasdsad21",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 2,
+            "nombre": "ANCASH",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "sad23dsa",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 99,
+            "nombre": "HUACLLAN",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 99,
+          "empresaId": 1,
+          "id": 25,
+          "nombre": "asdsadsa asdas",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 9,
+            "nombre": "AIJA",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "a0141",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 2,
+            "nombre": "ANCASH",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 99,
+            "nombre": "HUACLLAN",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 99,
+          "empresaId": 1,
+          "id": 29,
+          "nombre": "local a",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 9,
+            "nombre": "AIJA",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "sadsa",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 2,
+            "nombre": "ANCASH",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "sadsad",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 99,
+            "nombre": "HUACLLAN",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 99,
+          "empresaId": 1,
+          "id": 27,
+          "nombre": "sadsad",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 9,
+            "nombre": "AIJA",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "sadsad",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 3,
+            "nombre": "APURIMAC",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "sad asd sad",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 279,
+            "nombre": "CHIARA",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 279,
+          "empresaId": 1,
+          "id": 28,
+          "nombre": "asd  asd sadsa d",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 30,
+            "nombre": "ANDAHUAYLAS",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "123",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 3,
+            "nombre": "APURIMAC",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 306,
+            "nombre": "HAQUIRA",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 306,
+          "empresaId": 1,
+          "id": 6,
+          "nombre": "Local Edited",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 32,
+            "nombre": "COTABAMBAS",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "cod local prueba 2",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 5,
+            "nombre": "AYACUCHO",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "dir local prueba 2",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 456,
+            "nombre": "CHUSCHI",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 456,
+          "empresaId": 1,
+          "id": 17,
+          "nombre": "local prueba 2 edited",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 44,
+            "nombre": "CANGALLO",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "codigo": "cod local prueba 5",
+          "createdAt": "<FECHA>",
+          "departamento": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 5,
+            "nombre": "AYACUCHO",
+            "paisId": null,
+            "updatedAd": null
+          },
+          "direccion": "dir local prueba 5",
+          "distrito": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 456,
+            "nombre": "CHUSCHI",
+            "provinciaId": null,
+            "updatedAd": null
+          },
+          "distritoId": 456,
+          "empresaId": 1,
+          "id": 19,
+          "nombre": "local prueba 5",
+          "pais": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "id": 1,
+            "inicial": "PE",
+            "nombre": "PERU",
+            "updatedAd": null
+          },
+          "provincia": {
+            "activo": null,
+            "borrado": null,
+            "codigo": null,
+            "createdAt": null,
+            "departamentoId": null,
+            "id": 44,
+            "nombre": "CANGALLO",
+            "updatedAd": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        }
+      ]
+    },
+    {
+      "nombre": "reactivar",
+      "metodo": "GET",
+      "ruta": "/api/backend/almacens/altabaja/2/1",
+      "estado": 200,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "almacen",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "0",
+          "id": "2"
+        }
+      ]
+    }
+  ]
+}

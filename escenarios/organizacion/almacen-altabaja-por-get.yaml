@@ -1,0 +1,30 @@
+# 03-organizacion T1, escenario 5: GET /almacens/altabaja/{id}/0 → desactiva (mutación por GET).
+nombre: almacen-altabaja-por-get
+descripcion: >-
+  Un GET cambia estado: /api/backend/almacens/altabaja/2/0 pone activo = 0 en el almacén 2 (200 sin
+  cuerpo), y deja de aparecer en /listar-all (que filtra activo = 1). /altabaja/2/1 lo reactiva.
+referencias:
+  - 03-organizacion/tasks.md T1 (escenario 5)
+  - 03-organizacion/requirements.md §3 L4
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/controller/AlmacenController.java:131-146
+decision_v2: >-
+  Corregir: activar y desactivar son comandos POST …/activar y …/desactivar (L4, H-ORG-03); ningún GET
+  modifica datos.
+pasos:
+  - nombre: desactivar
+    metodo: GET
+    ruta: /api/backend/almacens/altabaja/2/0
+    estado: 200
+  - nombre: activos-tras-desactivar
+    metodo: GET
+    ruta: /api/backend/almacens/listar-all
+    estado: 200
+  - nombre: reactivar
+    metodo: GET
+    ruta: /api/backend/almacens/altabaja/2/1
+    estado: 200
+verificaciones:
+  - nombre: almacen
+    sql: SELECT id, activo, borrado FROM almacens WHERE id = 2
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>, createdAt: <FECHA>, updatedAd: <FECHA>}

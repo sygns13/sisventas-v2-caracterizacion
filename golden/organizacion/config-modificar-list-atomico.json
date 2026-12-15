@@ -1,0 +1,149 @@
+{
+  "escenario": "organizacion/config-modificar-list-atomico",
+  "pasos": [
+    {
+      "nombre": "lista-con-un-invalido",
+      "metodo": "PUT",
+      "ruta": "/api/backend/configs/modificar-list",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/configs/modificar-list",
+        "fecha": "<FECHA>",
+        "mensaje": "El tipo de impresora de ventas ingresado no es válido. "
+      }
+    },
+    {
+      "nombre": "configs-tras-el-rechazo",
+      "metodo": "GET",
+      "ruta": "/api/backend/configs/listar-all",
+      "estado": 200,
+      "cuerpo": [
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "cajas_enabled",
+          "nivel": 1,
+          "nombre": "Uso de Cajas para Ventas",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "0"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "cant_copias_comp",
+          "nivel": 1,
+          "nombre": "Cantidad de Copias (sin Vista Previa)",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "2"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "impresora_reportes",
+          "nivel": 1,
+          "nombre": "Impresora por Defecto Reportes",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "Ninguno"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "impresora_tikets",
+          "nivel": 1,
+          "nombre": "Impresora Por Defecto Vouchers de Venta",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "Ninguno"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "impresora_ventas",
+          "nivel": 1,
+          "nombre": "Impresora por Defecto Comprobantes de Venta",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "Ninguno"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "type_impresora_vtas",
+          "nivel": 1,
+          "nombre": "Tipo de Impresora para Imprimir Comprobantes de Venta",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "1"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "url_consulta_cpe",
+          "nivel": 1,
+          "nombre": "URL de Consulta de CPEs",
+          "updatedAd": null,
+          "userId": 2,
+          "valor": "https://csi.sivepe.com.pe/consulta_cpe"
+        },
+        {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "empresaId": 1,
+          "id": "vista_previa_comp",
+          "nivel": 1,
+          "nombre": "Vista previa de comprobantes de venta",
+          "updatedAd": "<FECHA>",
+          "userId": 2,
+          "valor": "1"
+        }
+      ]
+    },
+    {
+      "nombre": "lista-valida",
+      "metodo": "PUT",
+      "ruta": "/api/backend/configs/modificar-list",
+      "estado": 200,
+      "cuerpo": 1
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "valores-finales",
+      "filas": [
+        {
+          "empresa_id": "1",
+          "id": "cant_copias_comp",
+          "valor": "4"
+        },
+        {
+          "empresa_id": "1",
+          "id": "type_impresora_vtas",
+          "valor": "1"
+        },
+        {
+          "empresa_id": "1",
+          "id": "vista_previa_comp",
+          "valor": "1"
+        }
+      ]
+    }
+  ]
+}

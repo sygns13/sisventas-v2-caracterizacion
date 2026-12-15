@@ -1,0 +1,25 @@
+# 03-organizacion T1, escenario 9: POST /configs → 500 (inoperante, ConfigController.java:87).
+nombre: config-registrar-inoperante
+descripcion: >-
+  POST /configs responde 500 con mensaje null y no inserta nada: el controlador pone id = null
+  (ConfigController.java:87) y validacionRegistro hace a.getId().equals(…) (ConfigServiceImpl.java:356) →
+  NullPointerException. Aunque pasara, la clave de configs es manual (char(20) + empresa_id). No hay otra API
+  para crear claves.
+referencias:
+  - 03-organizacion/tasks.md T1 (escenario 9)
+  - 03-organizacion/requirements.md §3 (Se corrige, POST /configs no funciona)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/controller/ConfigController.java:82-93
+decision_v2: >-
+  Corregir: la v2 no tiene claves de configuración libres; la configuración tipada (H-ORG-05, H-ORG-06) y
+  las tasas (H-ORG-04) se crean con la empresa (orgctl, H-ORG-02).
+pasos:
+  - nombre: registrar
+    metodo: POST
+    ruta: /api/backend/configs
+    cuerpo: {id: sv_nueva, nombre: sv nueva, valor: "1"}
+    estado: 500
+verificaciones:
+  - nombre: filas-sv
+    sql: SELECT COUNT(*) AS filas FROM configs WHERE id = 'sv_nueva'
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

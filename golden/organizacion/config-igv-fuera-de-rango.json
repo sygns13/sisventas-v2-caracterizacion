@@ -1,0 +1,42 @@
+{
+  "escenario": "organizacion/config-igv-fuera-de-rango",
+  "pasos": [
+    {
+      "nombre": "put-igv-150",
+      "metodo": "PUT",
+      "ruta": "/api/backend/configs",
+      "estado": 404,
+      "cuerpo": {
+        "detalles": "uri=/configs",
+        "fecha": "<FECHA>",
+        "mensaje": "ID NO ENCONTRADO igv_peru"
+      }
+    },
+    {
+      "nombre": "modificar-list-igv-150",
+      "metodo": "PUT",
+      "ruta": "/api/backend/configs/modificar-list",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/configs/modificar-list",
+        "fecha": "<FECHA>",
+        "mensaje": "El valor del IGV ingresado no es válido debe ser un valor entre 0 y 100. "
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "igv",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "0",
+          "empresa_id": "0",
+          "id": "igv_peru",
+          "nivel": "0",
+          "valor": "18"
+        }
+      ]
+    }
+  ]
+}
