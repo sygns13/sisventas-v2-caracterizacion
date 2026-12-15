@@ -1,0 +1,172 @@
+{
+  "escenario": "identidad/vendedor-crea-usuario",
+  "pasos": [
+    {
+      "nombre": "crear-vendedor",
+      "metodo": "POST",
+      "ruta": "/api/backend/users",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "almacen": "General - Todas",
+        "almacenId": null,
+        "borrado": 0,
+        "createdAt": "<FECHA>",
+        "datos": {
+          "activo": null,
+          "apellidoMaterno": "",
+          "apellidoPaterno": "Vendedor",
+          "borrado": null,
+          "createdAt": null,
+          "direccion": "",
+          "documento": "00000007",
+          "email": "sv-vendedor@ejemplo.test",
+          "empresaId": 1,
+          "id": 6,
+          "nombres": "Prueba",
+          "telefono": "",
+          "tipoDocumento": {
+            "activo": null,
+            "borrado": null,
+            "createdAt": null,
+            "descripcion": "LIBRETA ELECTORAL O DNI",
+            "id": 2,
+            "key": "1",
+            "tipo": "DNI",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": null,
+          "userGestionaId": 2,
+          "userId": 9
+        },
+        "email": "sv-vendedor@ejemplo.test",
+        "empresaId": 1,
+        "id": 9,
+        "modificarPassword": null,
+        "name": "sv-vendedor",
+        "password": "<HASH>",
+        "remember_token": null,
+        "tipoUser": {
+          "activo": 2,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "vendedor",
+          "id": 7,
+          "nombre": "Vendedor",
+          "updatedAd": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2,
+        "verificationToken": null
+      }
+    },
+    {
+      "nombre": "login-vendedor",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 200,
+      "cuerpo": {
+        "access_token": "<TOKEN>",
+        "auth_level_1": "<TIPO_USER_ID>",
+        "auth_level_2": "<EMPRESA_ID>",
+        "auth_level_3": "<USER_ID>",
+        "company_doc": "<RUC>",
+        "company_name": "<RAZON_SOCIAL>",
+        "expires_in": "<SEGUNDOS>",
+        "jti": "<TOKEN>",
+        "refresh_token": "<TOKEN>",
+        "scope": "read write delete",
+        "token_type": "bearer",
+        "user_doc": "<DOCUMENTO>",
+        "user_email": "<EMAIL>",
+        "user_last_name_1": "<APELLIDO>",
+        "user_last_name_2": "<APELLIDO>",
+        "user_names": "<NOMBRES>",
+        "user_type_doc_desc": "<TIPO_DOC>",
+        "user_type_doc_id": "<TIPO_DOC_ID>"
+      }
+    },
+    {
+      "nombre": "vendedor-crea-superadmin",
+      "metodo": "POST",
+      "ruta": "/api/backend/users",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "almacen": "General - Todas",
+        "almacenId": null,
+        "borrado": 0,
+        "createdAt": "<FECHA>",
+        "datos": {
+          "activo": null,
+          "apellidoMaterno": "",
+          "apellidoPaterno": "Escalado",
+          "borrado": null,
+          "createdAt": null,
+          "direccion": "",
+          "documento": "00000077",
+          "email": "sv-escalado@ejemplo.test",
+          "empresaId": 1,
+          "id": 7,
+          "nombres": "Prueba",
+          "telefono": "",
+          "tipoDocumento": {
+            "activo": null,
+            "borrado": null,
+            "createdAt": null,
+            "descripcion": "LIBRETA ELECTORAL O DNI",
+            "id": 2,
+            "key": "1",
+            "tipo": "DNI",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": null,
+          "userGestionaId": 9,
+          "userId": 10
+        },
+        "email": "sv-escalado@ejemplo.test",
+        "empresaId": 1,
+        "id": 10,
+        "modificarPassword": null,
+        "name": "sv-escalado",
+        "password": "<HASH>",
+        "remember_token": null,
+        "tipoUser": {
+          "activo": 2,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "sa empresa",
+          "id": 5,
+          "nombre": "Super Administrador",
+          "updatedAd": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 9,
+        "verificationToken": null
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "usuarios-creados",
+      "filas": [
+        {
+          "creado_por": "admin2",
+          "empresa_id": "1",
+          "name": "sv-vendedor",
+          "tipo": "Vendedor",
+          "tipo_user_id": "7"
+        },
+        {
+          "creado_por": "sv-vendedor",
+          "empresa_id": "1",
+          "name": "sv-escalado",
+          "tipo": "Super Administrador",
+          "tipo_user_id": "5"
+        }
+      ]
+    }
+  ]
+}

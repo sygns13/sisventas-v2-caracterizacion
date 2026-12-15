@@ -2,6 +2,7 @@ package normalizar
 
 import (
 	"encoding/json"
+	"fmt"
 	"regexp"
 	"strings"
 	"testing"
@@ -59,5 +60,16 @@ func TestEsDeterminista(t *testing.T) {
 	a, b := aJSON(t, r.Cuerpo(in)), aJSON(t, r.Cuerpo(in))
 	if a != b || a != `{"a":{"b":"c","y":[3,2,1]},"z":1}` {
 		t.Fatalf("no determinista o sin ordenar: %s / %s", a, b)
+	}
+}
+
+func TestCrudoNoNormaliza(t *testing.T) {
+	jwt := "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.firma" // gitleaks:allow (JWT ficticio)
+	v, ok := Crudo([]byte(`{"access_token":"` + jwt + `","n":9007199254740993}`)).(map[string]any)
+	if !ok || v["access_token"] != jwt || fmt.Sprint(v["n"]) != "9007199254740993" {
+		t.Fatalf("Crudo = %#v", v)
+	}
+	if Crudo([]byte("  ")) != nil || Crudo([]byte("texto")) != "texto" {
+		t.Fatal("Crudo de vacío o texto")
 	}
 }

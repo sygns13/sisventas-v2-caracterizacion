@@ -1,0 +1,131 @@
+{
+  "escenario": "identidad/username-dos-empresas",
+  "pasos": [
+    {
+      "nombre": "login-admin-empresa-2",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 200,
+      "cuerpo": {
+        "access_token": "<TOKEN>",
+        "auth_level_1": "<TIPO_USER_ID>",
+        "auth_level_2": "<EMPRESA_ID>",
+        "auth_level_3": "<USER_ID>",
+        "company_doc": "<RUC>",
+        "company_name": "<RAZON_SOCIAL>",
+        "expires_in": "<SEGUNDOS>",
+        "jti": "<TOKEN>",
+        "refresh_token": "<TOKEN>",
+        "scope": "read write delete",
+        "token_type": "bearer",
+        "user_doc": null,
+        "user_email": "<EMAIL>",
+        "user_last_name_1": null,
+        "user_last_name_2": null,
+        "user_names": null,
+        "user_type_doc_desc": null,
+        "user_type_doc_id": null
+      }
+    },
+    {
+      "nombre": "mismo-username-en-empresa-1",
+      "metodo": "POST",
+      "ruta": "/api/backend/users",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/users",
+        "fecha": "<FECHA>",
+        "mensaje": "Ya se encuentra registrado un Usuario con el username admin2. "
+      }
+    },
+    {
+      "nombre": "mismo-username-en-empresa-2",
+      "metodo": "POST",
+      "ruta": "/api/backend/users",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "almacen": "General - Todas",
+        "almacenId": null,
+        "borrado": 0,
+        "createdAt": "<FECHA>",
+        "datos": {
+          "activo": null,
+          "apellidoMaterno": "",
+          "apellidoPaterno": "Duplicado",
+          "borrado": null,
+          "createdAt": null,
+          "direccion": "",
+          "documento": "00000082",
+          "email": "sv-duplicado-e2@ejemplo.test",
+          "empresaId": 2,
+          "id": 6,
+          "nombres": "Prueba",
+          "telefono": "",
+          "tipoDocumento": {
+            "activo": null,
+            "borrado": null,
+            "createdAt": null,
+            "descripcion": "LIBRETA ELECTORAL O DNI",
+            "id": 2,
+            "key": "1",
+            "tipo": "DNI",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": null,
+          "userGestionaId": 9,
+          "userId": 10
+        },
+        "email": "sv-duplicado-e2@ejemplo.test",
+        "empresaId": 2,
+        "id": 10,
+        "modificarPassword": null,
+        "name": "admin2",
+        "password": "<HASH>",
+        "remember_token": null,
+        "tipoUser": {
+          "activo": 2,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "vendedor",
+          "id": 7,
+          "nombre": "Vendedor",
+          "updatedAd": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 9,
+        "verificationToken": null
+      }
+    },
+    {
+      "nombre": "login-username-duplicado",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 401,
+      "cuerpo": {
+        "error": "unauthorized",
+        "error_description": "query did not return a unique result: 2; nested exception is javax.persistence.NonUniqueResultException: query did not return a unique result: 2"
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "filas-con-el-mismo-name",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "0",
+          "empresa_id": "1",
+          "tipo_user_id": "5"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "empresa_id": "2",
+          "tipo_user_id": "7"
+        }
+      ]
+    }
+  ]
+}

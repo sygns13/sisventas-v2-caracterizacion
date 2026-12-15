@@ -22,6 +22,8 @@ Arnés de caracterización (ADR-016): levanta el legado en un compose aislado (`
 - Solo lectura sobre `../../Java-Backend`, `../../Angular-Frontend` y `../../bd`. No escribir en el MySQL local del host (MySQL80:3306).
 - Los dorados no llevan secretos: los tokens se reemplazan por `<TOKEN>` y el arnés falla si aparece un valor sensible conocido. Las peticiones no se graban.
 - Cuando un escenario registra un bug conocido del legado, anotar `decision_v2` (corregir o preservar) con la referencia.
+- Datos que el legado no deja crear por API: sección `preparacion:` (SQL de escritura solo en la copia `legado-ref`, R117). Usuarios extra por API con `{{clave_prueba}}`; nombres `sv-*` y emails `@ejemplo.test`.
+- Claims y datos personales del dump se normalizan en los dorados (R118); también `fecha`/`timestamp` de los errores y `password` (hash) de las altas.
 
 ## Reglas de oro
 

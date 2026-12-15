@@ -51,6 +51,22 @@ func (r Reglas) Cuerpo(b []byte) any {
 	return r.texto(string(b))
 }
 
+// Crudo decodifica un cuerpo HTTP sin normalizar nada (ni los tokens): solo para capturar variables y
+// detectar secretos; nunca va al dorado. Si no es JSON devuelve el texto; vacío → nil.
+func Crudo(b []byte) any {
+	b = bytes.TrimSpace(b)
+	if len(b) == 0 {
+		return nil
+	}
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.UseNumber()
+	var v any
+	if err := dec.Decode(&v); err == nil && !dec.More() {
+		return v
+	}
+	return string(b)
+}
+
 // Valor normaliza un valor JSON ya decodificado (map[string]any, []any, string, json.Number, bool, nil).
 func (r Reglas) Valor(v any) any {
 	switch x := v.(type) {

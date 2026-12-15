@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -18,6 +19,15 @@ import (
 type bdFalsa struct {
 	restauraciones int
 	sqls           []string
+	preparaciones  []string
+}
+
+func (b *bdFalsa) Preparar(_ context.Context, sql string) error {
+	if b.restauraciones == 0 {
+		return errors.New("preparar antes de restaurar")
+	}
+	b.preparaciones = append(b.preparaciones, sql)
+	return nil
 }
 
 func (b *bdFalsa) Restaurar(context.Context, string, string) error {
@@ -110,6 +120,62 @@ func TestCorrerDeterministaYNormalizado(t *testing.T) {
 	}
 	if strings.Contains(s, tokenFalso) || strings.Contains(s, "secreto-cliente") {
 		t.Fatal("el dorado contiene secretos")
+	}
+}
+
+func TestCorrerPreparaTrasRestaurar(t *testing.T) {
+	srv := legadoFalso(t, false)
+	bd := &bdFalsa{}
+	e := escenarioHumo()
+	e.Preparacion = []escenario.Preparacion{{Nombre: "empresa-2", SQL: "INSERT INTO users (name, password) VALUES ('{{usuario_prueba}}-e2', '{{hash_clave_prueba}}')"}}
+	sal, err := nuevo(srv, bd).Correr(context.Background(), e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(bd.preparaciones) != 1 {
+		t.Fatalf("preparaciones = %v", bd.preparaciones)
+	}
+	sql := bd.preparaciones[0]
+	if !strings.Contains(sql, "'admin2-e2', '$2a$") || strings.Contains(sql, "clave-prueba") {
+		t.Fatalf("sql de preparación: %s", sql)
+	}
+	hash := strings.Split(sql, "'")[3]
+	if !slices.Contains(sal.Sensibles, hash) {
+		t.Fatal("el hash de la clave de prueba no está entre los valores sensibles")
+	}
+}
+
+func TestCorrerPreparacionVariableDesconocida(t *testing.T) {
+	srv := legadoFalso(t, false)
+	e := escenarioHumo()
+	e.Preparacion = []escenario.Preparacion{{Nombre: "x", SQL: "SELECT '{{clave_prueba}}'"}}
+	_, err := nuevo(srv, &bdFalsa{}).Correr(context.Background(), e)
+	if err == nil || !strings.Contains(err.Error(), "{{clave_prueba}} no definida") {
+		t.Fatalf("error = %v", err)
+	}
+}
+
+func TestCorrerCapturaTokenDeUnPaso(t *testing.T) {
+	srv := legadoFalso(t, false)
+	e := &escenario.Escenario{
+		ID: "identidad/login",
+		Pasos: []escenario.Paso{
+			{Nombre: "login", Metodo: "POST", Ruta: "/api/security/oauth/token", Auth: escenario.AuthCliente, Estado: 200,
+				Formulario: map[string]string{"grant_type": "password", "username": "{{usuario_prueba}}", "password": "{{clave_prueba}}"},
+				Capturar:   map[string]string{"access": "access_token"}},
+			{Nombre: "usar", Metodo: "GET", Ruta: "/api/backend/marcas", Auth: escenario.AuthNinguna, Estado: 200,
+				Cabeceras: map[string]string{"Authorization": "Bearer {{access}}"}},
+		},
+	}
+	sal, err := nuevo(srv, &bdFalsa{}).Correr(context.Background(), e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(sal.Sensibles, tokenFalso) {
+		t.Fatal("el token devuelto por un paso no se registró como sensible")
+	}
+	if strings.Contains(string(sal.JSON), tokenFalso) || !strings.Contains(string(sal.JSON), `"access_token": "<TOKEN>"`) {
+		t.Fatalf("token sin normalizar en el dorado:\n%s", sal.JSON)
 	}
 }
 

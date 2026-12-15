@@ -16,6 +16,8 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"github.com/sygns13/sisventas-v2-caracterizacion/internal/dorado"
 	"github.com/sygns13/sisventas-v2-caracterizacion/internal/escenario"
 	"github.com/sygns13/sisventas-v2-caracterizacion/internal/legado"
@@ -25,6 +27,7 @@ import (
 // BD es lo que el ejecutor necesita del MySQL legado-ref.
 type BD interface {
 	Restaurar(ctx context.Context, usuario, clave string) error
+	Preparar(ctx context.Context, sql string) error
 	Consultar(ctx context.Context, sql string) ([]map[string]*string, error)
 }
 
@@ -57,6 +60,13 @@ func (x *Ejecutor) Correr(ctx context.Context, e *escenario.Escenario) (Salida, 
 		return Salida{}, err
 	}
 	sensibles := []string{x.Cliente.Secreto, x.ClavePrueba}
+	if len(e.Preparacion) > 0 {
+		hash, err := x.preparar(ctx, e.Preparacion)
+		if err != nil {
+			return Salida{}, err
+		}
+		sensibles = append(sensibles, hash)
+	}
 
 	vars := map[string]string{"usuario_prueba": x.UsuarioPrueba, "clave_prueba": x.ClavePrueba}
 	var token string
@@ -73,7 +83,7 @@ func (x *Ejecutor) Correr(ctx context.Context, e *escenario.Escenario) (Salida, 
 		if err != nil {
 			return Salida{}, fmt.Errorf("paso %s: %w", p.Nombre, err)
 		}
-		crudo := normalizar.Reglas{}.Cuerpo(cuerpo) // sin reglas del escenario: para capturar ids reales
+		crudo := normalizar.Crudo(cuerpo) // sin normalizar: para capturar ids y tokens reales
 		if t, ok := buscarToken(crudo); ok {
 			sensibles = append(sensibles, t...)
 		}
@@ -107,6 +117,26 @@ func (x *Ejecutor) Correr(ctx context.Context, e *escenario.Escenario) (Salida, 
 		return Salida{}, fmt.Errorf("escenario %s: %w", e.ID, err)
 	}
 	return Salida{JSON: b, Sensibles: sensibles}, nil
+}
+
+// preparar ejecuta la preparación del escenario sobre la copia restaurada. Devuelve el hash usado
+// para {{hash_clave_prueba}}, que tampoco debe aparecer en el dorado.
+func (x *Ejecutor) preparar(ctx context.Context, prep []escenario.Preparacion) (string, error) {
+	h, err := bcrypt.GenerateFromPassword([]byte(x.ClavePrueba), bcrypt.DefaultCost)
+	if err != nil {
+		return "", err
+	}
+	vars := map[string]string{"usuario_prueba": x.UsuarioPrueba, "hash_clave_prueba": string(h)}
+	for _, p := range prep {
+		sql, err := interpolar(p.SQL, vars)
+		if err != nil {
+			return "", fmt.Errorf("preparación %s: %w", p.Nombre, err)
+		}
+		if err := x.BD.Preparar(ctx, sql); err != nil {
+			return "", fmt.Errorf("preparación %s: %w", p.Nombre, err)
+		}
+	}
+	return string(h), nil
 }
 
 func necesitaToken(e *escenario.Escenario) bool {

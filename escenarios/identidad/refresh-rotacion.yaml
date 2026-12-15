@@ -1,0 +1,61 @@
+# 02-identidad T1, escenario 3: refresh → refresh token nuevo (rotación).
+nombre: refresh-rotacion
+descripcion: >-
+  grant refresh_token con el refresh del login responde 200 con un refresh token nuevo
+  (reuseRefreshTokens(false)). El refresh anterior queda inválido (reuso → 400), pero el reuso no
+  invalida la sesión: el refresh nuevo sigue sirviendo. Validez: access 1 h, refresh 5 h sin máximo de sesión.
+referencias:
+  - 02-identidad/tasks.md T1 (escenario 3)
+  - 02-identidad/requirements.md §3 L8; H-IDN-04; IDN-NF2
+  - Java-Backend/sisventas-security/src/main/java/com/bcs/security/oauth/AuthorizationServerConfig.java:83-84,100
+decision_v2: >-
+  Corregir/cambiar: rotación en cada uso con detección de reuso que invalida la sesión; access 10 min,
+  inactividad 2 h y máximo 12 h (02-identidad H-IDN-04, IDN-NF1..NF3; P-SEG-12).
+pasos:
+  - nombre: login
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: password, username: "{{usuario_prueba}}", password: "{{clave_prueba}}"}
+    estado: 200
+    capturar: {refresh_1: refresh_token}
+  - nombre: refresh
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: refresh_token, refresh_token: "{{refresh_1}}"}
+    estado: 200
+    capturar: {refresh_2: refresh_token, access_2: access_token}
+  - nombre: reuso-refresh-anterior
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: refresh_token, refresh_token: "{{refresh_1}}"}
+    estado: 400
+  - nombre: access-nuevo-sirve
+    metodo: GET
+    ruta: /api/backend/marcas?page=0&size=1
+    auth: ninguna
+    cabeceras: {Authorization: "Bearer {{access_2}}"}
+    estado: 200
+  - nombre: refresh-nuevo-sigue-valido
+    metodo: POST
+    ruta: /api/security/oauth/token
+    auth: cliente
+    formulario: {grant_type: refresh_token, refresh_token: "{{refresh_2}}"}
+    estado: 200
+normalizar:
+  claves:
+    expires_in: <SEGUNDOS>
+    auth_level_1: <TIPO_USER_ID>
+    auth_level_2: <EMPRESA_ID>
+    auth_level_3: <USER_ID>
+    user_email: <EMAIL>
+    company_doc: <RUC>
+    company_name: <RAZON_SOCIAL>
+    user_type_doc_id: <TIPO_DOC_ID>
+    user_type_doc_desc: <TIPO_DOC>
+    user_doc: <DOCUMENTO>
+    user_names: <NOMBRES>
+    user_last_name_1: <APELLIDO>
+    user_last_name_2: <APELLIDO>

@@ -1,0 +1,41 @@
+{
+  "escenario": "identidad/backend-sin-token",
+  "pasos": [
+    {
+      "nombre": "listar-sin-token",
+      "metodo": "GET",
+      "ruta": "/api/backend/marcas",
+      "estado": 401,
+      "cuerpo": {
+        "error": "401",
+        "exception": "No autorizado",
+        "message": "No estas autorizado para acceder a este recurso",
+        "path": "/api/backend/marcas",
+        "timestamp": "<FECHA>"
+      }
+    },
+    {
+      "nombre": "listar-token-invalido",
+      "metodo": "GET",
+      "ruta": "/api/backend/marcas",
+      "estado": 401,
+      "cuerpo": {
+        "error": "invalid_token",
+        "error_description": "Invalid access token: no-es-un-token"
+      }
+    },
+    {
+      "nombre": "crear-usuario-sin-token",
+      "metodo": "POST",
+      "ruta": "/api/backend/users",
+      "estado": 401,
+      "cuerpo": {
+        "error": "401",
+        "exception": "No autorizado",
+        "message": "No estas autorizado para acceder a este recurso",
+        "path": "/api/backend/users",
+        "timestamp": "<FECHA>"
+      }
+    }
+  ]
+}

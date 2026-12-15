@@ -1,0 +1,71 @@
+{
+  "escenario": "identidad/login-clave-incorrecta",
+  "pasos": [
+    {
+      "nombre": "clave-incorrecta-1",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 400,
+      "cuerpo": {
+        "error": "invalid_grant",
+        "error_description": "Bad credentials"
+      }
+    },
+    {
+      "nombre": "clave-incorrecta-2",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 400,
+      "cuerpo": {
+        "error": "invalid_grant",
+        "error_description": "Bad credentials"
+      }
+    },
+    {
+      "nombre": "clave-incorrecta-3",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 400,
+      "cuerpo": {
+        "error": "invalid_grant",
+        "error_description": "Bad credentials"
+      }
+    },
+    {
+      "nombre": "usuario-inexistente",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 400,
+      "cuerpo": {
+        "error": "invalid_grant",
+        "error_description": "Bad credentials"
+      }
+    },
+    {
+      "nombre": "sin-bloqueo-clave-correcta",
+      "metodo": "POST",
+      "ruta": "/api/security/oauth/token",
+      "estado": 200,
+      "cuerpo": {
+        "access_token": "<TOKEN>",
+        "auth_level_1": "<TIPO_USER_ID>",
+        "auth_level_2": "<EMPRESA_ID>",
+        "auth_level_3": "<USER_ID>",
+        "company_doc": "<RUC>",
+        "company_name": "<RAZON_SOCIAL>",
+        "expires_in": "<SEGUNDOS>",
+        "jti": "<TOKEN>",
+        "refresh_token": "<TOKEN>",
+        "scope": "read write delete",
+        "token_type": "bearer",
+        "user_doc": "<DOCUMENTO>",
+        "user_email": "<EMAIL>",
+        "user_last_name_1": "<APELLIDO>",
+        "user_last_name_2": "<APELLIDO>",
+        "user_names": "<NOMBRES>",
+        "user_type_doc_desc": "<TIPO_DOC>",
+        "user_type_doc_id": "<TIPO_DOC_ID>"
+      }
+    }
+  ]
+}
