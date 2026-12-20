@@ -1,0 +1,158 @@
+# 06-precios-promociones T1, escenario 7 (IGV-10): venta con ISC porcentual y fijo.
+nombre: isc-porcentual-y-fijo
+descripcion: >-
+  Tres gravados de 118.00 con ISC: 10 % (sistema al valor), 12.5 % y 2.00 fijo por unidad. recalcularVenta
+  saca primero el IGV del precio (montoGrabado = 118 / 1.18 = 100.00, IGV 18.00) y luego el ISC del
+  montoGrabado: porcentual = 100 − 100 / (1 + tasa/100), con tasa/100 redondeada a 2 decimales; fijo = 100 −
+  2 × cantidad × factor. Resultado: 10 % → base 90.91, ISC 9.09; 12.5 % → divide entre 1.13 → base 88.50,
+  ISC 11.50 (con la tasa exacta: 88.89 y 11.11); fijo → base 98.00, ISC 2.00. Venta: gravado 277.41, IGV
+  54.00, ISC 22.59, total 354.00 (aquí total_afecto_isc = subtotal_afecto coincide porque todas las líneas
+  llevan ISC).
+referencias:
+  - 06-precios-promociones/tasks.md T1 (escenario 7)
+  - .specs/00-evaluacion/backend.md IGV-10, IGV-12
+  - 06-precios-promociones/requirements.md §3 L6; P-SUN-22
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1606-1631
+decision_v2: >-
+  Construir en la v2 (respuesta del usuario a la duda 4 de T1): ISC antes del IGV según su sistema
+  (design §4 paso 4), en decimal y sin redondear la tasa a 2 decimales. P-SUN-22 sigue abierta (si se usa).
+  Fixture (T2): corregir.
+pasos:
+  - nombre: crear-isc-10
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-isc-10
+      codigoUnidad: sv-pre-isc-10
+      precioUnidad: 118
+      precioCompra: 80
+      activoLotes: 0
+      afectoIsc: 1
+      tipoTasaIsc: 1
+      tasaIsc: 10
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-isc-10
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-isc-10
+    estado: 200
+    capturar: {id_isc_10: content.0.id}
+  - nombre: stock-isc-10
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_isc_10}}", cantidad: 10}
+    estado: 201
+  - nombre: crear-isc-12
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-isc-12-5
+      codigoUnidad: sv-pre-isc-12
+      precioUnidad: 118
+      precioCompra: 80
+      activoLotes: 0
+      afectoIsc: 1
+      tipoTasaIsc: 1
+      tasaIsc: 12.5
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-isc-12
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-isc-12
+    estado: 200
+    capturar: {id_isc_12: content.0.id}
+  - nombre: stock-isc-12
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_isc_12}}", cantidad: 10}
+    estado: 201
+  - nombre: crear-isc-fijo
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-isc-fijo-2
+      codigoUnidad: sv-pre-isc-fijo
+      precioUnidad: 118
+      precioCompra: 80
+      activoLotes: 0
+      afectoIsc: 1
+      tipoTasaIsc: 2
+      tasaIsc: 2
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-isc-fijo
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-isc-fijo
+    estado: 200
+    capturar: {id_isc_fijo: content.0.id}
+  - nombre: stock-isc-fijo
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_isc_fijo}}", cantidad: 10}
+    estado: 201
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo:   # lo que envía el frontend (venta.component.ts:503-520)
+      almacen: {id: 1}
+      subtotalInafecto: 0
+      subtotalAfecto: 0
+      subtotalExonerado: 0
+      totalMonto: 0
+      totalAfectoIsc: 0
+      igv: 0
+      isc: 0
+      cantidadIcbper: 0
+    estado: 201
+    capturar: {id_venta: id, fecha_venta: fecha, hora_venta: hora}
+  - nombre: agregar-isc-10
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: sv-pre-isc-10}
+    estado: 200
+  - nombre: agregar-isc-12
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: sv-pre-isc-12}
+    estado: 200
+  - nombre: agregar-isc-fijo
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: sv-pre-isc-fijo}
+    estado: 200
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT subtotal_inafecto, subtotal_afecto, subtotal_exonerado, igv, isc, total_afecto_isc, cantidad_icbper,
+      monto_icbper, total_monto FROM ventas WHERE id = (SELECT MAX(id) FROM ventas)
+  - nombre: lineas
+    sql: >-
+      SELECT p.nombre, d.es_grabado, d.es_isc, p.tipo_tasa_isc, p.tasa_isc, d.precio_venta, d.cantidad,
+      d.cantidad_real, d.descuento, d.tipo_descuento, d.precio_total
+      FROM detalle_ventas d JOIN productos p ON p.id = d.producto_id
+      WHERE d.venta_id = (SELECT MAX(id) FROM ventas) ORDER BY d.id
+normalizar:   # fechas y datos personales del usuario y del almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
