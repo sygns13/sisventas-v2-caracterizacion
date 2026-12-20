@@ -11,7 +11,8 @@ referencias:
   - .specs/trazabilidad.md §6 #24
 decision_v2: >-
   Preservar (L1, CLI-R1): tipo + número únicos por tenant; en v2 también entre clientes inactivos (nada se
-  borra, CLI-R5). Contraparte en 05 T4.
+  borra, CLI-R5). Cambia el código: en v2, 409 con el id del cliente existente (en lugar de 422; design §3.1).
+  Contraparte en 05 T4.
 pasos:
   - nombre: alta-dni
     metodo: POST

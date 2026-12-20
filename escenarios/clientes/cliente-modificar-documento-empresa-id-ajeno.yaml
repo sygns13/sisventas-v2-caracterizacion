@@ -11,7 +11,7 @@ referencias:
   - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ClienteMapper.xml:139-157
 decision_v2: >-
   Corregir: la unicidad se revalida al modificar con el tenant del token (L1, CLI-R1, CLI-R6); el body no
-  decide el tenant. Contraparte en 05 T4.
+  decide el tenant. En v2: 409 con el id del cliente existente (design §3.1). Contraparte en 05 T4.
 pasos:
   - nombre: alta-a
     metodo: POST

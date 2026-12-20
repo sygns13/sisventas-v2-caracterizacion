@@ -8,7 +8,7 @@ referencias:
   - 05-clientes/tasks.md T1 (escenario 7)
   - 05-clientes/requirements.md §3 L5
   - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ClienteServiceImpl.java:53-76
-  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ClienteMapper.xml:131-135
+  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ClienteMapper.xml:132-136
 decision_v2: Preservar (L5, H-CLI-05); en v2 por GraphQL clientes(buscar), contraparte en 05 T7.
 pasos:
   - nombre: alta-c

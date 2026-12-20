@@ -12,7 +12,8 @@ referencias:
   - Angular-Frontend/src/app/paginas/ventas/cliente/cliente.component.ts:299-317
 decision_v2: >-
   Preservar el rechazo y corregir la fuente del tenant: la unicidad al modificar se valida con el tenant del
-  token, nunca con el body (L1, CLI-R1, CLI-R6; contraparte en 05 T4).
+  token, nunca con el body (L1, CLI-R1, CLI-R6). En v2: 409 con el id del cliente existente (en lugar de 422;
+  design §3.1). Contraparte en 05 T4.
 pasos:
   - nombre: alta-a
     metodo: POST

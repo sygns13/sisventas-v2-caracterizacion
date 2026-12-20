@@ -8,7 +8,7 @@ referencias:
   - 05-clientes/tasks.md T1 (escenario 6)
   - 05-clientes/requirements.md §3 L2
   - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ClienteServiceImpl.java:199-217
-  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ClienteMapper.xml:133
+  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ClienteMapper.xml:134
 decision_v2: >-
   Preservar la búsqueda por documento, corregida a tipo + número: GraphQL clientePorDocumento(tipoDocumento,
   numero) (L2; contraparte en 05 T4/T7).

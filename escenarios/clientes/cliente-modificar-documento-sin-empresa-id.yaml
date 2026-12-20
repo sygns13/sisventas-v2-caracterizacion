@@ -12,7 +12,8 @@ referencias:
   - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ClienteMapper.xml:123
 decision_v2: >-
   Corregir: la unicidad es por tenant del token (CLI-R1, CLI-R6, RLS ADR-005); un cliente de otra empresa no
-  bloquea ni se revela. Contraparte en 05 T4 (prueba con dos tenants).
+  bloquea ni se revela: en v2 la modificación se acepta (200; el 409 de design §3.1 solo aplica dentro del
+  tenant). Contraparte en 05 T4 (prueba con dos tenants).
 preparacion:
   - nombre: empresa-2-y-su-cliente
     sql: |
