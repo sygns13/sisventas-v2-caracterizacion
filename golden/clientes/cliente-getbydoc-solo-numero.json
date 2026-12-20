@@ -1,0 +1,112 @@
+{
+  "escenario": "clientes/cliente-getbydoc-solo-numero",
+  "pasos": [
+    {
+      "nombre": "alta-carne",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000061",
+        "empresaId": 1,
+        "id": 36,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "CARNET DE EXTRANJERIA",
+          "id": 3,
+          "key": "4",
+          "tipo": "CARNET EXT.",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "alta-dni",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000061",
+        "empresaId": 1,
+        "id": 37,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "LIBRETA ELECTORAL O DNI",
+          "id": 2,
+          "key": "1",
+          "tipo": "DNI",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "buscar-por-numero",
+      "metodo": "GET",
+      "ruta": "/api/backend/clientes/getbydoc/70000061",
+      "estado": 200,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000061",
+        "empresaId": 1,
+        "id": 36,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "CARNET DE EXTRANJERIA",
+          "id": 3,
+          "key": "4",
+          "tipo": "CARNET EXT.",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "buscar-inexistente",
+      "metodo": "GET",
+      "ruta": "/api/backend/clientes/getbydoc/79999999",
+      "estado": 404,
+      "cuerpo": {
+        "detalles": "uri=/clientes/getbydoc/79999999",
+        "fecha": "<FECHA>",
+        "mensaje": "DOCUMENTO DE IDENTIDAD 79999999 NO ENCONTRADO "
+      }
+    }
+  ]
+}

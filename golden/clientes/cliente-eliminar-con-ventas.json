@@ -1,0 +1,38 @@
+{
+  "escenario": "clientes/cliente-eliminar-con-ventas",
+  "pasos": [
+    {
+      "nombre": "eliminar",
+      "metodo": "DELETE",
+      "ruta": "/api/backend/clientes/14",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/clientes/14",
+        "fecha": "<FECHA>",
+        "mensaje": "Por integridad de Datos no se puede eliminar este cliente ya que tiene ventas asociadas a él. "
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "cliente",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "0",
+          "empresa_id": "1",
+          "id": "14"
+        }
+      ]
+    },
+    {
+      "nombre": "ventas-del-cliente",
+      "filas": [
+        {
+          "no_borradas": "2",
+          "total": "2"
+        }
+      ]
+    }
+  ]
+}

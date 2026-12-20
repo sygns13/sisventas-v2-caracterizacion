@@ -1,0 +1,38 @@
+# 05-clientes T1, escenario 3: RUC con formato inválido → aceptado.
+nombre: cliente-ruc-formato-invalido
+descripcion: >-
+  Alta con tipo RUC y 10 dígitos (2012345678) → 201. Alta con tipo RUC, 11 dígitos, prefijo 99 y dígito
+  verificador incorrecto (99999999999) → 201. El legado solo exige de 8 a 45 caracteres para todo tipo.
+referencias:
+  - 05-clientes/tasks.md T1 (escenario 3)
+  - 05-clientes/requirements.md §5 CLI-R2
+  - 00-evaluacion/backend.md VAL-04
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/model/entities/Cliente.java:47-50
+decision_v2: >-
+  Corregir: formato por tipo; RUC de 11 dígitos con prefijo válido y dígito verificador (CLI-R2, libs-go/peru,
+  05 T2). Contraparte en 05 T4: ambas altas → 422.
+pasos:
+  - nombre: alta-ruc-10-digitos
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-ruc-10, tipoDocumento: {id: 4}, documento: "2012345678", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+  - nombre: alta-ruc-digito-verificador-invalido
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-ruc-dv, tipoDocumento: {id: 4}, documento: "99999999999", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+verificaciones:
+  - nombre: clientes
+    sql: SELECT id, tipo_documento_id, documento, empresa_id, activo, borrado FROM clientes WHERE documento IN ('2012345678', '99999999999') ORDER BY id
+normalizar:
+  claves:
+    fecha: <FECHA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    nombre: <NOMBRE>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    correo1: <CORREO>
+    correo2: <CORREO>

@@ -1,0 +1,103 @@
+{
+  "escenario": "clientes/cliente-modificar-documento-de-otro-como-frontend",
+  "pasos": [
+    {
+      "nombre": "alta-a",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000011",
+        "empresaId": 1,
+        "id": 36,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "LIBRETA ELECTORAL O DNI",
+          "id": 2,
+          "key": "1",
+          "tipo": "DNI",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "alta-b",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000012",
+        "empresaId": 1,
+        "id": 37,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "LIBRETA ELECTORAL O DNI",
+          "id": 2,
+          "key": "1",
+          "tipo": "DNI",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "modificar-b-con-documento-de-a",
+      "metodo": "PUT",
+      "ruta": "/api/backend/clientes",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/clientes",
+        "fecha": "<FECHA>",
+        "mensaje": "Ya se encuentra registrado otro cliente con el documento 1 70000011. "
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "clientes",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "0",
+          "documento": "70000011",
+          "empresa_id": "1",
+          "id": "36",
+          "tipo_documento_id": "2"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "documento": "70000012",
+          "empresa_id": "1",
+          "id": "37",
+          "tipo_documento_id": "2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+# 05-clientes T1, escenario 2a: PUT con el documento de otro cliente, body como el del frontend (con empresaId).
+nombre: cliente-modificar-documento-de-otro-como-frontend
+descripcion: >-
+  Altas de A (DNI 70000011) y B (DNI 70000012) en la empresa 1. PUT de B con el documento de A y el body como lo
+  arma ClienteComponent.editarConfirmado (clon del objeto del listado, que trae empresaId = 1). validacionModificado
+  filtra por el empresaId del body, encuentra a A y responde 422 (el mensaje usa la clave SUNAT del tipo, "1",
+  y no "DNI" como el alta). tasks.md esperaba "aceptado" ([N-UNI]); el hueco real está en las variantes 2b y 2c.
+referencias:
+  - 05-clientes/tasks.md T1 (escenario 2)
+  - 00-evaluacion/backend.md [N-UNI]
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ClienteServiceImpl.java:330-359
+  - Angular-Frontend/src/app/paginas/ventas/cliente/cliente.component.ts:299-317
+decision_v2: >-
+  Preservar el rechazo y corregir la fuente del tenant: la unicidad al modificar se valida con el tenant del
+  token, nunca con el body (L1, CLI-R1, CLI-R6). En v2: 409 con el id del cliente existente (en lugar de 422;
+  design §3.1). Contraparte en 05 T4.
+pasos:
+  - nombre: alta-a
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-2a-a, tipoDocumento: {id: 2}, documento: "70000011", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+  - nombre: alta-b
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-2a-b, tipoDocumento: {id: 2}, documento: "70000012", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+    capturar: {id_b: id}
+  - nombre: modificar-b-con-documento-de-a
+    metodo: PUT
+    ruta: /api/backend/clientes
+    cuerpo: {id: "{{id_b}}", nombre: sv-cliente-2a-b, tipoDocumento: {id: 2}, documento: "70000011", direccion: "", telefono: "", correo1: "", correo2: "", empresaId: 1, activo: 1, borrado: 0}
+    estado: 422
+verificaciones:
+  - nombre: clientes
+    sql: SELECT id, tipo_documento_id, documento, empresa_id, activo, borrado FROM clientes WHERE documento IN ('70000011', '70000012') ORDER BY id
+normalizar:
+  claves:
+    fecha: <FECHA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    nombre: <NOMBRE>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    correo1: <CORREO>
+    correo2: <CORREO>

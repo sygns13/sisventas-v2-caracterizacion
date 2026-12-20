@@ -1,0 +1,45 @@
+# 05-clientes T1, escenario 2c: PUT con empresaId ajeno en el body → duplicado aceptado ([N-UNI]).
+nombre: cliente-modificar-documento-empresa-id-ajeno
+descripcion: >-
+  Altas de A (DNI 70000031) y B (DNI 70000032) en la empresa 1. PUT de B con el documento de A y empresaId = 2
+  en el body: la validación busca duplicados en la empresa 2 (no hay), y el update usa el empresa_id del token.
+  Resultado: 200 (1 fila) y dos clientes vivos de la empresa 1 con el mismo DNI.
+referencias:
+  - 05-clientes/tasks.md T1 (escenario 2)
+  - 00-evaluacion/backend.md [N-UNI]
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ClienteServiceImpl.java:330-359
+  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ClienteMapper.xml:139-157
+decision_v2: >-
+  Corregir: la unicidad se revalida al modificar con el tenant del token (L1, CLI-R1, CLI-R6); el body no
+  decide el tenant. En v2: 409 con el id del cliente existente (design §3.1). Contraparte en 05 T4.
+pasos:
+  - nombre: alta-a
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-2c-a, tipoDocumento: {id: 2}, documento: "70000031", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+  - nombre: alta-b
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-2c-b, tipoDocumento: {id: 2}, documento: "70000032", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+    capturar: {id_b: id}
+  - nombre: modificar-b-con-documento-de-a-y-empresa-id-ajeno
+    metodo: PUT
+    ruta: /api/backend/clientes
+    cuerpo: {id: "{{id_b}}", nombre: sv-cliente-2c-b, tipoDocumento: {id: 2}, documento: "70000031", direccion: "", telefono: "", correo1: "", correo2: "", empresaId: 2}
+    estado: 200
+verificaciones:
+  - nombre: clientes
+    sql: SELECT id, tipo_documento_id, documento, empresa_id, activo, borrado FROM clientes WHERE documento IN ('70000031', '70000032') ORDER BY id
+normalizar:
+  claves:
+    fecha: <FECHA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    nombre: <NOMBRE>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    correo1: <CORREO>
+    correo2: <CORREO>

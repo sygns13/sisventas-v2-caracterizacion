@@ -1,0 +1,362 @@
+{
+  "escenario": "clientes/clientes-listado-busqueda",
+  "pasos": [
+    {
+      "nombre": "alta-c",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000071",
+        "empresaId": 1,
+        "id": 36,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "LIBRETA ELECTORAL O DNI",
+          "id": 2,
+          "key": "1",
+          "tipo": "DNI",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "alta-a",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000072",
+        "empresaId": 1,
+        "id": 37,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "LIBRETA ELECTORAL O DNI",
+          "id": 2,
+          "key": "1",
+          "tipo": "DNI",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "alta-b",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000073",
+        "empresaId": 1,
+        "id": 38,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "LIBRETA ELECTORAL O DNI",
+          "id": 2,
+          "key": "1",
+          "tipo": "DNI",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "pagina-0",
+      "metodo": "GET",
+      "ruta": "/api/backend/clientes?buscar=sv-lista&page=0&size=2",
+      "estado": 200,
+      "cuerpo": {
+        "content": [
+          {
+            "activo": 1,
+            "borrado": 0,
+            "correo1": "<CORREO>",
+            "correo2": "<CORREO>",
+            "createdAt": "<FECHA>",
+            "direccion": "<DIRECCION>",
+            "documento": "70000072",
+            "empresaId": 1,
+            "id": 37,
+            "nombre": "<NOMBRE>",
+            "telefono": "<TELEFONO>",
+            "tipoDocumento": {
+              "activo": 1,
+              "borrado": 0,
+              "createdAt": null,
+              "descripcion": "LIBRETA ELECTORAL O DNI",
+              "id": 2,
+              "key": "1",
+              "tipo": "DNI",
+              "updatedAd": null,
+              "userId": null
+            },
+            "updatedAd": "<FECHA>",
+            "userId": 2
+          },
+          {
+            "activo": 1,
+            "borrado": 0,
+            "correo1": "<CORREO>",
+            "correo2": "<CORREO>",
+            "createdAt": "<FECHA>",
+            "direccion": "<DIRECCION>",
+            "documento": "70000073",
+            "empresaId": 1,
+            "id": 38,
+            "nombre": "<NOMBRE>",
+            "telefono": "<TELEFONO>",
+            "tipoDocumento": {
+              "activo": 1,
+              "borrado": 0,
+              "createdAt": null,
+              "descripcion": "LIBRETA ELECTORAL O DNI",
+              "id": 2,
+              "key": "1",
+              "tipo": "DNI",
+              "updatedAd": null,
+              "userId": null
+            },
+            "updatedAd": "<FECHA>",
+            "userId": 2
+          }
+        ],
+        "empty": false,
+        "first": true,
+        "last": false,
+        "number": 0,
+        "numberOfElements": 2,
+        "pageable": {
+          "offset": 0,
+          "pageNumber": 0,
+          "pageSize": 2,
+          "paged": true,
+          "sort": {
+            "empty": true,
+            "sorted": false,
+            "unsorted": true
+          },
+          "unpaged": false
+        },
+        "size": 2,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": true
+        },
+        "totalElements": 3,
+        "totalPages": 2
+      }
+    },
+    {
+      "nombre": "pagina-1",
+      "metodo": "GET",
+      "ruta": "/api/backend/clientes?buscar=sv-lista&page=1&size=2",
+      "estado": 200,
+      "cuerpo": {
+        "content": [
+          {
+            "activo": 1,
+            "borrado": 0,
+            "correo1": "<CORREO>",
+            "correo2": "<CORREO>",
+            "createdAt": "<FECHA>",
+            "direccion": "<DIRECCION>",
+            "documento": "70000071",
+            "empresaId": 1,
+            "id": 36,
+            "nombre": "<NOMBRE>",
+            "telefono": "<TELEFONO>",
+            "tipoDocumento": {
+              "activo": 1,
+              "borrado": 0,
+              "createdAt": null,
+              "descripcion": "LIBRETA ELECTORAL O DNI",
+              "id": 2,
+              "key": "1",
+              "tipo": "DNI",
+              "updatedAd": null,
+              "userId": null
+            },
+            "updatedAd": "<FECHA>",
+            "userId": 2
+          }
+        ],
+        "empty": false,
+        "first": false,
+        "last": true,
+        "number": 1,
+        "numberOfElements": 1,
+        "pageable": {
+          "offset": 2,
+          "pageNumber": 1,
+          "pageSize": 2,
+          "paged": true,
+          "sort": {
+            "empty": true,
+            "sorted": false,
+            "unsorted": true
+          },
+          "unpaged": false
+        },
+        "size": 2,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": true
+        },
+        "totalElements": 3,
+        "totalPages": 2
+      }
+    },
+    {
+      "nombre": "por-documento",
+      "metodo": "GET",
+      "ruta": "/api/backend/clientes?buscar=7000007&page=0&size=5",
+      "estado": 200,
+      "cuerpo": {
+        "content": [
+          {
+            "activo": 1,
+            "borrado": 0,
+            "correo1": "<CORREO>",
+            "correo2": "<CORREO>",
+            "createdAt": "<FECHA>",
+            "direccion": "<DIRECCION>",
+            "documento": "70000072",
+            "empresaId": 1,
+            "id": 37,
+            "nombre": "<NOMBRE>",
+            "telefono": "<TELEFONO>",
+            "tipoDocumento": {
+              "activo": 1,
+              "borrado": 0,
+              "createdAt": null,
+              "descripcion": "LIBRETA ELECTORAL O DNI",
+              "id": 2,
+              "key": "1",
+              "tipo": "DNI",
+              "updatedAd": null,
+              "userId": null
+            },
+            "updatedAd": "<FECHA>",
+            "userId": 2
+          },
+          {
+            "activo": 1,
+            "borrado": 0,
+            "correo1": "<CORREO>",
+            "correo2": "<CORREO>",
+            "createdAt": "<FECHA>",
+            "direccion": "<DIRECCION>",
+            "documento": "70000073",
+            "empresaId": 1,
+            "id": 38,
+            "nombre": "<NOMBRE>",
+            "telefono": "<TELEFONO>",
+            "tipoDocumento": {
+              "activo": 1,
+              "borrado": 0,
+              "createdAt": null,
+              "descripcion": "LIBRETA ELECTORAL O DNI",
+              "id": 2,
+              "key": "1",
+              "tipo": "DNI",
+              "updatedAd": null,
+              "userId": null
+            },
+            "updatedAd": "<FECHA>",
+            "userId": 2
+          },
+          {
+            "activo": 1,
+            "borrado": 0,
+            "correo1": "<CORREO>",
+            "correo2": "<CORREO>",
+            "createdAt": "<FECHA>",
+            "direccion": "<DIRECCION>",
+            "documento": "70000071",
+            "empresaId": 1,
+            "id": 36,
+            "nombre": "<NOMBRE>",
+            "telefono": "<TELEFONO>",
+            "tipoDocumento": {
+              "activo": 1,
+              "borrado": 0,
+              "createdAt": null,
+              "descripcion": "LIBRETA ELECTORAL O DNI",
+              "id": 2,
+              "key": "1",
+              "tipo": "DNI",
+              "updatedAd": null,
+              "userId": null
+            },
+            "updatedAd": "<FECHA>",
+            "userId": 2
+          }
+        ],
+        "empty": false,
+        "first": true,
+        "last": true,
+        "number": 0,
+        "numberOfElements": 3,
+        "pageable": {
+          "offset": 0,
+          "pageNumber": 0,
+          "pageSize": 5,
+          "paged": true,
+          "sort": {
+            "empty": true,
+            "sorted": false,
+            "unsorted": true
+          },
+          "unpaged": false
+        },
+        "size": 5,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": true
+        },
+        "totalElements": 3,
+        "totalPages": 1
+      }
+    }
+  ]
+}

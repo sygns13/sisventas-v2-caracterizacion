@@ -1,0 +1,34 @@
+# 05-clientes T1, escenario 8 (trazabilidad §6 #24): documento de 7 caracteres → 400 (Bean Validation).
+nombre: cliente-documento-7-caracteres
+descripcion: >-
+  Alta con DNI de 7 caracteres (7000008) → 400 con el mensaje de @Size(min = 8, max = 45)
+  ("El Documento de Identidad del Cliente debe de tener mínimo 08 caracter y máximo 45, "). La regla es la misma
+  para todo tipo de documento. No se inserta nada.
+referencias:
+  - .specs/trazabilidad.md §6 #24
+  - 00-evaluacion/backend.md VAL-04
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/model/entities/Cliente.java:47-50
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/exception/ResponseExceptionHandler.java:43-52
+decision_v2: >-
+  Corregir: longitud por tipo según el catálogo 06 (DNI 8 dígitos, RUC 11, etc.; CLI-R2, 05 T2); el error es de
+  validación del dominio, con el formato de errores de la v2. Contraparte en 05 T4.
+pasos:
+  - nombre: alta-documento-7
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-doc-7, tipoDocumento: {id: 2}, documento: "7000008", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 400
+verificaciones:
+  - nombre: sin-alta
+    sql: SELECT COUNT(*) AS total FROM clientes WHERE documento = '7000008'
+normalizar:
+  claves:
+    fecha: <FECHA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    nombre: <NOMBRE>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    correo1: <CORREO>
+    correo2: <CORREO>

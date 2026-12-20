@@ -1,0 +1,49 @@
+# 05-clientes T1, escenario 2b: PUT sin empresaId → la unicidad se evalúa contra todas las empresas.
+nombre: cliente-modificar-documento-sin-empresa-id
+descripcion: >-
+  La preparación crea la empresa 2 y, en ella, un cliente con DNI 70000021 (solo en la copia legado-ref). En la
+  empresa 1 se da de alta B (DNI 70000022) y se modifica con el DNI 70000021 sin empresaId en el body. El mapper
+  omite el filtro de empresa y encuentra el cliente de la empresa 2: 422 falso (fuga entre tenants: confirma que
+  el documento existe en otra empresa).
+referencias:
+  - 05-clientes/tasks.md T1 (escenario 2)
+  - 00-evaluacion/backend.md [N-UNI]
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ClienteServiceImpl.java:330-359
+  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ClienteMapper.xml:123
+decision_v2: >-
+  Corregir: la unicidad es por tenant del token (CLI-R1, CLI-R6, RLS ADR-005); un cliente de otra empresa no
+  bloquea ni se revela: en v2 la modificación se acepta (200; el 409 de design §3.1 solo aplica dentro del
+  tenant). Contraparte en 05 T4 (prueba con dos tenants).
+preparacion:
+  - nombre: empresa-2-y-su-cliente
+    sql: |
+      INSERT INTO empresas (id, ruc, razonsocial, descripcion, telefono, direccion, email, activo, borrado, user_id, nombre_comercial, activo_cpe)
+      VALUES (2, '20000000002', 'EMPRESA SINTETICA 2', 'Empresa de caracterizacion', '', '', 'empresa2@ejemplo.test', 1, 0, 1, 'EMPRESA SINTETICA 2', 0);
+      INSERT INTO clientes (id, nombre, tipo_documento_id, documento, direccion, telefono, correo1, correo2, user_id, empresa_id, activo, borrado)
+      VALUES (900, 'sv-cliente-e2', 2, '70000021', '', '', '', '', 1, 2, 1, 0);
+pasos:
+  - nombre: alta-b-empresa-1
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-2b-b, tipoDocumento: {id: 2}, documento: "70000022", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+    capturar: {id_b: id}
+  - nombre: modificar-b-con-documento-de-empresa-2-sin-empresa-id
+    metodo: PUT
+    ruta: /api/backend/clientes
+    cuerpo: {id: "{{id_b}}", nombre: sv-cliente-2b-b, tipoDocumento: {id: 2}, documento: "70000021", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 422
+verificaciones:
+  - nombre: clientes
+    sql: SELECT id, tipo_documento_id, documento, empresa_id, activo, borrado FROM clientes WHERE documento IN ('70000021', '70000022') ORDER BY id
+normalizar:
+  claves:
+    fecha: <FECHA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    nombre: <NOMBRE>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    correo1: <CORREO>
+    correo2: <CORREO>
