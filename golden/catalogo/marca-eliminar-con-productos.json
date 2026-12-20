@@ -1,0 +1,62 @@
+{
+  "escenario": "catalogo/marca-eliminar-con-productos",
+  "pasos": [
+    {
+      "nombre": "eliminar",
+      "metodo": "DELETE",
+      "ruta": "/api/backend/marcas/2",
+      "estado": 204,
+      "cuerpo": null
+    },
+    {
+      "nombre": "leer-eliminada",
+      "metodo": "GET",
+      "ruta": "/api/backend/marcas/2",
+      "estado": 404,
+      "cuerpo": {
+        "detalles": "uri=/marcas/2",
+        "fecha": "<FECHA>",
+        "mensaje": "ID NO ENCONTRADO 2"
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "marca",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "1",
+          "empresa_id": "1",
+          "id": "2",
+          "nombre": "Gloria edi"
+        }
+      ]
+    },
+    {
+      "nombre": "productos-que-la-usan",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "0",
+          "id": "10"
+        },
+        {
+          "activo": "1",
+          "borrado": "1",
+          "id": "11"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "id": "15"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "id": "18"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "escenario": "catalogo/detalle-unidad-cantidad-del-cliente",
+  "pasos": [
+    {
+      "nombre": "caja-x6-como-base",
+      "metodo": "POST",
+      "ruta": "/api/backend/detalleunidadproducto",
+      "estado": 201,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "producto-18",
+      "filas": [
+        {
+          "codigo_producto": "sv-18-caja6",
+          "codigo_unidad": "sv-18-caja6",
+          "id": "18",
+          "precio_compra": "56",
+          "precio_unidad": "70"
+        }
+      ]
+    },
+    {
+      "nombre": "detalles-18-generales",
+      "filas": [
+        {
+          "cantidad": "1",
+          "codigo_unidad": "213dasxxx",
+          "costo_compra": "8",
+          "id": "14",
+          "precio": "11",
+          "unidad_id": "1"
+        },
+        {
+          "cantidad": "3",
+          "codigo_unidad": "321321",
+          "costo_compra": "32",
+          "id": "18",
+          "precio": "35",
+          "unidad_id": "8"
+        },
+        {
+          "cantidad": "6",
+          "codigo_unidad": "sv-18-caja6",
+          "costo_compra": "56",
+          "id": "21",
+          "precio": "70",
+          "unidad_id": "4"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "escenario": "catalogo/producto-lotes-con-stock",
+  "pasos": [
+    {
+      "nombre": "producto-con-stock",
+      "metodo": "PUT",
+      "ruta": "/api/backend/productos",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/productos",
+        "fecha": "<FECHA>",
+        "mensaje": "No puede modificar la opción de \"Trabajo con Lotes\" Ya que cuenta con stocks registrados, primero debe vaciar los stocks dejándolos en cero. "
+      }
+    },
+    {
+      "nombre": "producto-sin-stock",
+      "metodo": "PUT",
+      "ruta": "/api/backend/productos",
+      "estado": 200,
+      "cuerpo": 1
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "productos",
+      "filas": [
+        {
+          "activo_lotes": "0",
+          "id": "14"
+        },
+        {
+          "activo_lotes": "1",
+          "id": "18"
+        }
+      ]
+    },
+    {
+      "nombre": "stock-por-producto",
+      "filas": [
+        {
+          "con_cantidad": "3",
+          "filas": "4",
+          "producto_id": "18"
+        }
+      ]
+    }
+  ]
+}

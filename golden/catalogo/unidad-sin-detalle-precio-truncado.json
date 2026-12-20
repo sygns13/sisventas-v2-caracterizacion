@@ -1,0 +1,490 @@
+{
+  "escenario": "catalogo/unidad-sin-detalle-precio-truncado",
+  "pasos": [
+    {
+      "nombre": "caja-x6-sin-detalle",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos/productosventa",
+      "estado": 200,
+      "cuerpo": {
+        "content": [
+          {
+            "almacen": {
+              "activo": null,
+              "borrado": null,
+              "codigo": null,
+              "createdAt": null,
+              "departamento": null,
+              "direccion": "Av. Luzuriaga N° 814",
+              "distrito": null,
+              "distritoId": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Sede Principal",
+              "pais": null,
+              "provincia": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "detalleUnidadProducto": {
+              "activo": null,
+              "almacenId": null,
+              "borrado": null,
+              "codigoUnidad": "NO CONFIG",
+              "costoCompra": 32.4,
+              "createdAt": null,
+              "empresaId": null,
+              "id": 0,
+              "precio": 45.59,
+              "productoId": null,
+              "unidad": {
+                "abreviatura": "Cja X6",
+                "activo": null,
+                "borrado": null,
+                "cantidad": 6.0,
+                "createdAt": null,
+                "empresaId": null,
+                "id": 4,
+                "nombre": "Caja X6",
+                "updatedAd": null,
+                "userId": null
+              },
+              "updatedAd": null,
+              "userId": null
+            },
+            "producto": {
+              "activo": 1,
+              "activoLotes": 1,
+              "afectoIgv": 1,
+              "afectoIsc": 0,
+              "borrado": 0,
+              "codigoProducto": "asdsadded",
+              "codigoUnidad": "asdsadded",
+              "composicion": "asdasd",
+              "createdAt": "<FECHA>",
+              "empresaId": 1,
+              "fecha": "<FECHA>",
+              "id": 8,
+              "marca": {
+                "activo": 1,
+                "borrado": 2,
+                "createdAt": null,
+                "empresaId": null,
+                "id": 1,
+                "nombre": "SIN MARCA",
+                "updatedAd": null,
+                "userId": null
+              },
+              "nombre": "ABC Producto",
+              "precioCompra": 5.4,
+              "precioUnidad": 7.6,
+              "presentacion": {
+                "activo": 1,
+                "borrado": 2,
+                "createdAt": null,
+                "empresaId": null,
+                "id": 1,
+                "presentacion": "GENERAL",
+                "updatedAd": null,
+                "userId": null
+              },
+              "prioridad": "2",
+              "stockMinimo": 3.0,
+              "tasaIsc": 0.0,
+              "tipoProducto": {
+                "activo": 1,
+                "borrado": 2,
+                "createdAt": null,
+                "empresaId": null,
+                "id": 1,
+                "tipo": "GENERAL",
+                "tipoProductoId": null,
+                "updatedAd": null,
+                "userId": null
+              },
+              "tipoTasaIsc": 0,
+              "ubicacion": "",
+              "updatedAd": "<FECHA>",
+              "userId": 2
+            },
+            "stock": {
+              "activo": null,
+              "almacenId": null,
+              "borrado": null,
+              "cantidad": 3184.0,
+              "createdAt": null,
+              "empresaId": null,
+              "id": 11,
+              "productoId": null,
+              "updatedAd": null,
+              "userId": null
+            }
+          }
+        ],
+        "empty": false,
+        "first": true,
+        "last": true,
+        "number": 0,
+        "numberOfElements": 1,
+        "pageable": {
+          "offset": 0,
+          "pageNumber": 0,
+          "pageSize": 10,
+          "paged": true,
+          "sort": {
+            "empty": true,
+            "sorted": false,
+            "unsorted": true
+          },
+          "unpaged": false
+        },
+        "size": 10,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": true
+        },
+        "totalElements": 1,
+        "totalPages": 1
+      }
+    },
+    {
+      "nombre": "caja-x6-con-detalle",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos/productosventa",
+      "estado": 200,
+      "cuerpo": {
+        "content": [
+          {
+            "almacen": {
+              "activo": null,
+              "borrado": null,
+              "codigo": null,
+              "createdAt": null,
+              "departamento": null,
+              "direccion": "Av. Luzuriaga N° 814",
+              "distrito": null,
+              "distritoId": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Sede Principal",
+              "pais": null,
+              "provincia": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "detalleUnidadProducto": {
+              "activo": null,
+              "almacenId": null,
+              "borrado": null,
+              "codigoUnidad": "4213421ad",
+              "costoCompra": 54.0,
+              "createdAt": null,
+              "empresaId": null,
+              "id": 21,
+              "precio": 66.0,
+              "productoId": null,
+              "unidad": {
+                "abreviatura": "Cja X6",
+                "activo": null,
+                "borrado": null,
+                "cantidad": 6.0,
+                "createdAt": null,
+                "empresaId": null,
+                "id": 4,
+                "nombre": "Caja X6",
+                "updatedAd": null,
+                "userId": null
+              },
+              "updatedAd": null,
+              "userId": null
+            },
+            "producto": {
+              "activo": 1,
+              "activoLotes": 1,
+              "afectoIgv": 1,
+              "afectoIsc": 1,
+              "borrado": 0,
+              "codigoProducto": "213dasxxx",
+              "codigoUnidad": "213dasxxx",
+              "composicion": "asd sads asdad",
+              "createdAt": "<FECHA>",
+              "empresaId": 1,
+              "fecha": "<FECHA>",
+              "id": 18,
+              "marca": {
+                "activo": 1,
+                "borrado": 0,
+                "createdAt": null,
+                "empresaId": null,
+                "id": 2,
+                "nombre": "Gloria edi",
+                "updatedAd": null,
+                "userId": null
+              },
+              "nombre": "producto asds sad sadas",
+              "precioCompra": 8.0,
+              "precioUnidad": 11.0,
+              "presentacion": {
+                "activo": 1,
+                "borrado": 2,
+                "createdAt": null,
+                "empresaId": null,
+                "id": 1,
+                "presentacion": "GENERAL",
+                "updatedAd": null,
+                "userId": null
+              },
+              "prioridad": "2",
+              "stockMinimo": 3.0,
+              "tasaIsc": 10.0,
+              "tipoProducto": {
+                "activo": 1,
+                "borrado": 0,
+                "createdAt": null,
+                "empresaId": null,
+                "id": 2,
+                "tipo": "tipoo producto 2",
+                "tipoProductoId": null,
+                "updatedAd": null,
+                "userId": null
+              },
+              "tipoTasaIsc": 1,
+              "ubicacion": "asdsad",
+              "updatedAd": "<FECHA>",
+              "userId": 2
+            },
+            "stock": {
+              "activo": null,
+              "almacenId": null,
+              "borrado": null,
+              "cantidad": 109.0,
+              "createdAt": null,
+              "empresaId": null,
+              "id": 28,
+              "productoId": null,
+              "updatedAd": null,
+              "userId": null
+            }
+          }
+        ],
+        "empty": false,
+        "first": true,
+        "last": true,
+        "number": 0,
+        "numberOfElements": 1,
+        "pageable": {
+          "offset": 0,
+          "pageNumber": 0,
+          "pageSize": 10,
+          "paged": true,
+          "sort": {
+            "empty": true,
+            "sorted": false,
+            "unsorted": true
+          },
+          "unpaged": false
+        },
+        "size": 10,
+        "sort": {
+          "empty": true,
+          "sorted": false,
+          "unsorted": true
+        },
+        "totalElements": 1,
+        "totalPages": 1
+      }
+    },
+    {
+      "nombre": "pantalla-asignar-unidades",
+      "metodo": "GET",
+      "ruta": "/api/backend/detalleunidadproducto/0/8",
+      "estado": 200,
+      "cuerpo": [
+        {
+          "activo": 1,
+          "almacenId": 0,
+          "borrado": 0,
+          "codigoUnidad": "asdsadded",
+          "costoCompra": 5.4,
+          "createdAt": "<FECHA>",
+          "empresaId": 1,
+          "id": 2,
+          "precio": 7.6,
+          "productoId": 8,
+          "unidad": {
+            "abreviatura": "Und.",
+            "activo": 1,
+            "borrado": 0,
+            "cantidad": 1.0,
+            "createdAt": null,
+            "empresaId": null,
+            "id": 1,
+            "nombre": "Unidad",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": 1,
+          "almacenId": 0,
+          "borrado": 0,
+          "codigoUnidad": "abc",
+          "costoCompra": 1.0,
+          "createdAt": "<FECHA>",
+          "empresaId": 1,
+          "id": 27,
+          "precio": 1.0,
+          "productoId": 8,
+          "unidad": {
+            "abreviatura": "3",
+            "activo": 1,
+            "borrado": 0,
+            "cantidad": 3.0,
+            "createdAt": null,
+            "empresaId": null,
+            "id": 8,
+            "nombre": "asdsad",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        },
+        {
+          "activo": null,
+          "almacenId": null,
+          "borrado": null,
+          "codigoUnidad": "",
+          "costoCompra": null,
+          "createdAt": null,
+          "empresaId": null,
+          "id": 0,
+          "precio": null,
+          "productoId": null,
+          "unidad": {
+            "abreviatura": "Pqte X 4",
+            "activo": 1,
+            "borrado": 0,
+            "cantidad": 4.0,
+            "createdAt": null,
+            "empresaId": null,
+            "id": 11,
+            "nombre": "test",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": null,
+          "userId": null
+        },
+        {
+          "activo": null,
+          "almacenId": null,
+          "borrado": null,
+          "codigoUnidad": "",
+          "costoCompra": null,
+          "createdAt": null,
+          "empresaId": null,
+          "id": 0,
+          "precio": null,
+          "productoId": null,
+          "unidad": {
+            "abreviatura": "t",
+            "activo": 1,
+            "borrado": 0,
+            "cantidad": 5.0,
+            "createdAt": null,
+            "empresaId": null,
+            "id": 12,
+            "nombre": "test2",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": null,
+          "userId": null
+        },
+        {
+          "activo": null,
+          "almacenId": null,
+          "borrado": null,
+          "codigoUnidad": "",
+          "costoCompra": null,
+          "createdAt": null,
+          "empresaId": null,
+          "id": 0,
+          "precio": null,
+          "productoId": null,
+          "unidad": {
+            "abreviatura": "Cja X6",
+            "activo": 1,
+            "borrado": 0,
+            "cantidad": 6.0,
+            "createdAt": null,
+            "empresaId": null,
+            "id": 4,
+            "nombre": "Caja X6",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": null,
+          "userId": null
+        },
+        {
+          "activo": 1,
+          "almacenId": 0,
+          "borrado": 0,
+          "codigoUnidad": "321321323",
+          "costoCompra": 85000.0,
+          "createdAt": "<FECHA>",
+          "empresaId": 1,
+          "id": 23,
+          "precio": 1400000.0,
+          "productoId": 8,
+          "unidad": {
+            "abreviatura": "Cja X 25",
+            "activo": 1,
+            "borrado": 0,
+            "cantidad": 25.0,
+            "createdAt": null,
+            "empresaId": null,
+            "id": 7,
+            "nombre": "Caja 25",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": "<FECHA>",
+          "userId": 2
+        }
+      ]
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "calculo-en-mysql",
+      "filas": [
+        {
+          "cantidad": "6",
+          "costo": "32.4",
+          "id": "8",
+          "precio": "45.59",
+          "precio_compra": "5.4",
+          "precio_redondeado": "45.6",
+          "precio_unidad": "7.6"
+        }
+      ]
+    },
+    {
+      "nombre": "detalles-caja-x6",
+      "filas": [
+        {
+          "costo_compra": "54",
+          "id": "21",
+          "precio": "66",
+          "producto_id": "18"
+        }
+      ]
+    }
+  ]
+}

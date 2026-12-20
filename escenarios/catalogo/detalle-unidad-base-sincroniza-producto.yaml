@@ -1,0 +1,52 @@
+# 04-catalogo T1, escenario 5: POST /detalleunidadproducto sobre la unidad base → replica código y precios en productos.
+nombre: detalle-unidad-base-sincroniza-producto
+descripcion: >-
+  POST /detalleunidadproducto con id actualiza la fila (código, precio, costo). Si la unidad del cuerpo tiene
+  cantidad = 1 y almacenId = 0, además copia código, precio y costo al producto (codigo_unidad,
+  codigo_producto, precio_unidad, precio_compra). Producto 18: se edita su detalle base (14) → el producto
+  toma "sv-18-base", 13.5 y 9.5. Se edita también la unidad "Caja X6" (detalle 21, cantidad 6) → solo cambia
+  el detalle. Responde 201 sin cuerpo aunque sea una modificación.
+referencias:
+  - 04-catalogo/tasks.md T1 (escenario 5)
+  - .specs/00-evaluacion/backend.md candidato 25 ("la unidad base sincroniza el producto")
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/DetalleUnidadProductoServiceImpl.java:194-236
+decision_v2: >-
+  Corregir: en la v2 la unidad base es parte del producto (no una copia que se sincroniza) y el precio vive en
+  06 (REST PUT /api/catalogo/productos/{id}/unidades + precio en 06; trazabilidad §3). Ver también
+  detalle-unidad-cantidad-del-cliente: la decisión "es base" sale del cuerpo, no de la BD.
+pasos:
+  - nombre: editar-base
+    metodo: POST
+    ruta: /api/backend/detalleunidadproducto
+    cuerpo:
+      id: 14
+      productoId: 18
+      unidadId: 1
+      unidad: {id: 1, cantidad: 1}
+      codigoUnidad: sv-18-base
+      precio: 13.5
+      costoCompra: 9.5
+      almacenId: 0
+    estado: 201
+  - nombre: editar-caja-x6
+    metodo: POST
+    ruta: /api/backend/detalleunidadproducto
+    cuerpo:
+      id: 21
+      productoId: 18
+      unidadId: 4
+      unidad: {id: 4, cantidad: 6}
+      codigoUnidad: sv-18-caja6
+      precio: 70
+      costoCompra: 56
+      almacenId: 0
+    estado: 201
+verificaciones:
+  - nombre: producto-18
+    sql: SELECT id, codigo_unidad, codigo_producto, precio_unidad, precio_compra FROM productos WHERE id = 18
+  - nombre: detalles-editados
+    sql: >-
+      SELECT id, producto_id, unidad_id, codigo_unidad, precio, costo_compra, almacen_id, borrado
+      FROM detalle_unidad_productos WHERE id IN (14, 21) ORDER BY id
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

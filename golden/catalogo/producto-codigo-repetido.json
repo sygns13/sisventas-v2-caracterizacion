@@ -1,0 +1,128 @@
+{
+  "escenario": "catalogo/producto-codigo-repetido",
+  "pasos": [
+    {
+      "nombre": "codigo-de-otro-producto",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/productos",
+        "fecha": "<FECHA>",
+        "mensaje": "El código ingresado ya se encuentra registrado. "
+      }
+    },
+    {
+      "nombre": "codigo-en-mayusculas",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/productos",
+        "fecha": "<FECHA>",
+        "mensaje": "El código ingresado ya se encuentra registrado. "
+      }
+    },
+    {
+      "nombre": "codigo-de-unidad-de-venta",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/productos",
+        "fecha": "<FECHA>",
+        "mensaje": "El código ingresado ya se encuentra registrado. "
+      }
+    },
+    {
+      "nombre": "codigo-de-producto-borrado",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos",
+      "estado": 201,
+      "cuerpo": null
+    },
+    {
+      "nombre": "modificar-con-codigo-de-unidad-de-venta",
+      "metodo": "PUT",
+      "ruta": "/api/backend/productos",
+      "estado": 200,
+      "cuerpo": 1
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "productos-con-esos-codigos",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "1",
+          "codigo_producto": "sadsadq",
+          "codigo_unidad": "sadsadq",
+          "id": "12",
+          "nombre": "adasd"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "codigo_producto": "321321",
+          "codigo_unidad": "321321",
+          "id": "14",
+          "nombre": "prueba producto con detalle uniadad"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "codigo_producto": "213dasxxx",
+          "codigo_unidad": "213dasxxx",
+          "id": "18",
+          "nombre": "producto asds sad sadas"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "codigo_producto": "sadsadq",
+          "codigo_unidad": "sadsadq",
+          "id": "22",
+          "nombre": "sv-producto-codigo-repetido"
+        }
+      ]
+    },
+    {
+      "nombre": "detalles-con-esos-codigos",
+      "filas": [
+        {
+          "almacen_id": "0",
+          "borrado": "0",
+          "codigo_unidad": "321321",
+          "id": "1",
+          "producto_id": "14",
+          "unidad_id": "1"
+        },
+        {
+          "almacen_id": "0",
+          "borrado": "0",
+          "codigo_unidad": "213dasxxx",
+          "id": "14",
+          "producto_id": "18",
+          "unidad_id": "1"
+        },
+        {
+          "almacen_id": "0",
+          "borrado": "0",
+          "codigo_unidad": "321321",
+          "id": "18",
+          "producto_id": "18",
+          "unidad_id": "8"
+        },
+        {
+          "almacen_id": "0",
+          "borrado": "0",
+          "codigo_unidad": "sadsadq",
+          "id": "28",
+          "producto_id": "22",
+          "unidad_id": "1"
+        }
+      ]
+    }
+  ]
+}

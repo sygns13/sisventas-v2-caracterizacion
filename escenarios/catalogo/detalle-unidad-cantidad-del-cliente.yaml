@@ -1,0 +1,36 @@
+# 04-catalogo T1, extra del escenario 5: la regla "es unidad base" se decide con la cantidad que manda el cliente.
+nombre: detalle-unidad-cantidad-del-cliente
+descripcion: >-
+  grabarRegistro decide si sincroniza el producto con detalleUnidadProducto.getUnidad().getCantidad() del
+  cuerpo, no con la unidad de la BD. Editar el detalle 21 (unidad 4 "Caja X6", factor 6) enviando
+  unidad {id: 4, cantidad: 1} y almacenId 0 sobrescribe el código y los precios del producto 18 con los de la
+  caja. La fila sigue apuntando a la unidad 4 (updateByPrimaryKeySelective no cambia unidad_id).
+referencias:
+  - 04-catalogo/tasks.md T1 (escenario 5, comportamiento adicional)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/DetalleUnidadProductoServiceImpl.java:220-233
+decision_v2: >-
+  Corregir: el factor y la condición de unidad base se leen del dominio, nunca del cliente (CAT-R3, H-CAT-03).
+pasos:
+  - nombre: caja-x6-como-base
+    metodo: POST
+    ruta: /api/backend/detalleunidadproducto
+    cuerpo:
+      id: 21
+      productoId: 18
+      unidadId: 4
+      unidad: {id: 4, cantidad: 1}
+      codigoUnidad: sv-18-caja6
+      precio: 70
+      costoCompra: 56
+      almacenId: 0
+    estado: 201
+verificaciones:
+  - nombre: producto-18
+    sql: SELECT id, codigo_unidad, codigo_producto, precio_unidad, precio_compra FROM productos WHERE id = 18
+  - nombre: detalles-18-generales
+    sql: >-
+      SELECT d.id, d.unidad_id, u.cantidad, d.codigo_unidad, d.precio, d.costo_compra
+      FROM detalle_unidad_productos d JOIN unidads u ON u.id = d.unidad_id
+      WHERE d.producto_id = 18 AND d.almacen_id = 0 AND d.borrado != 1 ORDER BY d.id
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}
