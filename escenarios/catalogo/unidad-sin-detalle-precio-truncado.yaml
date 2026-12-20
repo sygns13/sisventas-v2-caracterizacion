@@ -17,9 +17,9 @@ referencias:
   - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/DetalleUnidadProductoServiceImpl.java:69-82
 decision_v2: >-
   Preservar como opción de la lista de precios (06 L2: derivar_por_factor con redondeo_derivado = TRUNCAR_2;
-  P-PRE-01 abierta). Artefacto de double (45.59 en vez de 45.60): PROPUESTA corregir con decimal (ADR-013)
-  y listar la diferencia de 0.01 en 06 T9; pendiente de P-PRE-05. Catálogo solo aporta el factor de la
-  unidad (H-CAT-03).
+  P-PRE-01 abierta). Corregir el artefacto de double (45.59 en vez de 45.60): cálculo en decimal (ADR-013)
+  y la diferencia de 0.01 se lista en la verificación de 06 T9 (P-PRE-05, R262). Catálogo solo aporta el
+  factor de la unidad (H-CAT-03).
 pasos:
   - nombre: caja-x6-sin-detalle
     metodo: POST
