@@ -7,7 +7,7 @@ descripcion: >-
   caja. La fila sigue apuntando a la unidad 4 (updateByPrimaryKeySelective no cambia unidad_id).
 referencias:
   - 04-catalogo/tasks.md T1 (escenario 5, comportamiento adicional)
-  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/DetalleUnidadProductoServiceImpl.java:220-233
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/DetalleUnidadProductoServiceImpl.java:199-213
 decision_v2: >-
   Corregir: el factor y la condición de unidad base se leen del dominio, nunca del cliente (CAT-R3, H-CAT-03).
 pasos:

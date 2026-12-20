@@ -7,7 +7,7 @@ descripcion: >-
 referencias:
   - 04-catalogo/tasks.md T1 (escenario 6)
   - 04-catalogo/requirements.md §3 L4, H-CAT-03
-  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/DetalleUnidadProductoServiceImpl.java:290-311
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/DetalleUnidadProductoServiceImpl.java:294-316
 decision_v2: >-
   Preservar: la unidad base no se elimina (CAT-R3, H-CAT-03: 422). Corregir: las demás unidades no se borran,
   se quitan de la lista de unidades del producto (PUT /api/catalogo/productos/{id}/unidades), con CAT-R7 si

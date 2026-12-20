@@ -9,7 +9,7 @@ descripcion: >-
 referencias:
   - 04-catalogo/tasks.md T1 (escenario 5)
   - .specs/00-evaluacion/backend.md candidato 25 ("la unidad base sincroniza el producto")
-  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/DetalleUnidadProductoServiceImpl.java:194-236
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/DetalleUnidadProductoServiceImpl.java:177-217
 decision_v2: >-
   Corregir: en la v2 la unidad base es parte del producto (no una copia que se sincroniza) y el precio vive en
   06 (REST PUT /api/catalogo/productos/{id}/unidades + precio en 06; trazabilidad §3). Ver también
