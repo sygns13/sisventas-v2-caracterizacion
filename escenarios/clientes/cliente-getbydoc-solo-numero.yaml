@@ -1,0 +1,44 @@
+# 05-clientes T1, escenario 6: GET /clientes/getbydoc/{n} → coincidencia solo por número (L2).
+nombre: cliente-getbydoc-solo-numero
+descripcion: >-
+  Altas de dos clientes con el número 70000061: carné de extranjería ("sv-cliente-getbydoc-a") y DNI
+  ("sv-cliente-getbydoc-b"). getbydoc/70000061 no recibe el tipo y devuelve el primero por nombre, documento e
+  id (el carné). Un número inexistente → 404 "DOCUMENTO DE IDENTIDAD … NO ENCONTRADO".
+referencias:
+  - 05-clientes/tasks.md T1 (escenario 6)
+  - 05-clientes/requirements.md §3 L2
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ClienteServiceImpl.java:199-217
+  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ClienteMapper.xml:133
+decision_v2: >-
+  Preservar la búsqueda por documento, corregida a tipo + número: GraphQL clientePorDocumento(tipoDocumento,
+  numero) (L2; contraparte en 05 T4/T7).
+pasos:
+  - nombre: alta-carne
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-getbydoc-a, tipoDocumento: {id: 3}, documento: "70000061", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+  - nombre: alta-dni
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-getbydoc-b, tipoDocumento: {id: 2}, documento: "70000061", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+  - nombre: buscar-por-numero
+    metodo: GET
+    ruta: /api/backend/clientes/getbydoc/70000061
+    estado: 200
+  - nombre: buscar-inexistente
+    metodo: GET
+    ruta: /api/backend/clientes/getbydoc/79999999
+    estado: 404
+normalizar:
+  claves:
+    fecha: <FECHA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    nombre: <NOMBRE>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    correo1: <CORREO>
+    correo2: <CORREO>

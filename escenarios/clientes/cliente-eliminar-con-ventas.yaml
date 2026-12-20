@@ -1,0 +1,33 @@
+# 05-clientes T1, escenario 4: DELETE de un cliente con ventas → 422 (L3).
+nombre: cliente-eliminar-con-ventas
+descripcion: >-
+  El cliente 14 del dump (empresa 1) tiene 2 ventas no borradas. DELETE → 422 "Por integridad de Datos no se
+  puede eliminar este cliente ya que tiene ventas asociadas a él"; el cliente sigue vivo.
+referencias:
+  - 05-clientes/tasks.md T1 (escenario 4)
+  - 05-clientes/requirements.md §3 L3, §5 CLI-R5
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ClienteServiceImpl.java:362-391
+decision_v2: >-
+  Sustituir: nada se borra; el cliente se desactiva (POST /clientes/{id}/desactivar), tenga o no ventas
+  (L3, CLI-R5; contraparte en 05 T4).
+pasos:
+  - nombre: eliminar
+    metodo: DELETE
+    ruta: /api/backend/clientes/14
+    estado: 422
+verificaciones:
+  - nombre: cliente
+    sql: SELECT id, empresa_id, activo, borrado FROM clientes WHERE id = 14
+  - nombre: ventas-del-cliente
+    sql: SELECT COUNT(*) AS total, SUM(borrado <> 1) AS no_borradas FROM ventas WHERE cliente_id = 14
+normalizar:
+  claves:
+    fecha: <FECHA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    nombre: <NOMBRE>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    correo1: <CORREO>
+    correo2: <CORREO>

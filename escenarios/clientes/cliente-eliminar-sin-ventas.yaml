@@ -1,0 +1,46 @@
+# 05-clientes T1, escenario 5: DELETE de un cliente sin ventas → borrado lógico.
+nombre: cliente-eliminar-sin-ventas
+descripcion: >-
+  Alta de un cliente (DNI 70000051) y DELETE → 204. La fila queda con borrado = 1 (activo sin cambio);
+  GET /clientes/{id} → 404 y el número queda libre para otra alta (201).
+referencias:
+  - 05-clientes/tasks.md T1 (escenario 5)
+  - 05-clientes/requirements.md §3 L3, §5 CLI-R5
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ClienteServiceImpl.java:219-288
+decision_v2: >-
+  Sustituir: nada se borra, se desactiva (CLI-R5). En v2 el número sigue ocupado por el cliente inactivo
+  (CLI-R1); contraparte en 05 T4.
+pasos:
+  - nombre: alta
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-eliminar, tipoDocumento: {id: 2}, documento: "70000051", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+    capturar: {id_cliente: id}
+  - nombre: eliminar
+    metodo: DELETE
+    ruta: /api/backend/clientes/{{id_cliente}}
+    estado: 204
+  - nombre: leer-eliminado
+    metodo: GET
+    ruta: /api/backend/clientes/{{id_cliente}}
+    estado: 404
+  - nombre: alta-mismo-documento
+    metodo: POST
+    ruta: /api/backend/clientes
+    cuerpo: {nombre: sv-cliente-eliminar-2, tipoDocumento: {id: 2}, documento: "70000051", direccion: "", telefono: "", correo1: "", correo2: ""}
+    estado: 201
+verificaciones:
+  - nombre: clientes
+    sql: SELECT id, tipo_documento_id, documento, empresa_id, activo, borrado FROM clientes WHERE documento = '70000051' ORDER BY id
+normalizar:
+  claves:
+    fecha: <FECHA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    nombre: <NOMBRE>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    correo1: <CORREO>
+    correo2: <CORREO>

@@ -1,0 +1,26 @@
+{
+  "escenario": "clientes/cliente-documento-7-caracteres",
+  "pasos": [
+    {
+      "nombre": "alta-documento-7",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 400,
+      "cuerpo": {
+        "detalles": "uri=/clientes",
+        "fecha": "<FECHA>",
+        "mensaje": "El Documento de Identidad del Cliente debe de tener mínimo 08 caracter y máximo 45, "
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "sin-alta",
+      "filas": [
+        {
+          "total": "0"
+        }
+      ]
+    }
+  ]
+}

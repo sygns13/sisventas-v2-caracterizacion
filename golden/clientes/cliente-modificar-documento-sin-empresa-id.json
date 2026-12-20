@@ -1,0 +1,71 @@
+{
+  "escenario": "clientes/cliente-modificar-documento-sin-empresa-id",
+  "pasos": [
+    {
+      "nombre": "alta-b-empresa-1",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000022",
+        "empresaId": 1,
+        "id": 901,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "LIBRETA ELECTORAL O DNI",
+          "id": 2,
+          "key": "1",
+          "tipo": "DNI",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "modificar-b-con-documento-de-empresa-2-sin-empresa-id",
+      "metodo": "PUT",
+      "ruta": "/api/backend/clientes",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/clientes",
+        "fecha": "<FECHA>",
+        "mensaje": "Ya se encuentra registrado otro cliente con el documento 1 70000021. "
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "clientes",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "0",
+          "documento": "70000021",
+          "empresa_id": "2",
+          "id": "900",
+          "tipo_documento_id": "2"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "documento": "70000022",
+          "empresa_id": "1",
+          "id": "901",
+          "tipo_documento_id": "2"
+        }
+      ]
+    }
+  ]
+}

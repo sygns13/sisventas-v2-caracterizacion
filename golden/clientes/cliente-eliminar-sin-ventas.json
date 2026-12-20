@@ -1,0 +1,110 @@
+{
+  "escenario": "clientes/cliente-eliminar-sin-ventas",
+  "pasos": [
+    {
+      "nombre": "alta",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000051",
+        "empresaId": 1,
+        "id": 36,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "LIBRETA ELECTORAL O DNI",
+          "id": 2,
+          "key": "1",
+          "tipo": "DNI",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "eliminar",
+      "metodo": "DELETE",
+      "ruta": "/api/backend/clientes/{{id_cliente}}",
+      "estado": 204,
+      "cuerpo": null
+    },
+    {
+      "nombre": "leer-eliminado",
+      "metodo": "GET",
+      "ruta": "/api/backend/clientes/{{id_cliente}}",
+      "estado": 404,
+      "cuerpo": {
+        "detalles": "uri=/clientes/36",
+        "fecha": "<FECHA>",
+        "mensaje": "ID NO ENCONTRADO 36"
+      }
+    },
+    {
+      "nombre": "alta-mismo-documento",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "70000051",
+        "empresaId": 1,
+        "id": 37,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "LIBRETA ELECTORAL O DNI",
+          "id": 2,
+          "key": "1",
+          "tipo": "DNI",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "clientes",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "1",
+          "documento": "70000051",
+          "empresa_id": "1",
+          "id": "36",
+          "tipo_documento_id": "2"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "documento": "70000051",
+          "empresa_id": "1",
+          "id": "37",
+          "tipo_documento_id": "2"
+        }
+      ]
+    }
+  ]
+}

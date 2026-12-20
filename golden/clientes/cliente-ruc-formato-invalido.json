@@ -1,0 +1,92 @@
+{
+  "escenario": "clientes/cliente-ruc-formato-invalido",
+  "pasos": [
+    {
+      "nombre": "alta-ruc-10-digitos",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "2012345678",
+        "empresaId": 1,
+        "id": 36,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "REG. UNICO DE CONTRIBUYENTES",
+          "id": 4,
+          "key": "6",
+          "tipo": "RUC",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    },
+    {
+      "nombre": "alta-ruc-digito-verificador-invalido",
+      "metodo": "POST",
+      "ruta": "/api/backend/clientes",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "borrado": 0,
+        "correo1": "<CORREO>",
+        "correo2": "<CORREO>",
+        "createdAt": "<FECHA>",
+        "direccion": "<DIRECCION>",
+        "documento": "99999999999",
+        "empresaId": 1,
+        "id": 37,
+        "nombre": "<NOMBRE>",
+        "telefono": "<TELEFONO>",
+        "tipoDocumento": {
+          "activo": 1,
+          "borrado": 0,
+          "createdAt": null,
+          "descripcion": "REG. UNICO DE CONTRIBUYENTES",
+          "id": 4,
+          "key": "6",
+          "tipo": "RUC",
+          "updatedAd": null,
+          "userId": null
+        },
+        "updatedAd": "<FECHA>",
+        "userId": 2
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "clientes",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "0",
+          "documento": "2012345678",
+          "empresa_id": "1",
+          "id": "36",
+          "tipo_documento_id": "4"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "documento": "99999999999",
+          "empresa_id": "1",
+          "id": "37",
+          "tipo_documento_id": "4"
+        }
+      ]
+    }
+  ]
+}
