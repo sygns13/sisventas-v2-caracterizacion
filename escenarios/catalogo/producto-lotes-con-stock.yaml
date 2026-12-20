@@ -1,0 +1,58 @@
+# 04-catalogo T1, escenario 7: cambiar "trabaja con lotes" con stock > 0 → 422 (L5).
+nombre: producto-lotes-con-stock
+descripcion: >-
+  PUT /productos compara activoLotes con el de la BD; si cambia y el producto tiene alguna fila de stocks no
+  borrada con cantidad > 0 (en cualquier almacén), responde 422 "No puede modificar la opción de \"Trabajo con
+  Lotes\"…". Producto 18 (activo_lotes 1, stock en los almacenes 1, 2 y 9) → 422. Producto 14 (sin filas de
+  stock) → 200 (cuerpo 1 = filas actualizadas) y queda con activo_lotes 0.
+referencias:
+  - 04-catalogo/tasks.md T1 (escenario 7)
+  - 04-catalogo/requirements.md §3 L5, §5 CAT-R7
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ProductoServiceImpl.java:1024-1041
+decision_v2: >-
+  Preservar: "controla lotes" no cambia si Inventario reporta existencias (CAT-R7), consultado por gRPC a 07;
+  si el módulo Inventario está apagado, solo cuenta el histórico (ADR-014).
+pasos:
+  - nombre: producto-con-stock
+    metodo: PUT
+    ruta: /api/backend/productos
+    cuerpo:
+      id: 18
+      nombre: producto asds sad sadas
+      codigoUnidad: 213dasxxx
+      precioUnidad: 11
+      precioCompra: 8
+      stockMinimo: 3
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 422
+  - nombre: producto-sin-stock
+    metodo: PUT
+    ruta: /api/backend/productos
+    cuerpo:
+      id: 14
+      nombre: prueba producto con detalle uniadad
+      codigoUnidad: "123124556"
+      precioUnidad: 30
+      precioCompra: 20
+      stockMinimo: 15
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 1}
+      marca: {id: 1}
+      presentacion: {id: 1}
+    estado: 200
+verificaciones:
+  - nombre: productos
+    sql: SELECT id, activo_lotes FROM productos WHERE id IN (14, 18) ORDER BY id
+  - nombre: stock-por-producto
+    sql: >-
+      SELECT producto_id, COUNT(*) AS filas, SUM(cantidad > 0) AS con_cantidad FROM stocks
+      WHERE producto_id IN (14, 18) AND borrado != 1 GROUP BY producto_id ORDER BY producto_id
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

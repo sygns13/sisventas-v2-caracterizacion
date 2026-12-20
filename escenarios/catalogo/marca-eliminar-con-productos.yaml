@@ -1,0 +1,29 @@
+# 04-catalogo T1, escenario 9: DELETE /marcas/{id} con productos activos → aceptado (se corrige en la v2: CAT-R6).
+nombre: marca-eliminar-con-productos
+descripcion: >-
+  La marca 2 ("Gloria edi") la usan productos activos y no borrados (10, 15, 18). DELETE la marca borrado = 1
+  (204): validacionEliminacion de MarcaServiceImpl no tiene reglas. Los productos siguen apuntando a ella y
+  GET /marcas/2 pasa a 404.
+referencias:
+  - 04-catalogo/tasks.md T1 (escenario 9)
+  - 04-catalogo/requirements.md §5 CAT-R6, H-CAT-02
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/MarcaServiceImpl.java:326-339
+decision_v2: >-
+  Corregir: un maestro con productos activos no se puede desactivar; 422 con cuántos productos lo usan
+  (CAT-R6, H-CAT-02; contraparte v2 en 04 T4). Nada se borra (CAT-R4).
+pasos:
+  - nombre: eliminar
+    metodo: DELETE
+    ruta: /api/backend/marcas/2
+    estado: 204
+  - nombre: leer-eliminada
+    metodo: GET
+    ruta: /api/backend/marcas/2
+    estado: 404
+verificaciones:
+  - nombre: marca
+    sql: SELECT id, nombre, empresa_id, activo, borrado FROM marcas WHERE id = 2
+  - nombre: productos-que-la-usan
+    sql: SELECT id, activo, borrado FROM productos WHERE marca_id = 2 ORDER BY id
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

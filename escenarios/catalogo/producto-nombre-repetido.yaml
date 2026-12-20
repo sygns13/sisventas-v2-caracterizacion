@@ -1,0 +1,51 @@
+# 04-catalogo T1, escenario 2: mismo nombre, categoría, marca y presentación → 422 (L2).
+nombre: producto-nombre-repetido
+descripcion: >-
+  El producto 18 "producto asds sad sadas" tiene categoría 2, marca 2 y presentación 1. Un alta con ese
+  nombre y esa combinación (código nuevo) se rechaza con 422; también con el nombre en mayúsculas (colación sin
+  mayúsculas). Con el mismo nombre y otra presentación (2) se acepta (201): la unicidad es de la combinación
+  completa, no del nombre.
+referencias:
+  - 04-catalogo/tasks.md T1 (escenario 2)
+  - 04-catalogo/requirements.md §3 L2, §5 CAT-R2
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ProductoServiceImpl.java:883-898
+decision_v2: >-
+  Preservar: nombre + categoría + marca + presentación único por tenant (CAT-R2). En la v2 marca y
+  presentación son opcionales (sin filas fantasma): la combinación con valores nulos la define 04 T5.
+pasos:
+  - nombre: misma-combinacion
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo: &producto
+      nombre: producto asds sad sadas
+      codigoUnidad: sv-cod-nombre-repetido
+      precioUnidad: 12.5
+      precioCompra: 9.1
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 422
+  - nombre: misma-combinacion-mayusculas
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      <<: *producto
+      nombre: PRODUCTO ASDS SAD SADAS
+    estado: 422
+  - nombre: otra-presentacion
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      <<: *producto
+      presentacion: {id: 2}
+    estado: 201
+verificaciones:
+  - nombre: productos-con-ese-nombre
+    sql: >-
+      SELECT id, nombre, tipo_producto_id, marca_id, presentacion_id, codigo_unidad, activo, borrado
+      FROM productos WHERE nombre = 'producto asds sad sadas' ORDER BY id
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

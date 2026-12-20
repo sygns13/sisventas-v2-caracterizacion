@@ -1,0 +1,34 @@
+# 04-catalogo T1, escenario 8: DELETE /productos/{id} con stock → aceptado (se corrige en la v2).
+nombre: producto-eliminar-con-stock
+descripcion: >-
+  El producto 18 tiene stock (109 en el almacén 1, 32 en el 2 y 32 en el 9) y unidades de venta. DELETE lo
+  marca borrado = 1 (204): validacionEliminacion no tiene reglas. El stock y los detalles de unidad quedan
+  vivos apuntando a un producto borrado, y GET /productos/18 pasa a 404.
+referencias:
+  - 04-catalogo/tasks.md T1 (escenario 8)
+  - "04-catalogo/requirements.md §3 (Se corrige: borrado sin validar uso), §5 CAT-R4, CAT-R5"
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ProductoServiceImpl.java:1051-1065
+decision_v2: >-
+  Corregir: los productos no se borran, se desactivan (POST /api/catalogo/productos/{id}/desactivar, CAT-R4);
+  un producto inactivo no entra en documentos nuevos (CAT-R5) y el histórico y las existencias de 07 se
+  conservan (evento ProductoDadoDeBaja).
+pasos:
+  - nombre: eliminar
+    metodo: DELETE
+    ruta: /api/backend/productos/18
+    estado: 204
+  - nombre: leer-eliminado
+    metodo: GET
+    ruta: /api/backend/productos/18
+    estado: 404
+verificaciones:
+  - nombre: producto
+    sql: SELECT id, empresa_id, activo, borrado FROM productos WHERE id = 18
+  - nombre: stock-que-queda
+    sql: >-
+      SELECT COUNT(*) AS filas, SUM(cantidad > 0) AS con_cantidad, SUM(cantidad) AS cantidad
+      FROM stocks WHERE producto_id = 18 AND borrado != 1
+  - nombre: detalles-que-quedan
+    sql: SELECT COUNT(*) AS vivos FROM detalle_unidad_productos WHERE producto_id = 18 AND borrado != 1
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

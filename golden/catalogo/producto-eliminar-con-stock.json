@@ -1,0 +1,54 @@
+{
+  "escenario": "catalogo/producto-eliminar-con-stock",
+  "pasos": [
+    {
+      "nombre": "eliminar",
+      "metodo": "DELETE",
+      "ruta": "/api/backend/productos/18",
+      "estado": 204,
+      "cuerpo": null
+    },
+    {
+      "nombre": "leer-eliminado",
+      "metodo": "GET",
+      "ruta": "/api/backend/productos/18",
+      "estado": 404,
+      "cuerpo": {
+        "detalles": "uri=/productos/18",
+        "fecha": "<FECHA>",
+        "mensaje": "ID NO ENCONTRADO 18"
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "producto",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "1",
+          "empresa_id": "1",
+          "id": "18"
+        }
+      ]
+    },
+    {
+      "nombre": "stock-que-queda",
+      "filas": [
+        {
+          "cantidad": "173",
+          "con_cantidad": "3",
+          "filas": "4"
+        }
+      ]
+    },
+    {
+      "nombre": "detalles-que-quedan",
+      "filas": [
+        {
+          "vivos": "5"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# 04-catalogo T1, escenario 10: POST /productos/productosventa → productos con stock y precio por unidad y almacén.
+nombre: productos-venta-forma
+descripcion: >-
+  Forma de la respuesta de la búsqueda del punto de venta, acotada al producto 18 (palabraClave = su código,
+  respuesta del usuario 04 T1): página de ProductosVentaDTO con el producto (categoría, marca, presentación),
+  el almacén, el stock de ese almacén y el precio/costo de la unidad pedida (detalle del almacén general, o
+  precio_unidad × factor truncado si no hay detalle: escenario 11), más detalleUnidadProducto (consulta
+  N+1 por producto). Solo entran productos con fila de stock en el almacén. Se piden la unidad base
+  (unidad 1) y "asdsad" (unidad 8, factor 3, detalle 18) en el almacén 1, y una palabra clave sin
+  coincidencias.
+referencias:
+  - 04-catalogo/tasks.md T1 (escenario 10)
+  - 04-catalogo/requirements.md §3 L7, H-CAT-06
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ProductoServiceImpl.java:578-631
+  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ProductoMapper.xml:1091-1196
+decision_v2: >-
+  Preservar la información (producto, unidad, stock por establecimiento y precio) como consulta GraphQL
+  federada BuscarParaVenta: Catálogo + existencias (07) + precio (06), en una sola petición y sin N+1
+  (H-CAT-06, CAT-NF4; 04 T6 compara contra este dorado). La forma del JSON no se preserva.
+pasos:
+  - nombre: unidad-base
+    metodo: POST
+    ruta: /api/backend/productos/productosventa
+    cuerpo: {almacenId: 1, unidadId: 1, palabraClave: 213dasxxx, page: 0, size: 10}
+    estado: 200
+  - nombre: unidad-factor-3
+    metodo: POST
+    ruta: /api/backend/productos/productosventa
+    cuerpo: {almacenId: 1, unidadId: 8, palabraClave: 213dasxxx, page: 0, size: 10}
+    estado: 200
+  - nombre: sin-coincidencias
+    metodo: POST
+    ruta: /api/backend/productos/productosventa
+    cuerpo: {almacenId: 1, unidadId: 1, palabraClave: sv-no-existe, page: 0, size: 10}
+    estado: 200
+verificaciones:
+  - nombre: stock-producto-18-almacen-1
+    sql: SELECT producto_id, almacen_id, cantidad FROM stocks WHERE producto_id = 18 AND almacen_id = 1 AND borrado != 1
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>, createdAt: <FECHA>, updatedAd: <FECHA>}

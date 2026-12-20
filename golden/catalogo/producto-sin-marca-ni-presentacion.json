@@ -1,0 +1,70 @@
+{
+  "escenario": "catalogo/producto-sin-marca-ni-presentacion",
+  "pasos": [
+    {
+      "nombre": "sin-referencias",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos",
+      "estado": 201,
+      "cuerpo": null
+    },
+    {
+      "nombre": "referencias-id-cero",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos",
+      "estado": 201,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "productos-creados",
+      "filas": [
+        {
+          "m_borrado": "2",
+          "marca": "SIN MARCA",
+          "marca_id": "1",
+          "nombre": "sv-producto-sin-referencias",
+          "pe_borrado": "2",
+          "presentacion": "GENERAL",
+          "presentacion_id": "1",
+          "tipo": "GENERAL",
+          "tipo_producto_id": "1",
+          "tp_borrado": "2"
+        },
+        {
+          "m_borrado": "2",
+          "marca": "SIN MARCA",
+          "marca_id": "1",
+          "nombre": "sv-producto-referencias-cero",
+          "pe_borrado": "2",
+          "presentacion": "GENERAL",
+          "presentacion_id": "1",
+          "tipo": "GENERAL",
+          "tipo_producto_id": "1",
+          "tp_borrado": "2"
+        }
+      ]
+    },
+    {
+      "nombre": "filas-por-defecto-empresa-1",
+      "filas": [
+        {
+          "id": "1",
+          "nombre": "GENERAL",
+          "tabla": "tipo_productos"
+        },
+        {
+          "id": "1",
+          "nombre": "SIN MARCA",
+          "tabla": "marcas"
+        },
+        {
+          "id": "1",
+          "nombre": "GENERAL",
+          "tabla": "presentacions"
+        }
+      ]
+    }
+  ]
+}

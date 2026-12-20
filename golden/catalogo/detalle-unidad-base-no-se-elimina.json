@@ -1,0 +1,64 @@
+{
+  "escenario": "catalogo/detalle-unidad-base-no-se-elimina",
+  "pasos": [
+    {
+      "nombre": "eliminar-base",
+      "metodo": "DELETE",
+      "ruta": "/api/backend/detalleunidadproducto/14",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/detalleunidadproducto/14",
+        "fecha": "<FECHA>",
+        "mensaje": "El Codigo de Venta no se puede eliminar, corresponde a la unidad. "
+      }
+    },
+    {
+      "nombre": "eliminar-base-otro-almacen",
+      "metodo": "DELETE",
+      "ruta": "/api/backend/detalleunidadproducto/19",
+      "estado": 204,
+      "cuerpo": null
+    },
+    {
+      "nombre": "eliminar-caja-x6",
+      "metodo": "DELETE",
+      "ruta": "/api/backend/detalleunidadproducto/21",
+      "estado": 204,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "detalles",
+      "filas": [
+        {
+          "activo": "1",
+          "almacen_id": "0",
+          "borrado": "0",
+          "codigo_unidad": "213dasxxx",
+          "id": "14",
+          "producto_id": "18",
+          "unidad_id": "1"
+        },
+        {
+          "activo": "1",
+          "almacen_id": "24",
+          "borrado": "1",
+          "codigo_unidad": "dfs234dfds",
+          "id": "19",
+          "producto_id": "18",
+          "unidad_id": "1"
+        },
+        {
+          "activo": "1",
+          "almacen_id": "0",
+          "borrado": "1",
+          "codigo_unidad": "4213421ad",
+          "id": "21",
+          "producto_id": "18",
+          "unidad_id": "4"
+        }
+      ]
+    }
+  ]
+}

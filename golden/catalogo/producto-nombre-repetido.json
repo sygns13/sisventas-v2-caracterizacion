@@ -1,0 +1,61 @@
+{
+  "escenario": "catalogo/producto-nombre-repetido",
+  "pasos": [
+    {
+      "nombre": "misma-combinacion",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/productos",
+        "fecha": "<FECHA>",
+        "mensaje": "El nombre del Producto ingresado ya se encuentra registrado para el tipo de producto, marca y presentación seleccionado. "
+      }
+    },
+    {
+      "nombre": "misma-combinacion-mayusculas",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/productos",
+        "fecha": "<FECHA>",
+        "mensaje": "El nombre del Producto ingresado ya se encuentra registrado para el tipo de producto, marca y presentación seleccionado. "
+      }
+    },
+    {
+      "nombre": "otra-presentacion",
+      "metodo": "POST",
+      "ruta": "/api/backend/productos",
+      "estado": 201,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "productos-con-ese-nombre",
+      "filas": [
+        {
+          "activo": "1",
+          "borrado": "0",
+          "codigo_unidad": "213dasxxx",
+          "id": "18",
+          "marca_id": "2",
+          "nombre": "producto asds sad sadas",
+          "presentacion_id": "1",
+          "tipo_producto_id": "2"
+        },
+        {
+          "activo": "1",
+          "borrado": "0",
+          "codigo_unidad": "sv-cod-nombre-repetido",
+          "id": "22",
+          "marca_id": "2",
+          "nombre": "producto asds sad sadas",
+          "presentacion_id": "2",
+          "tipo_producto_id": "2"
+        }
+      ]
+    }
+  ]
+}

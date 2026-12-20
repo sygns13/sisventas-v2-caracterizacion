@@ -1,0 +1,58 @@
+# 04-catalogo T1, escenario 3: producto sin marca ni presentación → se asignan las filas borrado = 2.
+nombre: producto-sin-marca-ni-presentacion
+descripcion: >-
+  Si el alta no trae categoría, marca o presentación (o las trae con id 0), registrar busca la fila
+  "por defecto" de la empresa con borrado = 2 y la asigna: categoría 1 "GENERAL", marca 1 "SIN MARCA",
+  presentación 1 "GENERAL". Esas filas fantasma son las que la v2 elimina (marca y presentación opcionales).
+  También se documenta la categoría (respuesta del usuario, 04 T1).
+referencias:
+  - 04-catalogo/tasks.md T1 (escenario 3)
+  - "04-catalogo/requirements.md §3 (Se corrige: filas fantasma con borrado = 2)"
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ProductoServiceImpl.java:103-130
+  - .specs/preguntas.md P-DAT-05 (borrado = 2 en marcas, presentacions, tipo_productos)
+decision_v2: >-
+  Corregir: marca y presentación pasan a ser opcionales (nulas) y la categoría es obligatoria (H-CAT-01);
+  no hay filas fantasma (04 T4, contraparte v2 del escenario 3). El mapeo de las filas borrado = 2 al migrar
+  queda en P-DAT-05 / 04 T8.
+pasos:
+  - nombre: sin-referencias
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-producto-sin-referencias
+      codigoUnidad: sv-cod-sin-referencias
+      precioUnidad: 12.5
+      precioCompra: 9.1
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+    estado: 201
+  - nombre: referencias-id-cero
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-producto-referencias-cero
+      codigoUnidad: sv-cod-referencias-cero
+      precioUnidad: 12.5
+      precioCompra: 9.1
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 0}
+      marca: {id: 0}
+      presentacion: {id: 0}
+    estado: 201
+verificaciones:
+  - nombre: productos-creados
+    sql: >-
+      SELECT p.nombre, p.tipo_producto_id, tp.tipo, tp.borrado AS tp_borrado, p.marca_id, m.nombre AS marca,
+      m.borrado AS m_borrado, p.presentacion_id, pe.presentacion, pe.borrado AS pe_borrado
+      FROM productos p JOIN tipo_productos tp ON tp.id = p.tipo_producto_id JOIN marcas m ON m.id = p.marca_id
+      JOIN presentacions pe ON pe.id = p.presentacion_id WHERE p.nombre LIKE 'sv-%' ORDER BY p.id
+  - nombre: filas-por-defecto-empresa-1
+    sql: >-
+      SELECT 'tipo_productos' AS tabla, id, tipo AS nombre FROM tipo_productos WHERE empresa_id = 1 AND borrado = 2
+      UNION ALL SELECT 'marcas', id, nombre FROM marcas WHERE empresa_id = 1 AND borrado = 2
+      UNION ALL SELECT 'presentacions', id, presentacion FROM presentacions WHERE empresa_id = 1 AND borrado = 2
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}

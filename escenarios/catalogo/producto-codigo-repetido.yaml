@@ -1,0 +1,88 @@
+# 04-catalogo T1, escenario 1: crear un producto con un código repetido → 422 (L1).
+nombre: producto-codigo-repetido
+descripcion: >-
+  El código del producto (codigoUnidad, copiado a codigo_producto) se valida contra los productos no
+  borrados de la empresa y, si no choca, contra los códigos de venta de detalle_unidad_productos. Un alta con
+  el código del producto 18 ("213dasxxx"), con el mismo código en mayúsculas (la colación de MySQL no
+  distingue mayúsculas) o con el código de una unidad de venta ("321321", detalle 18) se rechaza con 422
+  "El código ingresado ya se encuentra registrado". El código de un producto borrado no cuenta: "sadsadq" es
+  del producto 12 (borrado = 1) y el alta se acepta (201, sin cuerpo). Al modificar, la segunda comprobación
+  (códigos de venta de otros productos) no funciona: el mapper filtra NO_PRODUCTO_ID con #{PRODUCTO_ID}, que
+  es nulo (producto_id != NULL nunca es verdadero), y PUT del producto 14 con el código de venta "321321" del
+  producto 18 se acepta (200).
+referencias:
+  - 04-catalogo/tasks.md T1 (escenario 1)
+  - 04-catalogo/requirements.md §3 L1, §5 CAT-R1
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ProductoServiceImpl.java:900-928
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ProductoServiceImpl.java:1006-1020
+  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/DetalleUnidadProductoMapper.xml:50
+decision_v2: >-
+  Preservar: código del producto y código de barras de cada unidad de venta únicos por tenant, sin
+  distinguir mayúsculas (CAT-R1), con restricción de BD como segunda barrera (04 T5). El código de un
+  producto dado de baja sigue reservado en la v2 (nada se borra, CAT-R4). Corregir: la unicidad se aplica
+  igual al modificar (el PUT con el código de venta de otro producto → 422).
+pasos:
+  - nombre: codigo-de-otro-producto
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo: &producto
+      nombre: sv-producto-codigo-repetido
+      codigoUnidad: 213dasxxx
+      precioUnidad: 12.5
+      precioCompra: 9.1
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 422
+  - nombre: codigo-en-mayusculas
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      <<: *producto
+      codigoUnidad: 213DASXXX
+    estado: 422
+  - nombre: codigo-de-unidad-de-venta
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      <<: *producto
+      codigoUnidad: "321321"
+    estado: 422
+  - nombre: codigo-de-producto-borrado
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      <<: *producto
+      codigoUnidad: sadsadq
+    estado: 201
+  - nombre: modificar-con-codigo-de-unidad-de-venta
+    metodo: PUT
+    ruta: /api/backend/productos
+    cuerpo:
+      id: 14
+      nombre: prueba producto con detalle uniadad
+      codigoUnidad: "321321"
+      precioUnidad: 30
+      precioCompra: 20
+      stockMinimo: 15
+      activoLotes: 1
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 1}
+      marca: {id: 1}
+      presentacion: {id: 1}
+    estado: 200
+verificaciones:
+  - nombre: productos-con-esos-codigos
+    sql: >-
+      SELECT id, nombre, codigo_unidad, codigo_producto, activo, borrado FROM productos
+      WHERE codigo_unidad IN ('213dasxxx', '321321', 'sadsadq') OR nombre LIKE 'sv-%' ORDER BY id
+  - nombre: detalles-con-esos-codigos
+    sql: >-
+      SELECT id, producto_id, unidad_id, codigo_unidad, almacen_id, borrado FROM detalle_unidad_productos
+      WHERE codigo_unidad IN ('213dasxxx', '321321', 'sadsadq') ORDER BY id
+normalizar:
+  claves: {fecha: <FECHA>, timestamp: <FECHA>}
