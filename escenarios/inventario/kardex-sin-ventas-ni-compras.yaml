@@ -1,0 +1,107 @@
+# 07-inventario T1, escenario 9 (INV-12): las ventas y las compras no generan filas en retiro_entrada_productos;
+# solo los movimientos manuales (control).
+nombre: kardex-sin-ventas-ni-compras
+descripcion: >-
+  Una venta (producto 15 × 2, el stock baja de 209 a 207) y una compra pagada con actualizado = 1 (producto 20 ×
+  4, de 110 a 114: la otra vía de INV-08) no agregan filas a retiro_entrada_productos. El ingreso manual de
+  control (+1) sí queda registrado: hay 84 filas, 83 del snapshot más el control. El stock del producto 15
+  termina en 208.
+referencias:
+  - 07-inventario/tasks.md T1 (escenario 9)
+  - .specs/00-evaluacion/backend.md INV-12
+  - 07-inventario/requirements.md §3 (se corrige kardex incompleto); INV-R3
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1336-1359 (sin RetiroEntradaProducto)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:1853-1874 (sin RetiroEntradaProducto)
+decision_v2: >-
+  Corregir (INV-R3; requirements §3 "Kardex incompleto"): toda variación del físico genera exactamente un
+  movimiento, también SALIDA_VENTA (H-INV-01), REVERSION_VENTA (H-INV-02) e INGRESO_COMPRA (H-INV-03), con
+  referencia y costo. Contraparte en T4 y T5.
+pasos:
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: vender-2-unidades   # producto 15 (sin lotes), stock almacén 1 = 209
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 2, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 14, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: iniciar-compra
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+    capturar: {id_compra: id}
+  - nombre: asignar-proveedor
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/updateproveedor
+    cuerpo: {id: "{{id_compra}}", proveedor: {id: 1}}
+    estado: 200
+  - nombre: comprar-4-unidades   # producto 20, stock almacén 1 = 110
+    metodo: POST
+    ruta: /api/backend/entrada-stock/add-detalle-entrada-stock
+    cuerpo:
+      entradaStockIdReference: "{{id_compra}}"
+      producto: {id: 20, activoLotes: 1}
+      costo: 5
+      cantidad: 4
+      almacenId: 1
+      cantreal: 1
+      unidad: Unidad
+      costoTotal: 20
+      activo: 1
+      borrado: 0
+      lote: {id: 0, nombre: sv-lote-kardex, cantidad: 4, productoId: 20, almacenId: 1, activoVencimiento: 0}
+    estado: 200
+  - nombre: pagar-y-actualizar   # la otra vía de INV-08: actualizado = 1 en el pago sube el stock
+    metodo: POST
+    ruta: /api/backend/entrada-stock/pago-proveedor
+    cuerpo:
+      entradaStock: {id: "{{id_compra}}", facturado: 0, actualizado: 1}
+      montoPago: 20
+      metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}
+      tipoComprobanteId: 3
+      tipoTarjeta: ""
+      siglaTarjeta: ""
+      numeroTarjeta: ""
+      banco: ""
+      numeroCuenta: ""
+      numeroCelular: ""
+      numeroCheque: ""
+      codigoOperacion: ""
+    estado: 200
+  - nombre: ingreso-manual-control   # control: un movimiento manual sí queda registrado
+    metodo: POST
+    ruta: /api/backend/retiroentradaproducto
+    cuerpo: {motivo: sv-control, loteId: 0, cantidadReal: 1, tipo: 1, almacenId: 1, productoId: 15}
+    estado: 201
+verificaciones:
+  - nombre: stocks   # esperado: 15 = 209 − 2 + 1 = 208; 20 = 114
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id IN (23, 43) ORDER BY id
+  - nombre: total-movimientos   # 83 del snapshot + 1 (control)
+    sql: SELECT COUNT(*) AS total FROM retiro_entrada_productos
+  - nombre: movimientos-nuevos   # solo el control
+    sql: >-
+      SELECT tipo, motivo, lote_id, cantidad_real, producto_id, almacen_id FROM retiro_entrada_productos
+      WHERE id > 103 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    celular: <TELEFONO>      # proveedor
+    anexo: <TELEFONO>
+    responsable: <NOMBRES>

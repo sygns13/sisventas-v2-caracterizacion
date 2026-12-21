@@ -1,0 +1,64 @@
+{
+  "escenario": "inventario/stock-ajuste-absoluto-negativo",
+  "pasos": [
+    {
+      "nombre": "fijar-menos-5",
+      "metodo": "POST",
+      "ruta": "/api/backend/stocks",
+      "estado": 400,
+      "cuerpo": {
+        "detalles": "uri=/stocks",
+        "fecha": "<FECHA>",
+        "mensaje": "El valor ingresado mínimo de la cantidad de Stock es incorrecto, "
+      }
+    },
+    {
+      "nombre": "fijar-3",
+      "metodo": "POST",
+      "ruta": "/api/backend/stocks",
+      "estado": 201,
+      "cuerpo": null
+    },
+    {
+      "nombre": "fijar-12",
+      "metodo": "POST",
+      "ruta": "/api/backend/stocks",
+      "estado": 201,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "stock",
+      "filas": [
+        {
+          "almacen_id": "20",
+          "cantidad": "12",
+          "id": "42",
+          "producto_id": "15"
+        }
+      ]
+    },
+    {
+      "nombre": "movimientos",
+      "filas": [
+        {
+          "almacen_id": "20",
+          "cantidad_real": "7",
+          "lote_id": "0",
+          "motivo": "Salida de Productos por Modificación de Stock en el Módulo de Gestión de Stocks",
+          "producto_id": "15",
+          "tipo": "0"
+        },
+        {
+          "almacen_id": "20",
+          "cantidad_real": "9",
+          "lote_id": "0",
+          "motivo": "Ingreso de Productos por Modificación de Stock en el Módulo de Gestión de Stocks",
+          "producto_id": "15",
+          "tipo": "1"
+        }
+      ]
+    }
+  ]
+}

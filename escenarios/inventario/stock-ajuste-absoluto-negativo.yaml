@@ -1,0 +1,60 @@
+# 07-inventario T1, escenario 5 (INV-10; candidato 14 de backend.md): POST /stocks fija un valor absoluto.
+nombre: stock-ajuste-absoluto-negativo
+descripcion: >-
+  POST /stocks con el id de la fila fija un valor **absoluto** (producto 15, almacén 20, stock 10). La tarea y
+  backend.md (INV-10, candidato 14) suponían que se aceptaba un negativo, pero Bean Validation lo rechaza:
+  @DecimalMin("0.00") en Stock.cantidad → 400 "El valor ingresado mínimo de la cantidad de Stock es
+  incorrecto". validacionRegistro sigue vacía. Con valores ≥ 0 sí fija el absoluto: 3 registra una salida de 7 y
+  12 una entrada de 9 (lote 0, motivos "…Modificación de Stock…"). No mira lotes ni ventas en curso.
+referencias:
+  - 07-inventario/tasks.md T1 (escenario 5)
+  - .specs/00-evaluacion/backend.md INV-10; candidato 14
+  - 07-inventario/requirements.md §3 (se corrige INV-10); H-INV-05
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/StockServiceImpl.java:117-214 (grabarRegistro)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/model/entities/Stock.java:39-44 (@DecimalMin 0.00)
+  - Angular-Frontend/src/app/paginas/productos/stocks/stocks.component.ts:631-639
+decision_v2: >-
+  Preservar el rechazo de cantidades negativas (H-INV-05: no se aceptan; en la v2 es un 422 de validación).
+  Corregir la semántica: el ajuste es un conteo. Se calcula la diferencia con el físico y se registra un AJUSTE
+  ± con motivo (INV-R3). Se rechaza si lo contado es menor que lo reservado (H-INV-05). Contraparte en T3
+  (tasks.md: "5 corregido").
+  Nota: INV-10 ("permite stock negativo", inferido) no se confirma; ver preguntas.md §0.38.
+pasos:
+  - nombre: fijar-menos-5   # producto 15 (sin lotes), almacén 20, stock 10 (fila 42); cuerpo de stocks.component.ts:631-639
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {id: 42, almacenId: 20, productoId: 15, cantidad: -5}
+    estado: 400
+  - nombre: fijar-3
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {id: 42, almacenId: 20, productoId: 15, cantidad: 3}
+    estado: 201
+  - nombre: fijar-12
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {id: 42, almacenId: 20, productoId: 15, cantidad: 12}
+    estado: 201
+verificaciones:
+  - nombre: stock
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 42
+  - nombre: movimientos   # lote 0 = sin lote; tipo 1 entrada, 0 salida
+    sql: >-
+      SELECT tipo, motivo, lote_id, cantidad_real, producto_id, almacen_id FROM retiro_entrada_productos
+      WHERE id > 103 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

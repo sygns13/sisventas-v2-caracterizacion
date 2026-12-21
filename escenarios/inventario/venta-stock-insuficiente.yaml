@@ -1,0 +1,78 @@
+# 07-inventario T1, escenario 2 (INV-03; candidato 11 de backend.md): agregar con stock < cantidad × factor → 422.
+nombre: venta-stock-insuficiente
+descripcion: >-
+  Hay dos validaciones con mensajes distintos. add-detalle-venta (validacionVentaDetalle) compara el stock con
+  cantidad × cantidadReal y responde "EL Producto no tiene suficientes unidades de Stock en el Almacen de la
+  Sucursal para ser agregados a la venta". Con lotes, antes dice "EL lote no tiene las suficientes unidades…"
+  (los mensajes se concatenan). add-producto-venta (por código) compara con el factor de la unidad y dice "No se
+  tiene stock del producto … para la canitidad solicitada de 1.0 unidades". Casos: producto 15 en el almacén 6
+  (stock 0), por línea y por código → 422. Producto 8, "Paquete X3" × 5 = 15 > 12 (almacén 2, lote 24) → 422
+  con los dos mensajes. × 4 = 12 → aceptado, con stock y lote en 0 (nunca negativo).
+referencias:
+  - 07-inventario/tasks.md T1 (escenario 2)
+  - .specs/00-evaluacion/backend.md INV-03, INV-05; candidato 11
+  - 07-inventario/requirements.md §3 L2; H-INV-01 (StockInsuficiente)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:873-877 (agregarProducto)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1190-1247 (validacionVentaDetalle)
+decision_v2: >-
+  Preservar el rechazo sin stock negativo (L2, INV-R2), ahora garantizado por la BD con reserva atómica (ADR-011)
+  y validado contra el disponible (INV-R6). El texto legado no se preserva: la falta de stock es StockInsuficiente
+  con lo solicitado y lo disponible por línea (H-INV-01), y Ventas lo muestra (09). Contraparte en T4.
+pasos:
+  - nombre: iniciar-venta-almacen-6
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 6}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta_6: id}
+  - nombre: agregar-sin-stock   # producto 15 (sin lotes), stock almacén 6 = 0; 1 × 1 > 0
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta_6}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 6, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 422
+  - nombre: agregar-por-codigo-sin-stock   # mismo producto por código de barras: otro mensaje
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta_6}}", codigoUnidad: 543dsf43}
+    estado: 422
+  - nombre: iniciar-venta-almacen-2
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 2}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta_2: id}
+  - nombre: agregar-5-paquetes-x3   # producto 8, "Paquete X3" (factor 3), lote 24 (12 u.); stock almacén 2 = 12; 5 × 3 = 15 > 12
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta_2}}", producto: {id: 8, activoLotes: 1}, precioVenta: 15, precioCompra: 12, cantidad: 5, almacenId: 2, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 3, unidad: Paquete X3, precioTotal: 75, lote: {id: 24}, activo: 1, borrado: 0}
+    estado: 422
+  - nombre: agregar-4-paquetes-x3   # 4 × 3 = 12 = stock → se acepta y deja el stock en 0
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta_2}}", producto: {id: 8, activoLotes: 1}, precioVenta: 15, precioCompra: 12, cantidad: 4, almacenId: 2, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 3, unidad: Paquete X3, precioTotal: 60, lote: {id: 24}, activo: 1, borrado: 0}
+    estado: 200
+verificaciones:
+  - nombre: stocks   # esperado: 15/almacén 6 = 0; 8/almacén 2 = 0
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id IN (40, 12) ORDER BY id
+  - nombre: lote-24
+    sql: SELECT id, cantidad FROM lotes WHERE id = 24
+  - nombre: lineas
+    sql: >-
+      SELECT d.producto_id, d.almacen_id, d.lote_id, d.cantidad, d.cantidad_real FROM detalle_ventas d
+      WHERE d.venta_id IN (SELECT id FROM (SELECT id FROM ventas ORDER BY id DESC LIMIT 2) u) ORDER BY d.id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

@@ -1,0 +1,57 @@
+# 07-inventario T1, escenario 3 (INV-04; candidato 12 de backend.md): la venta por código toma el lote de
+# menor orden (y luego menor id) aunque esté vencido.
+nombre: venta-lote-vencido-menor-orden
+descripcion: >-
+  Venta por código (add-producto-venta) del producto 18 en el almacén 1. Los lotes con cantidad ≥ 1, por orden,
+  son 74 (orden 7, vencido 2023-05-02), 87 (orden 9, activo = 2) y 102 (orden 10, sin vencimiento). Se elige el
+  74 vencido (LoteMapper: cantidad ≥ factor, ORDER BY orden, id). El filtro no mira el vencimiento ni `activo`. El
+  lote 74 baja a 8 y el stock a 108.
+referencias:
+  - 07-inventario/tasks.md T1 (escenario 3)
+  - .specs/00-evaluacion/backend.md INV-04; candidato 12
+  - 07-inventario/requirements.md §3 L5; INV-R4; P-INV-03
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:886-904 (agregarProducto)
+  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/LoteMapper.xml:54-56
+decision_v2: >-
+  Corregir (INV-R4; L5; requirements §3 "Lote vencido vendible"): ningún lote vencido (fecha de Lima, ADR-012) se
+  reserva automáticamente, y tampoco los inactivos. El orden después del manual (FEFO de la propuesta o FIFO del
+  legado) depende de P-INV-03, que sigue abierta. Contraparte en T4.
+pasos:
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-por-codigo   # producto 18 (código 213dasxxx); almacén 1 con cantidad ≥ 1: lote 74 (orden 7, vencido 2023-05-02), 87 (orden 9, inactivo), 102 (orden 10, sin vencimiento)
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: 213dasxxx}
+    estado: 200
+verificaciones:
+  - nombre: linea   # esperado: lote 74
+    sql: >-
+      SELECT d.producto_id, d.lote_id, l.nombre AS lote, l.orden, l.fecha_vencimiento, d.cantidad, d.cantidad_real
+      FROM detalle_ventas d JOIN lotes l ON l.id = d.lote_id WHERE d.venta_id = (SELECT MAX(id) FROM ventas)
+  - nombre: lotes   # esperado: 74 = 8; los demás sin cambio
+    sql: >-
+      SELECT id, orden, fecha_ingreso, fecha_vencimiento, activo_vencimiento, activo, cantidad FROM lotes
+      WHERE producto_id = 18 AND almacen_id = 1 AND borrado = 0 AND cantidad > 0 ORDER BY orden, id
+  - nombre: stock   # esperado: 108
+    sql: SELECT cantidad FROM stocks WHERE id = 28
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

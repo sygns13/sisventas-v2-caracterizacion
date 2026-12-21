@@ -1,0 +1,101 @@
+{
+  "escenario": "inventario/salida-manual-mayor-que-stock",
+  "pasos": [
+    {
+      "nombre": "salida-mayor-que-stock",
+      "metodo": "POST",
+      "ruta": "/api/backend/retiroentradaproducto",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/retiroentradaproducto",
+        "fecha": "<FECHA>",
+        "mensaje": "La Cantidad de Salida indicada es superior a la cantidad total de Stock del Producto, por favor modifique.. "
+      }
+    },
+    {
+      "nombre": "salida-mayor-que-lote",
+      "metodo": "POST",
+      "ruta": "/api/backend/retiroentradaproducto",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/retiroentradaproducto",
+        "fecha": "<FECHA>",
+        "mensaje": "La Cantidad de Salida indicada es superior a la cantidad total del Lote del Producto seleccionado, por favor modifique.. "
+      }
+    },
+    {
+      "nombre": "salida-igual-al-stock",
+      "metodo": "POST",
+      "ruta": "/api/backend/retiroentradaproducto",
+      "estado": 201,
+      "cuerpo": null
+    },
+    {
+      "nombre": "salida-negativa",
+      "metodo": "POST",
+      "ruta": "/api/backend/retiroentradaproducto",
+      "estado": 400,
+      "cuerpo": {
+        "detalles": "uri=/retiroentradaproducto",
+        "fecha": "<FECHA>",
+        "mensaje": "El valor ingresado mínimo de la cantidad de Ingreso o Salida de Productos es incorrecto, "
+      }
+    },
+    {
+      "nombre": "salida-cero",
+      "metodo": "POST",
+      "ruta": "/api/backend/retiroentradaproducto",
+      "estado": 201,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "stocks",
+      "filas": [
+        {
+          "almacen_id": "20",
+          "cantidad": "0",
+          "id": "42",
+          "producto_id": "15"
+        },
+        {
+          "almacen_id": "9",
+          "cantidad": "15",
+          "id": "44",
+          "producto_id": "8"
+        }
+      ]
+    },
+    {
+      "nombre": "lote-47",
+      "filas": [
+        {
+          "cantidad": "5",
+          "id": "47"
+        }
+      ]
+    },
+    {
+      "nombre": "movimientos",
+      "filas": [
+        {
+          "almacen_id": "20",
+          "cantidad_real": "10",
+          "lote_id": "0",
+          "motivo": "sv-retiro",
+          "producto_id": "15",
+          "tipo": "0"
+        },
+        {
+          "almacen_id": "20",
+          "cantidad_real": "0",
+          "lote_id": "0",
+          "motivo": "sv-retiro",
+          "producto_id": "15",
+          "tipo": "0"
+        }
+      ]
+    }
+  ]
+}

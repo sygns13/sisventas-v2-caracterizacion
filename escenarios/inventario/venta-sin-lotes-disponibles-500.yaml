@@ -1,0 +1,53 @@
+# 07-inventario T1, escenario 4 (INV-04; bug get(0)): producto con lotes, con stock pero sin ningún lote con
+# cantidad suficiente → 500 (IndexOutOfBounds).
+nombre: venta-sin-lotes-disponibles-500
+descripcion: >-
+  Producto 9 con lotes, stock del almacén 1 = 10. La preparación deja sus lotes en 0, así que el stock queda
+  descuadrado con los lotes. add-producto-venta pasa la validación del stock, la lista de
+  lotes sale vacía y el error se registra, pero igual hace lotes.get(0): responde 500 "Index 0 out of bounds for
+  length 0". No se graba línea y el stock queda igual.
+referencias:
+  - 07-inventario/tasks.md T1 (escenario 4)
+  - .specs/00-evaluacion/backend.md INV-04 (BUG get(0))
+  - 07-inventario/requirements.md §3 (se corrige get(0) sin resultados)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:886-904 (agregarProducto)
+decision_v2: >-
+  Corregir (requirements §3 "get(0) sin resultados"; INV-04): sin lote vendible la reserva no se hace y se publica
+  StockInsuficiente (H-INV-01), nunca un 500. En la v2 el descuadre entre la existencia y los lotes no puede
+  ocurrir (INV-R2, INV-R3). En la migración lo resuelve P-INV-07. Contraparte en T4.
+preparacion:
+  - nombre: lotes-agotados   # el stock (10) queda descuadrado con los lotes (stock ≠ Σ lotes)
+    sql: UPDATE lotes SET cantidad = 0 WHERE producto_id = 9 AND almacen_id = 1;
+pasos:
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-por-codigo   # producto 9 (código asdsad), stock almacén 1 = 10, lotes en 0
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: asdsad}
+    estado: 500
+verificaciones:
+  - nombre: lineas   # esperado: ninguna
+    sql: SELECT COUNT(*) AS lineas FROM detalle_ventas WHERE venta_id = (SELECT MAX(id) FROM ventas)
+  - nombre: stock   # esperado: 10, sin cambio
+    sql: SELECT cantidad FROM stocks WHERE id = 16
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

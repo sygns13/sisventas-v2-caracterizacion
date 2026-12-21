@@ -1,0 +1,118 @@
+# 07-inventario T1, escenario 8 (INV-08; candidato 16 de backend.md, asignado a 08-compras y grabado aquí):
+# una compra registrada no sube el stock; al "actualizar" sí sube y el lote se activa.
+nombre: compra-actualizar-sube-stock
+descripcion: >-
+  Compra en el almacén 1 (proveedor 1, porque el dump no tiene proveedor por defecto). Producto 20 × 4 con lote
+  nuevo: el lote se crea con activo = 2, el stock sigue en 110 y el lote no aparece en almacen-productos. El
+  pago total en efectivo con actualizado = 0 lleva la compra a estado 4 y el stock sigue en 110. PUT
+  /entrada-stock/actualizar sube el stock a 114 y activa el lote (activo = 1). Ni el registro ni el pago ni la
+  actualización generan movimientos. La vía alterna (actualizado = 1 en el pago) está en
+  kardex-sin-ventas-ni-compras.
+referencias:
+  - 07-inventario/tasks.md T1 (escenario 8)
+  - .specs/00-evaluacion/backend.md INV-08; candidato 16 (trazabilidad.md §6 → 08-compras)
+  - 07-inventario/requirements.md §3 L8; H-INV-03
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:1176-1210 (lote inactivo al registrar el detalle)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:1790-1874 (grabarRegistroPago)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:2971-3109 (actualizarEntradaStock)
+  - Angular-Frontend/src/app/paginas/compras/entradastock/entradastock.component.ts:1063-1122
+  - Angular-Frontend/src/app/paginas/compras/pagarcompras/pagarcompras.component.ts:311-341
+decision_v2: >-
+  Preservar L8: el stock sube solo cuando la compra se "actualiza". En la v2 el ingreso ocurre con
+  IngresoMercaderiaRegistrado, que Compras emite al recibir (08, POST …/recibir), y crea o activa el lote
+  (H-INV-03). Corregir (INV-R3): el ingreso registra INGRESO_COMPRA con costo unitario y actualiza el costo
+  promedio y el de reposición (P-INV-04). Contraparte en T5. El candidato 16 está asignado a 08-compras
+  (trazabilidad.md §6) y 08 T1 puede reutilizar este escenario (R270).
+pasos:
+  - nombre: iniciar-compra
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+    capturar: {id_compra: id}
+  - nombre: asignar-proveedor   # no hay proveedor por defecto (activo = 2) en el dump
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/updateproveedor
+    cuerpo: {id: "{{id_compra}}", proveedor: {id: 1}}
+    estado: 200
+  - nombre: agregar-4-unidades   # producto 20 (con lotes), almacén 1, stock 110; lote nuevo (id 0) como el frontend
+    metodo: POST
+    ruta: /api/backend/entrada-stock/add-detalle-entrada-stock
+    cuerpo:
+      entradaStockIdReference: "{{id_compra}}"
+      producto: {id: 20, activoLotes: 1}
+      costo: 5
+      cantidad: 4
+      almacenId: 1
+      cantreal: 1
+      unidad: Unidad
+      costoTotal: 20
+      activo: 1
+      borrado: 0
+      lote: {id: 0, nombre: sv-lote-compra, cantidad: 4, productoId: 20, almacenId: 1, activoVencimiento: 0}
+    estado: 200
+  - nombre: stock-tras-registrar   # esperado: 110 (el lote nuevo está inactivo y no se lista)
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/20
+    estado: 200
+  - nombre: pagar-sin-actualizar   # pago total en efectivo con actualizado = 0
+    metodo: POST
+    ruta: /api/backend/entrada-stock/pago-proveedor
+    cuerpo:
+      entradaStock: {id: "{{id_compra}}", facturado: 0, actualizado: 0}
+      montoPago: 20
+      metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}
+      tipoComprobanteId: 3
+      tipoTarjeta: ""
+      siglaTarjeta: ""
+      numeroTarjeta: ""
+      banco: ""
+      numeroCuenta: ""
+      numeroCelular: ""
+      numeroCheque: ""
+      codigoOperacion: ""
+    estado: 200
+  - nombre: stock-tras-pagar   # esperado: 110
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/20
+    estado: 200
+  - nombre: actualizar
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/actualizar
+    cuerpo: {id: "{{id_compra}}"}
+    estado: 200
+  - nombre: stock-tras-actualizar   # esperado: 114
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/20
+    estado: 200
+verificaciones:
+  - nombre: compra
+    sql: SELECT estado, facturado, actualizado, total_monto FROM entrada_stocks WHERE id = (SELECT MAX(id) FROM entrada_stocks)
+  - nombre: stock   # esperado: 114
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 43
+  - nombre: lote-compra   # activo: 2 al registrar, 1 al actualizar
+    sql: >-
+      SELECT nombre, orden, activo_vencimiento, cantidad, unidad_id, activo, borrado FROM lotes WHERE id > 104 ORDER BY id
+  - nombre: kardex   # INV-12: la compra no genera movimientos
+    sql: SELECT COUNT(*) AS movimientos FROM retiro_entrada_productos WHERE id > 103
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    celular: <TELEFONO>      # proveedor
+    anexo: <TELEFONO>
+    responsable: <NOMBRES>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos)
