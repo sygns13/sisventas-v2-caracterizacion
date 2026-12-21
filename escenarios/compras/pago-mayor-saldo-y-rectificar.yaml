@@ -1,0 +1,107 @@
+# 08-compras T1, escenario 5 (candidato 17; EST-C03, EST-C04, EST-C05): pago mayor que el saldo, rectificar y eliminar pagos.
+nombre: pago-mayor-saldo-y-rectificar
+descripcion: >-
+  Compra del producto 15 × 3 a 10.00 (total 30). Primer pago de 50 → TOTAL (estado 4) y el pago se recorta a 30
+  sin aviso. Rectificar ese pago a 20 (diferencia −10 ≤ 0) → NO_COBRADA (estado 2) aunque hay 20 pagados. Un
+  segundo pago de 5 (saldo 10) → PARCIAL. Rectificar el segundo a 4 (diferencia −1) → NO_COBRADA otra vez con 24
+  pagados. Eliminar el segundo pago (4 < 24 pagados) → PARCIAL. Eliminar el primero (20 ≥ 20) → NO_COBRADA.
+referencias:
+  - 08-compras/tasks.md T1 (escenario 5)
+  - .specs/00-evaluacion/backend.md EST-C03, EST-C04, EST-C05; candidato 17 (trazabilidad.md §6)
+  - 08-compras/requirements.md §3 L7, L8; H-CMP-06; CMP-R2; P-CMP-02
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:1790-1810 (primer pago: recorte contra el total)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/PagoProveedorServiceImpl.java:300-331 (grabarRegistro: recorte contra montoPorPagar)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/PagoProveedorServiceImpl.java:333-385 (grabarRectificar: estado por diferencia)'
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/PagoProveedorServiceImpl.java:408-441 (grabarEliminar)
+decision_v2: >-
+  Corregir L7 (P-CMP-02, propuesta): un pago mayor que el saldo se rechaza con 422 en vez de recortarse. Corregir
+  L8 (EST-C04): rectificar y eliminar recalculan el estado de pago siempre desde la suma de los pagos vigentes
+  (PENDIENTE, PARCIAL, PAGADA; saldo HALF_UP, CMP-R2). Preservar: pagos parciales y estado de pago según lo
+  pagado frente al total. Contraparte en T6.
+pasos:
+  - nombre: iniciar-compra
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+    capturar: {id_compra: id}
+  - nombre: asignar-proveedor
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/updateproveedor
+    cuerpo: {id: "{{id_compra}}", proveedor: {id: 1}}
+    estado: 200
+  - nombre: agregar-3-a-10   # total 30
+    metodo: POST
+    ruta: /api/backend/entrada-stock/add-detalle-entrada-stock
+    cuerpo: {entradaStockIdReference: "{{id_compra}}", producto: {id: 15, activoLotes: 0}, costo: 10, cantidad: 3, almacenId: 1, cantreal: 1, unidad: Unidad, costoTotal: 30, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: primer-pago-50   # esperado: TOTAL, montoPago recortado a 30
+    metodo: POST
+    ruta: /api/backend/entrada-stock/pago-proveedor
+    cuerpo: {entradaStock: {id: "{{id_compra}}", facturado: 0, actualizado: 0}, montoPago: 50, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoComprobanteId: 3, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+    capturar: {id_pago_1: id}
+  - nombre: leer-tras-primer-pago
+    metodo: GET
+    ruta: /api/backend/entrada-stock/{{id_compra}}
+    estado: 200
+  - nombre: rectificar-primero-a-20   # diferencia −10 → NO_COBRADA
+    metodo: PUT
+    ruta: /api/backend/pago-proveedor
+    cuerpo: {id: "{{id_pago_1}}", entradaStock: {id: "{{id_compra}}"}, fecha: "2025-01-15", montoPago: 20, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: leer-tras-rectificar-primero   # esperado: estado 2 con 20 pagados
+    metodo: GET
+    ruta: /api/backend/entrada-stock/{{id_compra}}
+    estado: 200
+  - nombre: segundo-pago-5   # saldo 10 → PARCIAL
+    metodo: POST
+    ruta: /api/backend/pago-proveedor
+    cuerpo: {entradaStock: {id: "{{id_compra}}"}, fecha: "2025-01-15", montoPago: 5, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoComprobanteId: 3, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 201   # cuerpo vacío (solo Location): el id del pago es 19 (máximo del snapshot: 17)
+  - nombre: rectificar-segundo-a-4   # diferencia −1 → NO_COBRADA con 24 pagados
+    metodo: PUT
+    ruta: /api/backend/pago-proveedor
+    cuerpo: {id: "19", entradaStock: {id: "{{id_compra}}"}, fecha: "2025-01-15", montoPago: 4, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: leer-tras-rectificar-segundo
+    metodo: GET
+    ruta: /api/backend/entrada-stock/{{id_compra}}
+    estado: 200
+  - nombre: eliminar-segundo   # 4 < 24 pagados → PARCIAL
+    metodo: DELETE
+    ruta: /api/backend/pago-proveedor/19
+    estado: 204
+  - nombre: leer-tras-eliminar-segundo
+    metodo: GET
+    ruta: /api/backend/entrada-stock/{{id_compra}}
+    estado: 200
+  - nombre: eliminar-primero   # 20 ≥ 20 pagados → NO_COBRADA
+    metodo: DELETE
+    ruta: /api/backend/pago-proveedor/{{id_pago_1}}
+    estado: 204
+verificaciones:
+  - nombre: compra
+    sql: SELECT id, estado, total_monto FROM entrada_stocks WHERE id > 75 ORDER BY id
+  - nombre: pagos
+    sql: SELECT id, entrada_stock_id, monto_pago, monto_real, metodos_pago_id, borrado FROM pago_proveedors WHERE id > 17 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, proveedor y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    fechaIngreso: <DIA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    celular: <TELEFONO>      # proveedor
+    anexo: <TELEFONO>
+    responsable: <NOMBRES>

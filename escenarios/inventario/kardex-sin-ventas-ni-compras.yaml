@@ -93,6 +93,7 @@ normalizar:   # fechas del servidor y datos personales del usuario, cliente y al
     timestamp: <FECHA>
     createdAt: <FECHA>
     updatedAd: <FECHA>
+    fechaIngreso: <DIA>   # día del servidor en el lote de la compra
     name: <USERNAME>
     email: <EMAIL>
     nombres: <NOMBRES>

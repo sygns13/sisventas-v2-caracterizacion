@@ -1,0 +1,67 @@
+# 08-compras T1, escenario 9 (P-REG-16): un pago a proveedor en efectivo no genera movimiento de caja.
+nombre: pago-efectivo-sin-caja
+descripcion: >-
+  Compra del producto 15 × 2 a 5.00 (total 10), pagada en efectivo (método 1, CA) con el primer pago (10) y sin
+  actualizar el stock. La compra queda TOTAL y el pago se guarda con el método 1. No aparece ninguna fila nueva
+  en ingreso_salida_cajas, caja_accions ni caja_datos: el egreso no sale de ninguna caja, y el pago no exige
+  una caja abierta.
+referencias:
+  - 08-compras/tasks.md T1 (escenario 9)
+  - .specs/preguntas.md P-REG-16
+  - '08-compras/requirements.md §1 (defectos: pagos en efectivo); H-CMP-06'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:1641-1730 (cobrarEntradaStock: sin referencia a caja)'
+decision_v2: >-
+  Corregir (P-REG-16, PROPUESTA): con método efectivo y el módulo Caja encendido, el pago exige la sesión de caja
+  abierta del usuario (cajaSesionId) y Caja registra el egreso al consumir PagoProveedorRegistrado (H-CMP-06).
+  Contraparte en T6 y en 10-caja T6.
+pasos:
+  - nombre: iniciar-compra
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+    capturar: {id_compra: id}
+  - nombre: asignar-proveedor
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/updateproveedor
+    cuerpo: {id: "{{id_compra}}", proveedor: {id: 1}}
+    estado: 200
+  - nombre: agregar-2
+    metodo: POST
+    ruta: /api/backend/entrada-stock/add-detalle-entrada-stock
+    cuerpo: {entradaStockIdReference: "{{id_compra}}", producto: {id: 15, activoLotes: 0}, costo: 5, cantidad: 2, almacenId: 1, cantreal: 1, unidad: Unidad, costoTotal: 10, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: pagar-en-efectivo
+    metodo: POST
+    ruta: /api/backend/entrada-stock/pago-proveedor
+    cuerpo: {entradaStock: {id: "{{id_compra}}", facturado: 0, actualizado: 0}, montoPago: 10, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoComprobanteId: 3, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+verificaciones:
+  - nombre: compra
+    sql: SELECT estado, total_monto FROM entrada_stocks WHERE id > 75
+  - nombre: pago
+    sql: SELECT monto_pago, monto_real, metodos_pago_id FROM pago_proveedors WHERE id > 17
+  - nombre: movimientos-caja   # esperado: 0 filas nuevas (máximos del snapshot: 7, 13 y 5)
+    sql: >-
+      SELECT (SELECT COUNT(*) FROM ingreso_salida_cajas WHERE id > 7) AS ingreso_salida_cajas,
+      (SELECT COUNT(*) FROM caja_accions WHERE id > 13) AS caja_accions,
+      (SELECT COUNT(*) FROM caja_datos WHERE id > 5) AS caja_datos
+normalizar:   # fechas del servidor y datos personales del usuario, proveedor y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    celular: <TELEFONO>      # proveedor
+    anexo: <TELEFONO>
+    responsable: <NOMBRES>

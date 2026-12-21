@@ -1,0 +1,99 @@
+# 08-compras T1, escenario 6 (EST-C02): primer pago con facturado = 1 y actualizado = 1 → comprobante y stock.
+nombre: primer-pago-facturado-actualizado
+descripcion: >-
+  Compra del producto 15 × 2 a 5.00 (total 10) en el almacén 1 (stock 209). El primer pago (10, efectivo) lleva
+  en el cuerpo facturado = 1, actualizado = 1 y el comprobante del proveedor (factura, serie sv-F001, número
+  000123, fecha 2025-01-15). En una sola llamada: compra TOTAL (estado 4), fila nueva en factura_proveedors
+  enlazada a la compra (estado del comprobante "1"), stock 211 y ningún movimiento en el kardex.
+referencias:
+  - 08-compras/tasks.md T1 (escenario 6)
+  - .specs/00-evaluacion/backend.md EST-C02
+  - 08-compras/requirements.md §1 (ciclo, paso 3); §3 L4, L5 y "Se corrige" (indicadores del cuerpo); H-CMP-03; H-CMP-04
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:1790-1877 (grabarRegistroPago)
+  - Angular-Frontend/src/app/paginas/compras/pagarcompras/pagarcompras.component.ts:311-341
+decision_v2: >-
+  Corregir: los indicadores facturado y actualizado del cuerpo del pago desaparecen. Registrar comprobante
+  (H-CMP-03, único por proveedor + tipo + serie + número, CMP-R5) y Recibir mercadería (H-CMP-04, sin pago
+  previo, P-CMP-01) son acciones separadas del pago. Preservar L5 (datos del comprobante) y L4 (el stock entra
+  al recibir). Contraparte en T4 (comprobante) y T5 (recepción).
+pasos:
+  - nombre: iniciar-compra
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+    capturar: {id_compra: id}
+  - nombre: asignar-proveedor
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/updateproveedor
+    cuerpo: {id: "{{id_compra}}", proveedor: {id: 1}}
+    estado: 200
+  - nombre: agregar-2
+    metodo: POST
+    ruta: /api/backend/entrada-stock/add-detalle-entrada-stock
+    cuerpo: {entradaStockIdReference: "{{id_compra}}", producto: {id: 15, activoLotes: 0}, costo: 5, cantidad: 2, almacenId: 1, cantreal: 1, unidad: Unidad, costoTotal: 10, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: pagar-facturar-actualizar
+    metodo: POST
+    ruta: /api/backend/entrada-stock/pago-proveedor
+    cuerpo:
+      entradaStock:
+        id: "{{id_compra}}"
+        facturado: 1
+        actualizado: 1
+        facturaProveedor: {tipoComprobante: {id: 1}, serie: sv-F001, numero: "000123", fecha: "2025-01-15", almacenId: 1}
+      montoPago: 10
+      metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}
+      tipoComprobanteId: 1
+      tipoTarjeta: ""
+      siglaTarjeta: ""
+      numeroTarjeta: ""
+      banco: ""
+      numeroCuenta: ""
+      numeroCelular: ""
+      numeroCheque: ""
+      codigoOperacion: ""
+    estado: 200
+  - nombre: stock-tras-pagar   # esperado: 211
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+  - nombre: leer-compra
+    metodo: GET
+    ruta: /api/backend/entrada-stock/{{id_compra}}
+    estado: 200
+verificaciones:
+  - nombre: compra
+    sql: >-
+      SELECT e.estado, e.facturado, e.actualizado, e.total_monto, e.factura_proveedor_id = f.id AS enlazada
+      FROM entrada_stocks e LEFT JOIN factura_proveedors f ON f.id = e.factura_proveedor_id WHERE e.id > 75
+  - nombre: comprobante
+    sql: >-
+      SELECT tipo_comprobante_id, serie, numero, fecha AS fecha_emision, estado, almacen_id, empresa_id, activo, borrado
+      FROM factura_proveedors WHERE id > 11
+  - nombre: stock   # esperado: 211
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 23
+  - nombre: kardex
+    sql: SELECT COUNT(*) AS movimientos FROM retiro_entrada_productos WHERE id > 103
+normalizar:   # fechas del servidor y datos personales del usuario, proveedor y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    fechaIngreso: <DIA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    celular: <TELEFONO>      # proveedor
+    anexo: <TELEFONO>
+    responsable: <NOMBRES>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos)
