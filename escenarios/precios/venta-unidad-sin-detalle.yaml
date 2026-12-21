@@ -1,0 +1,90 @@
+# 06-precios-promociones T1, escenario 3 (candidato 25 de backend.md): el precio derivado
+# TRUNCATE(precio_unidad × factor, 2) de una unidad sin detalle es el que entra a la línea de venta.
+nombre: venta-unidad-sin-detalle
+descripcion: >-
+  El producto 8 ("ABC Producto", precio_unidad 7.6, con lotes) no tiene detalle para la unidad 4 "Caja X6"
+  (factor 6): productosventa devuelve precio 45.59 (TRUNCATE en double; 45.60 en decimal) y costo 32.4, con
+  codigoUnidad "NO CONFIG" (no se puede agregar por código). El frontend agrega la línea con
+  add-detalle-venta usando ese precio (lote 51, cantidadReal 6): la venta queda con 45.59, gravado
+  45.59 / 1.18 = 38.64 e IGV 6.95. El cálculo del precio en sí está en catalogo/unidad-sin-detalle-precio-truncado.
+referencias:
+  - 06-precios-promociones/tasks.md T1 (escenario 3)
+  - .specs/00-evaluacion/backend.md candidato 25
+  - 06-precios-promociones/requirements.md §3 L2; P-PRE-01, P-PRE-05 (R262)
+  - caracterizacion/escenarios/catalogo/unidad-sin-detalle-precio-truncado.yaml
+  - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/ProductoMapper.xml:1133-1134
+  - Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:1426-1456
+decision_v2: >-
+  Preservar como opción de la lista (L2: derivar_por_factor, redondeo TRUNCAR_2). Corregir el artefacto de
+  double: en decimal 7.6 × 6 = 45.60 (P-PRE-05, R262); la línea debe valer 45.60, gravado 38.64 e IGV 6.96.
+  Fixture (T2): corregir.
+pasos:
+  - nombre: buscar-caja-x6
+    metodo: POST
+    ruta: /api/backend/productos/productosventa
+    cuerpo: {almacenId: 1, unidadId: 4, palabraClave: ABC Producto, page: 0, size: 10}
+    estado: 200
+    capturar: {precio_caja: content.0.detalleUnidadProducto.precio, costo_caja: content.0.detalleUnidadProducto.costoCompra}
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo:   # lo que envía el frontend (venta.component.ts:503-520)
+      almacen: {id: 1}
+      subtotalInafecto: 0
+      subtotalAfecto: 0
+      subtotalExonerado: 0
+      totalMonto: 0
+      totalAfectoIsc: 0
+      igv: 0
+      isc: 0
+      cantidadIcbper: 0
+    estado: 201
+    capturar: {id_venta: id, fecha_venta: fecha, hora_venta: hora}
+  - nombre: agregar-caja-x6   # cuerpo del frontend (venta.component.ts:1426-1456), lote 51 (256 u. en el almacén 1)
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: 8, activoLotes: 1}
+      precioVenta: "{{precio_caja}}"
+      precioCompra: "{{costo_caja}}"
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 0
+      tipDescuento: 1
+      cantidadReal: 6
+      unidad: Caja X6
+      precioTotal: "{{precio_caja}}"
+      lote: {id: 51}
+      activo: 1
+      borrado: 0
+    estado: 200
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT subtotal_inafecto, subtotal_afecto, subtotal_exonerado, igv, isc, total_afecto_isc, cantidad_icbper,
+      monto_icbper, total_monto FROM ventas WHERE id = (SELECT MAX(id) FROM ventas)
+  - nombre: lineas
+    sql: >-
+      SELECT p.nombre, d.es_grabado, d.es_isc, p.tipo_tasa_isc, p.tasa_isc, d.precio_venta, d.cantidad,
+      d.cantidad_real, d.descuento, d.tipo_descuento, d.precio_total
+      FROM detalle_ventas d JOIN productos p ON p.id = d.producto_id
+      WHERE d.venta_id = (SELECT MAX(id) FROM ventas) ORDER BY d.id
+normalizar:   # fechas y datos personales del usuario y del almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

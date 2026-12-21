@@ -1,0 +1,192 @@
+# 06-precios-promociones T1, escenario 4 (DES-02; candidato 26): descuento porcentual del 10 % y fijo de 5.00.
+nombre: descuento-porcentual-y-fijo
+descripcion: >-
+  Dos productos gravados de 100.00 (A y B). Primera alta de cada línea con add-detalle-venta como el
+  frontend, que calcula precioTotal en el cliente: A con 10 % → 90.00; B con 5.00 fijo → 95.00 (el backend
+  solo redondea precioTotal a 2 decimales). Segunda alta del mismo producto (cantidad 1): el backend suma
+  cantidades y recalcula en grabarModificarDetalleAdd: A = 100 × 2 − (200 × 10 / 100) = 180.00; B = 100 × 2 − 5
+  = 195.00 (el fijo es por línea, no por unidad). Total gravado 152.54 + 165.25, IGV 27.46 + 29.75, total 375.00.
+referencias:
+  - 06-precios-promociones/tasks.md T1 (escenario 4)
+  - .specs/00-evaluacion/backend.md DES-01, DES-02, DES-03; candidato 26
+  - 06-precios-promociones/requirements.md §3 L3
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:954-955 (registrarDetalle, precioTotal del cliente)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1368-1374 (grabarModificarDetalleAdd)
+  - Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:1221-1245
+decision_v2: >-
+  Preservar el descuento manual por línea, porcentual o fijo (L3), con tope (PRE-R6, H-PRE-04). Corregir: el
+  importe lo calcula siempre el motor (no se acepta precioTotal del cliente; ver
+  descuento-precio-total-del-cliente). Fixture (T2): preservar (10 % de 100 → 90.00; 5 fijo → 95.00).
+pasos:
+  - nombre: crear-a
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-desc-a-100
+      codigoUnidad: sv-pre-desc-a
+      precioUnidad: 100
+      precioCompra: 60
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-a
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-desc-a
+    estado: 200
+    capturar: {id_a: content.0.id}
+  - nombre: stock-a
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_a}}", cantidad: 10}
+    estado: 201
+  - nombre: crear-b
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-desc-b-100
+      codigoUnidad: sv-pre-desc-b
+      precioUnidad: 100
+      precioCompra: 60
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-b
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-desc-b
+    estado: 200
+    capturar: {id_b: content.0.id}
+  - nombre: stock-b
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_b}}", cantidad: 10}
+    estado: 201
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo:   # lo que envía el frontend (venta.component.ts:503-520)
+      almacen: {id: 1}
+      subtotalInafecto: 0
+      subtotalAfecto: 0
+      subtotalExonerado: 0
+      totalMonto: 0
+      totalAfectoIsc: 0
+      igv: 0
+      isc: 0
+      cantidadIcbper: 0
+    estado: 201
+    capturar: {id_venta: id, fecha_venta: fecha, hora_venta: hora}
+  - nombre: a-10-porciento   # precioTotal = 100 − 100 × 10 / 100 (cliente)
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: "{{id_a}}", activoLotes: 0}
+      precioVenta: 100
+      precioCompra: 60
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 10
+      tipDescuento: 1
+      cantidadReal: 1
+      unidad: Unidad
+      precioTotal: 90
+      activo: 1
+      borrado: 0
+    estado: 200
+  - nombre: b-5-fijo   # precioTotal = 100 − 5 (cliente)
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: "{{id_b}}", activoLotes: 0}
+      precioVenta: 100
+      precioCompra: 60
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 5
+      tipDescuento: 2
+      cantidadReal: 1
+      unidad: Unidad
+      precioTotal: 95
+      activo: 1
+      borrado: 0
+    estado: 200
+  - nombre: a-otra-vez   # mismo producto: el backend recalcula
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: "{{id_a}}", activoLotes: 0}
+      precioVenta: 100
+      precioCompra: 60
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 10
+      tipDescuento: 1
+      cantidadReal: 1
+      unidad: Unidad
+      precioTotal: 90
+      activo: 1
+      borrado: 0
+    estado: 200
+  - nombre: b-otra-vez   # mismo producto: el backend recalcula
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: "{{id_b}}", activoLotes: 0}
+      precioVenta: 100
+      precioCompra: 60
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 5
+      tipDescuento: 2
+      cantidadReal: 1
+      unidad: Unidad
+      precioTotal: 95
+      activo: 1
+      borrado: 0
+    estado: 200
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT subtotal_inafecto, subtotal_afecto, subtotal_exonerado, igv, isc, total_afecto_isc, cantidad_icbper,
+      monto_icbper, total_monto FROM ventas WHERE id = (SELECT MAX(id) FROM ventas)
+  - nombre: lineas
+    sql: >-
+      SELECT p.nombre, d.es_grabado, d.es_isc, p.tipo_tasa_isc, p.tasa_isc, d.precio_venta, d.cantidad,
+      d.cantidad_real, d.descuento, d.tipo_descuento, d.precio_total
+      FROM detalle_ventas d JOIN productos p ON p.id = d.producto_id
+      WHERE d.venta_id = (SELECT MAX(id) FROM ventas) ORDER BY d.id
+normalizar:   # fechas y datos personales del usuario y del almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

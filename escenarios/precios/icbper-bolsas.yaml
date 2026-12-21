@@ -1,0 +1,108 @@
+# 06-precios-promociones T1, escenario 7 (IGV-11): venta con ICBPER.
+nombre: icbper-bolsas
+descripcion: >-
+  La venta nace con cantidad_icbper 0 y monto_icbper 0.50 (CANTIDAD_ICBPER_2023). Con un gravado de 118.00 y
+  PUT /ventas con cantidadIcbper = 3: ICBPER = 0.50 × 3 = 1.50, que se suma al total (119.50) pero no se
+  guarda aparte (no hay columna de total ICBPER) ni lleva IGV.
+referencias:
+  - 06-precios-promociones/tasks.md T1 (escenario 7)
+  - .specs/00-evaluacion/backend.md IGV-11
+  - 06-precios-promociones/requirements.md §3 L6; P-SUN-22
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/utils/Constantes.java:112
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:168-173, 1642-1644
+decision_v2: >-
+  Construir en la v2 (respuesta del usuario a la duda 4 de T1): ICBPER por línea = cantidad × monto vigente
+  (design §4 paso 4), con el monto de Organización y no la constante de 2023. P-SUN-22 sigue abierta (si se
+  usa). Fixture (T2): corregir (ICBPER por línea, no por documento).
+pasos:
+  - nombre: crear-gravado
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-gravado-118
+      codigoUnidad: sv-pre-grav-118
+      precioUnidad: 118
+      precioCompra: 80
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-gravado
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-grav-118
+    estado: 200
+    capturar: {id_gravado: content.0.id}
+  - nombre: stock-gravado
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_gravado}}", cantidad: 10}
+    estado: 201
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo:   # lo que envía el frontend (venta.component.ts:503-520)
+      almacen: {id: 1}
+      subtotalInafecto: 0
+      subtotalAfecto: 0
+      subtotalExonerado: 0
+      totalMonto: 0
+      totalAfectoIsc: 0
+      igv: 0
+      isc: 0
+      cantidadIcbper: 0
+    estado: 201
+    capturar: {id_venta: id, fecha_venta: fecha, hora_venta: hora}
+  - nombre: agregar-gravado
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: sv-pre-grav-118}
+    estado: 200
+  - nombre: bolsas-icbper   # el frontend reenvía la venta con cantidadIcbper (venta.component.ts:845-852)
+    metodo: PUT
+    ruta: /api/backend/ventas
+    cuerpo:
+      id: "{{id_venta}}"
+      fecha: "{{fecha_venta}}"
+      hora: "{{hora_venta}}"
+      almacen: {id: 1}
+      subtotalInafecto: 0
+      subtotalAfecto: 0
+      subtotalExonerado: 0
+      totalMonto: 0
+      totalAfectoIsc: 0
+      igv: 0
+      isc: 0
+      estado: 1
+      pagado: 0
+      cantidadIcbper: 3
+    estado: 200
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT subtotal_inafecto, subtotal_afecto, subtotal_exonerado, igv, isc, total_afecto_isc, cantidad_icbper,
+      monto_icbper, total_monto FROM ventas WHERE id = (SELECT MAX(id) FROM ventas)
+  - nombre: lineas
+    sql: >-
+      SELECT p.nombre, d.es_grabado, d.es_isc, p.tipo_tasa_isc, p.tasa_isc, d.precio_venta, d.cantidad,
+      d.cantidad_real, d.descuento, d.tipo_descuento, d.precio_total
+      FROM detalle_ventas d JOIN productos p ON p.id = d.producto_id
+      WHERE d.venta_id = (SELECT MAX(id) FROM ventas) ORDER BY d.id
+normalizar:   # fechas y datos personales del usuario y del almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

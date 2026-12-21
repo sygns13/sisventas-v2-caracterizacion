@@ -1,0 +1,212 @@
+# 06-precios-promociones T1, escenario 5 (DES-05): descuento del 150 % → aceptado (se corrige en la v2).
+nombre: descuento-sin-tope
+descripcion: >-
+  El backend no valida el tope del descuento: Bean Validation solo exige descuento ≥ 0 y precioTotal (el
+  del cliente) ≥ 0.01. Producto A (100.00, gravado): un alta con 150 % y precioTotal −50 (lo que calcularía
+  el frontend sin su validación) → 400 por precioTotal. Pero si el mismo producto se agrega otra vez, el
+  total lo recalcula el backend: 100 × 2 − 200 × 150 / 100 = −100.00, aceptado. Igual con el producto B y
+  250.00 fijo: 200 − 250 = −50.00. La venta queda en negativo: gravado −84.75 − 42.37, IGV −15.25 − 7.63,
+  total −150.00.
+referencias:
+  - 06-precios-promociones/tasks.md T1 (escenario 5)
+  - .specs/00-evaluacion/backend.md DES-05 (confirmado aquí)
+  - 06-precios-promociones/requirements.md §3 (se corrige), §5 PRE-R5, PRE-R6
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1368-1374
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/model/entities/DetalleVenta.java:83,105
+  - Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:1223-1240 (tope solo en el front)
+decision_v2: >-
+  Corregir: descuento ≤ 100 % y ≤ valor de la línea (PRE-R6); la base nunca < 0 (PRE-R5). En la v2 la
+  cotización devuelve error por línea (06 T6). Fixture (T2): corregir (rechazo).
+pasos:
+  - nombre: crear-a
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-tope-a-100
+      codigoUnidad: sv-pre-tope-a
+      precioUnidad: 100
+      precioCompra: 60
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-a
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-tope-a
+    estado: 200
+    capturar: {id_a: content.0.id}
+  - nombre: stock-a
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_a}}", cantidad: 10}
+    estado: 201
+  - nombre: crear-b
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-tope-b-100
+      codigoUnidad: sv-pre-tope-b
+      precioUnidad: 100
+      precioCompra: 60
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-b
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-tope-b
+    estado: 200
+    capturar: {id_b: content.0.id}
+  - nombre: stock-b
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_b}}", cantidad: 10}
+    estado: 201
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo:   # lo que envía el frontend (venta.component.ts:503-520)
+      almacen: {id: 1}
+      subtotalInafecto: 0
+      subtotalAfecto: 0
+      subtotalExonerado: 0
+      totalMonto: 0
+      totalAfectoIsc: 0
+      igv: 0
+      isc: 0
+      cantidadIcbper: 0
+    estado: 201
+    capturar: {id_venta: id, fecha_venta: fecha, hora_venta: hora}
+  - nombre: a-150-porciento-total-negativo
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: "{{id_a}}", activoLotes: 0}
+      precioVenta: 100
+      precioCompra: 60
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 150
+      tipDescuento: 1
+      cantidadReal: 1
+      unidad: Unidad
+      precioTotal: -50
+      activo: 1
+      borrado: 0
+    estado: 400
+  - nombre: a-sin-descuento
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: "{{id_a}}", activoLotes: 0}
+      precioVenta: 100
+      precioCompra: 60
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 0
+      tipDescuento: 1
+      cantidadReal: 1
+      unidad: Unidad
+      precioTotal: 100
+      activo: 1
+      borrado: 0
+    estado: 200
+  - nombre: b-sin-descuento
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: "{{id_b}}", activoLotes: 0}
+      precioVenta: 100
+      precioCompra: 60
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 0
+      tipDescuento: 2
+      cantidadReal: 1
+      unidad: Unidad
+      precioTotal: 100
+      activo: 1
+      borrado: 0
+    estado: 200
+  - nombre: a-150-porciento   # el backend recalcula: 200 − 300
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: "{{id_a}}", activoLotes: 0}
+      precioVenta: 100
+      precioCompra: 60
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 150
+      tipDescuento: 1
+      cantidadReal: 1
+      unidad: Unidad
+      precioTotal: 0.01
+      activo: 1
+      borrado: 0
+    estado: 200
+  - nombre: b-250-fijo   # el backend recalcula: 200 − 250
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo:
+      ventaIdReference: "{{id_venta}}"
+      producto: {id: "{{id_b}}", activoLotes: 0}
+      precioVenta: 100
+      precioCompra: 60
+      cantidad: 1
+      almacenId: 1
+      esGrabado: 1
+      esIsc: 0
+      descuento: 250
+      tipDescuento: 2
+      cantidadReal: 1
+      unidad: Unidad
+      precioTotal: 0.01
+      activo: 1
+      borrado: 0
+    estado: 200
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT subtotal_inafecto, subtotal_afecto, subtotal_exonerado, igv, isc, total_afecto_isc, cantidad_icbper,
+      monto_icbper, total_monto FROM ventas WHERE id = (SELECT MAX(id) FROM ventas)
+  - nombre: lineas
+    sql: >-
+      SELECT p.nombre, d.es_grabado, d.es_isc, p.tipo_tasa_isc, p.tasa_isc, d.precio_venta, d.cantidad,
+      d.cantidad_real, d.descuento, d.tipo_descuento, d.precio_total
+      FROM detalle_ventas d JOIN productos p ON p.id = d.producto_id
+      WHERE d.venta_id = (SELECT MAX(id) FROM ventas) ORDER BY d.id
+normalizar:   # fechas y datos personales del usuario y del almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

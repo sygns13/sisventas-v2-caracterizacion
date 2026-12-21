@@ -1,0 +1,169 @@
+# 06-precios-promociones T1, escenario 2 (candidato 2 de backend.md; compartido con 09-ventas):
+# total = inafecto + afecto + exonerado + IGV + ISC + ICBPER; TOTAL_AFECTO_ISC = subtotalAfecto (bug IGV-12).
+nombre: total-suma-conceptos
+descripcion: >-
+  Venta con un gravado de 118.00, un inafecto de 50.00, un exonerado de 30.00 (sin ISC) y 2 bolsas ICBPER
+  (PUT /ventas con cantidadIcbper = 2, monto 0.50). Total = 50 + 100 + 30 + 18 + 0 + 1.00 = 199.00. Ningún
+  producto lleva ISC, pero recalcularVenta guarda TOTAL_AFECTO_ISC = subtotalAfecto = 100 (bug IGV-12); la
+  respuesta muestra totalAfectoIsc = 0 (valor calculado, que no se persiste).
+referencias:
+  - 06-precios-promociones/tasks.md T1 (escenario 2)
+  - .specs/00-evaluacion/backend.md candidato 2, IGV-05, IGV-12
+  - 06-precios-promociones/requirements.md §3 L7
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1638-1673
+decision_v2: >-
+  Preservar la fórmula del total (L7). Corregir TOTAL_AFECTO_ISC (IGV-12): el motor devuelve la base afecta
+  al ISC solo de las líneas con ISC (06 requirements §3 L7). Fixture (T2): corregir. 09-ventas reutiliza este
+  dorado.
+pasos:
+  - nombre: crear-gravado
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-gravado-118
+      codigoUnidad: sv-pre-grav-118
+      precioUnidad: 118
+      precioCompra: 80
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 1
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-gravado
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-grav-118
+    estado: 200
+    capturar: {id_gravado: content.0.id}
+  - nombre: stock-gravado
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_gravado}}", cantidad: 10}
+    estado: 201
+  - nombre: crear-inafecto
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-inafecto-50
+      codigoUnidad: sv-pre-inaf-50
+      precioUnidad: 50
+      precioCompra: 30
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 0
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-inafecto
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-inaf-50
+    estado: 200
+    capturar: {id_inafecto: content.0.id}
+  - nombre: stock-inafecto
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_inafecto}}", cantidad: 10}
+    estado: 201
+  - nombre: crear-exonerado
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo:
+      nombre: sv-pre-exonerado-30
+      codigoUnidad: sv-pre-exon-30
+      precioUnidad: 30
+      precioCompra: 20
+      activoLotes: 0
+      afectoIsc: 0
+      afectoIgv: 2
+      tipoProducto: {id: 2}
+      marca: {id: 2}
+      presentacion: {id: 1}
+    estado: 201
+  - nombre: buscar-exonerado
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-pre-exon-30
+    estado: 200
+    capturar: {id_exonerado: content.0.id}
+  - nombre: stock-exonerado
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_exonerado}}", cantidad: 10}
+    estado: 201
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo:   # lo que envía el frontend (venta.component.ts:503-520)
+      almacen: {id: 1}
+      subtotalInafecto: 0
+      subtotalAfecto: 0
+      subtotalExonerado: 0
+      totalMonto: 0
+      totalAfectoIsc: 0
+      igv: 0
+      isc: 0
+      cantidadIcbper: 0
+    estado: 201
+    capturar: {id_venta: id, fecha_venta: fecha, hora_venta: hora}
+  - nombre: agregar-gravado
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: sv-pre-grav-118}
+    estado: 200
+  - nombre: agregar-inafecto
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: sv-pre-inaf-50}
+    estado: 200
+  - nombre: agregar-exonerado
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: sv-pre-exon-30}
+    estado: 200
+  - nombre: bolsas-icbper   # el frontend reenvía la venta con cantidadIcbper (venta.component.ts:845-852)
+    metodo: PUT
+    ruta: /api/backend/ventas
+    cuerpo:
+      id: "{{id_venta}}"
+      fecha: "{{fecha_venta}}"
+      hora: "{{hora_venta}}"
+      almacen: {id: 1}
+      subtotalInafecto: 0
+      subtotalAfecto: 0
+      subtotalExonerado: 0
+      totalMonto: 0
+      totalAfectoIsc: 0
+      igv: 0
+      isc: 0
+      estado: 1
+      pagado: 0
+      cantidadIcbper: 2
+    estado: 200
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT subtotal_inafecto, subtotal_afecto, subtotal_exonerado, igv, isc, total_afecto_isc, cantidad_icbper,
+      monto_icbper, total_monto FROM ventas WHERE id = (SELECT MAX(id) FROM ventas)
+  - nombre: lineas
+    sql: >-
+      SELECT p.nombre, d.es_grabado, d.es_isc, p.tipo_tasa_isc, p.tasa_isc, d.precio_venta, d.cantidad,
+      d.cantidad_real, d.descuento, d.tipo_descuento, d.precio_total
+      FROM detalle_ventas d JOIN productos p ON p.id = d.producto_id
+      WHERE d.venta_id = (SELECT MAX(id) FROM ventas) ORDER BY d.id
+normalizar:   # fechas y datos personales del usuario y del almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
