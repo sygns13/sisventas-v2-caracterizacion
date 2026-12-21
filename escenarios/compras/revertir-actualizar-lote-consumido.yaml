@@ -1,0 +1,90 @@
+# 08-compras T1, escenario 7 (EST-C07): revertir la actualización de stock con el lote ya consumido → 422.
+nombre: revertir-actualizar-lote-consumido
+descripcion: >-
+  Compra del producto 20 (con lotes) × 4 en el almacén 1 (stock 110) con lote nuevo sv-lote-revertir. El pago
+  total con actualizado = 1 sube el stock a 114 y activa el lote (4 u.). Una salida manual de 1 unidad de ese
+  lote lo deja en 3 y el stock en 113. PUT /revertir-actualizar da 422 "No se puede revertir
+  la Actualización de Stocks, ya que se han empleado unidades del producto … del lote sv-lote-revertir". La
+  compra sigue actualizada y el stock y el lote no cambian.
+referencias:
+  - 08-compras/tasks.md T1 (escenario 7)
+  - .specs/00-evaluacion/backend.md EST-C06, EST-C07
+  - 08-compras/requirements.md §3 L6, L10; H-CMP-04; H-CMP-05
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:3236-3366 (revertirActualizacionEntradaStock y su validación)
+decision_v2: >-
+  Preservar L6: revertir la recepción se bloquea si el lote se consumió. En la v2 la decisión es de Inventario
+  (dueño del lote): Compras publica IngresoMercaderiaRevertido, queda en REVERSION_PENDIENTE y, si llega
+  ReversionIngresoRechazada, vuelve a RECIBIDA con el motivo (H-CMP-04). Contraparte en T5.
+pasos:
+  - nombre: iniciar-compra
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+    capturar: {id_compra: id}
+  - nombre: asignar-proveedor
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/updateproveedor
+    cuerpo: {id: "{{id_compra}}", proveedor: {id: 1}}
+    estado: 200
+  - nombre: agregar-4-con-lote
+    metodo: POST
+    ruta: /api/backend/entrada-stock/add-detalle-entrada-stock
+    cuerpo:
+      entradaStockIdReference: "{{id_compra}}"
+      producto: {id: 20, activoLotes: 1}
+      costo: 5
+      cantidad: 4
+      almacenId: 1
+      cantreal: 1
+      unidad: Unidad
+      costoTotal: 20
+      activo: 1
+      borrado: 0
+      lote: {id: 0, nombre: sv-lote-revertir, cantidad: 4, productoId: 20, almacenId: 1, activoVencimiento: 0}
+    estado: 200
+    capturar: {id_lote: detalleEntradaStock.0.lote.id}
+  - nombre: pagar-y-actualizar   # stock 114, lote activo con 4
+    metodo: POST
+    ruta: /api/backend/entrada-stock/pago-proveedor
+    cuerpo: {entradaStock: {id: "{{id_compra}}", facturado: 0, actualizado: 1}, montoPago: 20, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoComprobanteId: 3, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: salida-manual-1-del-lote   # consume el lote de la compra
+    metodo: POST
+    ruta: /api/backend/retiroentradaproducto
+    cuerpo: {motivo: sv-consumo, loteId: "{{id_lote}}", cantidadReal: 1, tipo: 0, almacenId: 1, productoId: 20}
+    estado: 201
+  - nombre: revertir-actualizar   # esperado: 422 (lote consumido)
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/revertir-actualizar
+    cuerpo: {id: "{{id_compra}}"}
+    estado: 422
+verificaciones:
+  - nombre: compra   # sigue actualizada
+    sql: SELECT estado, facturado, actualizado, total_monto FROM entrada_stocks WHERE id > 75
+  - nombre: stock   # esperado: 113
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 43
+  - nombre: lote-compra   # esperado: cantidad 3, activo 1
+    sql: SELECT nombre, cantidad, activo, borrado FROM lotes WHERE id > 104 ORDER BY id
+  - nombre: kardex   # solo la salida manual
+    sql: SELECT tipo, cantidad_real, lote_id > 104 AS lote_compra, motivo FROM retiro_entrada_productos WHERE id > 103 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, proveedor y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    fechaIngreso: <DIA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    celular: <TELEFONO>      # proveedor
+    anexo: <TELEFONO>
+    responsable: <NOMBRES>

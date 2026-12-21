@@ -1,0 +1,143 @@
+# 08-compras T1, escenario 3: el mismo producto dos veces en una compra (¿fusión de líneas? ¿doble conteo de stock?).
+nombre: compra-linea-repetida-stock
+descripcion: >-
+  Parte A (add-detalle frente a actualizar). Producto 15 (sin lotes), almacén 1, stock 209. Dos add-detalle del
+  mismo producto y unidad (2 y 3 a 5.00) crean dos líneas: no se fusionan (la fusión de
+  EntradaStockServiceImpl.java:1130-1152 está comentada). El stock no cambia al agregar. Pago total con
+  actualizado = 0 y PUT /actualizar → 214 (+5, una sola vez). Un segundo /actualizar da 422 ("ya se encuentra
+  con Stocks Actualizados"). Parte B (EST-C02, doble ingreso en PARCIAL). Otra compra del producto 15 × 2 (total
+  10). Primer pago de 4 con actualizado = 1 → PARCIAL y stock 216. Repetir POST /entrada-stock/pago-proveedor
+  (2, actualizado = 1) → vuelve a sumar las líneas: stock 218 por una compra de 2 unidades.
+referencias:
+  - 08-compras/tasks.md T1 (escenario 3)
+  - .specs/00-evaluacion/backend.md EST-C02 (posible doble ingreso en PARCIAL)
+  - '08-compras/requirements.md §1 (defectos: doble conteo); §3 L3, L4; CMP-R3'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:1100-1171 (registrarDetalle: fusión comentada)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:1790-1877 (grabarRegistroPago: suma stock si actualizado = 1, sin mirar el estado previo)'
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:3003-3070 (validacionActualizarEntradaStock)
+decision_v2: >-
+  Corregir el doble conteo: el stock entra solo con la acción Recibir mercadería (IngresoMercaderiaRegistrado,
+  una vez por recepción; L4) y el pago no toca el stock (los indicadores del cuerpo desaparecen, §3 "Se
+  corrige"). Cambiar L3: el mismo (producto, unidad, lote) en dos líneas se fusiona (CMP-R3, nuevo); el legado no
+  fusiona (P-CMP-07, R280). Preservar: recibir dos veces se rechaza (422). Contraparte en T4 (fusión) y T5
+  (recepción).
+pasos:
+  # Parte A
+  - nombre: a-iniciar-compra
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+    capturar: {id_compra_a: id}
+  - nombre: a-asignar-proveedor
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/updateproveedor
+    cuerpo: {id: "{{id_compra_a}}", proveedor: {id: 1}}
+    estado: 200
+  - nombre: a-agregar-2
+    metodo: POST
+    ruta: /api/backend/entrada-stock/add-detalle-entrada-stock
+    cuerpo: {entradaStockIdReference: "{{id_compra_a}}", producto: {id: 15, activoLotes: 0}, costo: 5, cantidad: 2, almacenId: 1, cantreal: 1, unidad: Unidad, costoTotal: 10, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: a-agregar-3-mismo-producto
+    metodo: POST
+    ruta: /api/backend/entrada-stock/add-detalle-entrada-stock
+    cuerpo: {entradaStockIdReference: "{{id_compra_a}}", producto: {id: 15, activoLotes: 0}, costo: 5, cantidad: 3, almacenId: 1, cantreal: 1, unidad: Unidad, costoTotal: 15, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: a-leer-compra   # dos líneas, total 25
+    metodo: GET
+    ruta: /api/backend/entrada-stock/{{id_compra_a}}
+    estado: 200
+  - nombre: a-stock-tras-agregar   # esperado: 209
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+  - nombre: a-pagar-sin-actualizar
+    metodo: POST
+    ruta: /api/backend/entrada-stock/pago-proveedor
+    cuerpo: {entradaStock: {id: "{{id_compra_a}}", facturado: 0, actualizado: 0}, montoPago: 25, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoComprobanteId: 3, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: a-actualizar
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/actualizar
+    cuerpo: {id: "{{id_compra_a}}"}
+    estado: 200
+  - nombre: a-stock-tras-actualizar   # esperado: 214
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+  - nombre: a-actualizar-otra-vez   # esperado: 422
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/actualizar
+    cuerpo: {id: "{{id_compra_a}}"}
+    estado: 422
+  # Parte B
+  - nombre: b-iniciar-compra
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+    capturar: {id_compra_b: id}
+  - nombre: b-asignar-proveedor
+    metodo: PUT
+    ruta: /api/backend/entrada-stock/updateproveedor
+    cuerpo: {id: "{{id_compra_b}}", proveedor: {id: 1}}
+    estado: 200
+  - nombre: b-agregar-2
+    metodo: POST
+    ruta: /api/backend/entrada-stock/add-detalle-entrada-stock
+    cuerpo: {entradaStockIdReference: "{{id_compra_b}}", producto: {id: 15, activoLotes: 0}, costo: 5, cantidad: 2, almacenId: 1, cantreal: 1, unidad: Unidad, costoTotal: 10, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: b-pago-parcial-actualizando   # 4 de 10, actualizado = 1 → PARCIAL y stock +2
+    metodo: POST
+    ruta: /api/backend/entrada-stock/pago-proveedor
+    cuerpo: {entradaStock: {id: "{{id_compra_b}}", facturado: 0, actualizado: 1}, montoPago: 4, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoComprobanteId: 3, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: b-stock-tras-primer-pago   # esperado: 216
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+  - nombre: b-repetir-pago-actualizando   # la misma vía en PARCIAL: vuelve a sumar las líneas
+    metodo: POST
+    ruta: /api/backend/entrada-stock/pago-proveedor
+    cuerpo: {entradaStock: {id: "{{id_compra_b}}", facturado: 0, actualizado: 1}, montoPago: 2, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoComprobanteId: 3, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: b-stock-tras-segundo-pago   # esperado: 218 (doble conteo)
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+verificaciones:
+  - nombre: compras
+    sql: SELECT id, estado, facturado, actualizado, total_monto FROM entrada_stocks WHERE id > 75 ORDER BY id
+  - nombre: lineas   # parte A: dos líneas del mismo producto (sin fusión)
+    sql: >-
+      SELECT entrada_stock_id, producto_id, unidad, cantidad, cantreal, costo, costo_total, lote_id
+      FROM detalle_entrada_stocks WHERE id > 85 ORDER BY id
+  - nombre: pagos
+    sql: SELECT entrada_stock_id, monto_pago, monto_real, metodos_pago_id FROM pago_proveedors WHERE id > 17 ORDER BY id
+  - nombre: stock   # esperado: 218 = 209 + 5 (A) + 2 + 2 (B, doble)
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 23
+  - nombre: kardex   # INV-12: ni la compra ni el pago generan movimientos
+    sql: SELECT COUNT(*) AS movimientos FROM retiro_entrada_productos WHERE id > 103
+normalizar:   # fechas del servidor y datos personales del usuario, proveedor y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    fechaIngreso: <DIA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    celular: <TELEFONO>      # proveedor
+    anexo: <TELEFONO>
+    responsable: <NOMBRES>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos)

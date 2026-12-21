@@ -1,0 +1,45 @@
+# 08-compras T1, escenario 8: borrar un proveedor sin compras en una empresa con compras → bloqueado (bug CLIENTE_ID).
+nombre: proveedor-eliminar-sin-compras
+descripcion: >-
+  Se registra un proveedor nuevo (sv-proveedor, RUC ficticio) en la empresa 1, que tiene compras de otros
+  proveedores. DELETE /proveedors/{id} da 422 "Por integridad de Datos no se puede eliminar este proveedor ya
+  que tiene Compras asociadas a él" aunque el proveedor no tiene ninguna compra. validacionEliminacion filtra con
+  la clave CLIENTE_ID, que EntradaStockMapper no usa, y la consulta cuenta todas las compras no borradas de la
+  empresa (inferido del código). El proveedor queda sin borrar.
+referencias:
+  - 08-compras/tasks.md T1 (escenario 8)
+  - '08-compras/requirements.md §1 (defectos: borrado de proveedor); §3 "Se corrige"; H-CMP-01'
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/ProveedorServiceImpl.java:361-389 (validacionEliminacion; CLIENTE_ID en 374)
+decision_v2: >-
+  Corregir el bug: en la v2 nada se borra (CMP-R6). El proveedor se desactiva y la desactivación solo impide
+  usarlo en compras nuevas; no depende de las compras de otros proveedores (H-CMP-01). Contraparte en T3.
+pasos:
+  - nombre: registrar-proveedor
+    metodo: POST
+    ruta: /api/backend/proveedors
+    cuerpo: {tipoDocumento: {id: 4}, documento: "20999999991", nombre: sv-proveedor, direccion: sv-direccion, telefono: "000000", anexo: "", celular: "", responsable: sv-responsable}
+    estado: 201
+    capturar: {id_proveedor: id}
+  - nombre: eliminar-proveedor   # esperado: 422 (bug)
+    metodo: DELETE
+    ruta: /api/backend/proveedors/{{id_proveedor}}
+    estado: 422
+verificaciones:
+  - nombre: proveedor   # sigue sin borrar
+    sql: SELECT nombre, activo, borrado FROM proveedors WHERE id > 4
+  - nombre: compras-del-proveedor   # ninguna
+    sql: SELECT COUNT(*) AS compras FROM entrada_stocks WHERE proveedor_id > 4
+  - nombre: compras-de-la-empresa   # no borradas, de otros proveedores o sin proveedor
+    sql: SELECT COUNT(*) AS compras FROM entrada_stocks WHERE empresa_id = 1 AND borrado <> 1
+normalizar:   # fechas del servidor y datos personales (R118)
+  claves:
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    fecha: <FECHA>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    celular: <TELEFONO>
+    anexo: <TELEFONO>
+    responsable: <NOMBRES>

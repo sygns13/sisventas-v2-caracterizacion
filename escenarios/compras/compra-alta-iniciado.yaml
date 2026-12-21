@@ -1,0 +1,60 @@
+# 08-compras T1, escenario 1 (EST-C01): alta de compra en INICIADO con número C-… = COUNT + 1.
+nombre: compra-alta-iniciado
+descripcion: >-
+  Dos altas seguidas en el almacén 1 ("Sede Principal") dan INICIADO (estado 1), facturado = 0, actualizado = 0,
+  total 0, sin proveedor (el dump no tiene proveedor por defecto) y los números C-S001-0000000074 y …075
+  (C- + inicial del almacén + id con 3 dígitos + COUNT de compras no borradas del almacén + 1). Al borrar la
+  primera (DELETE, borrado lógico), la tercera alta vuelve a contar 74 compras y repite …075: el número no es
+  único.
+referencias:
+  - 08-compras/tasks.md T1 (escenario 1)
+  - .specs/00-evaluacion/backend.md EST-C01
+  - 08-compras/requirements.md §1 (ciclo, paso 1); §3 L2; H-CMP-02; CMP-NF2
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:111-172 (registrar)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/EntradaStockServiceImpl.java:2524-2540 (GetSequence = COUNT + 1)
+decision_v2: >-
+  Preservar L2 (número interno correlativo por compra). Corregir: el número sale de un contador atómico por
+  tenant, sin carreras ni repetidos tras un borrado (CMP-NF2); la compra nace en BORRADOR (CMP-R1) y no en
+  INICIADO. Contraparte en T4.
+pasos:
+  - nombre: alta-1
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+    capturar: {id_compra_1: id}
+  - nombre: alta-2
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+  - nombre: borrar-alta-1   # borrado lógico: deja de contar para el número
+    metodo: DELETE
+    ruta: /api/backend/entrada-stock/{{id_compra_1}}
+    estado: 204
+  - nombre: alta-3   # esperado: repite el número de alta-2
+    metodo: POST
+    ruta: /api/backend/entrada-stock
+    cuerpo: {almacen: {id: 1}, facturado: 0, actualizado: 0, totalMonto: 0}
+    estado: 201
+verificaciones:
+  - nombre: compras-nuevas
+    sql: >-
+      SELECT id, numero, estado, facturado, actualizado, total_monto, proveedor_id, almacen_id, borrado
+      FROM entrada_stocks WHERE id > 75 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
