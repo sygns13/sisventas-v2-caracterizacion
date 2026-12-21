@@ -1,0 +1,102 @@
+# 09-ventas T1, escenario 6 (NUM-05, NUM-06; candidato 7 de backend.md): el primer número es numero + 1.
+nombre: serie-primer-numero
+descripcion: >-
+  Serie nueva de factura, letra X, número de serie 1, general (almacén 0), con numero = 1. La primera factura
+  sale FX01-00000002 y la segunda FX01-00000003: el 1 configurado nunca se emite. init_comprobantes conserva
+  numero = 1 y numero_actual avanza a 3. id_externo lleva el número sin relleno (01FX01-2; se quita el RUC).
+  Con una serie general, borrado queda en 0; el caso de una serie de almacén (NUM-09, candidato 8) es de
+  11-facturacion-sunat T1.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 6), T3'
+  - '.specs/00-evaluacion/backend.md NUM-04, NUM-05, NUM-06, NUM-10; candidato 7'
+  - '09-ventas/requirements.md §3 "Se corrige"; H-VEN-07; ADR-009'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/InitComprobanteServiceImpl.java:40-73 (registrar: numero_actual = numero)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:456-463 (grabarRegistroCobro)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:547 (id_externo)'
+decision_v2: >-
+  Corregir (NUM-06, ADR-009): el número inicial configurado es el primero que se emite, sin desfase, y el
+  contador avanza con UPDATE … RETURNING en la transacción de confirmación (VEN-R3). Contraparte en T3.
+pasos:
+  - nombre: crear-serie
+    metodo: POST
+    ruta: /api/backend/init-comprobante
+    cuerpo: {numSerie: 1, letraSerie: X, numero: 1, tipoComprobante: {id: 1}, almacenId: 0}
+    estado: 201
+  - nombre: buscar-serie   # content.0 = FA01 (id 10)
+    metodo: GET
+    ruta: /api/backend/init-comprobante?tipo_comprobante_id=1&size=20
+    estado: 200
+    capturar: {id_serie: content.1.id}
+  - nombre: iniciar-venta-1
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_1: id}
+  - nombre: cliente-ruc-1
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_1}}", cliente: {id: 16}}
+    estado: 200
+  - nombre: agregar-1
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_1}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-1   # esperado: FX01-00000002
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_1}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: "{{id_serie}}", tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: iniciar-venta-2
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_2: id}
+  - nombre: cliente-ruc-2
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_2}}", cliente: {id: 16}}
+    estado: 200
+  - nombre: agregar-2
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_2}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-2   # esperado: FX01-00000003
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_2}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: "{{id_serie}}", tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+verificaciones:
+  - nombre: serie
+    sql: >-
+      SELECT id, num_serie, letra_serie, numero, numero_actual, cantidad_digitos, almacen_id, activo, borrado FROM
+      init_comprobantes WHERE id > 13
+  - nombre: comprobantes
+    sql: >-
+      SELECT id, serie, numero, init_comprobante_id, estado, borrado FROM comprobantes WHERE id > 55 ORDER BY id
+  - nombre: cabeceras
+    sql: >-
+      SELECT venta_id, SUBSTRING(id_externo, 12) AS id_externo_sin_ruc, docu_numero, docu_enviaws,
+      docu_proce_status, borrado FROM cabecera_comprobantes WHERE venta_id > 462 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    nombre: <NOMBRE>         # incluye el nombre de clientes del dump
+    correo1: <EMAIL>         # clientes del dump
+    correo2: <EMAIL>

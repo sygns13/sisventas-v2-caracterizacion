@@ -1,0 +1,89 @@
+# 09-ventas T1, escenario 2 (INV-02; L2): la misma unidad repetida se acumula en una sola línea.
+nombre: linea-misma-unidad-acumula
+descripcion: >-
+  Producto 15 sin lotes a 7.00, stock del almacén 1 = 209. Alta de 2 unidades con 10 % de descuento (12.60).
+  Otra alta de 1 unidad sin descuento se suma a la misma línea: cantidad 3, pero el descuento de la segunda
+  alta reemplaza al de la primera (0 %) y el importe pasa a 21.00. Por código (add-producto-venta) también se
+  acumula: cantidad 4, 28.00. "Caja X6" (factor 6) abre otra línea y "Blister X6" (también factor 6) se suma a
+  ella: la clave es el factor (cantidad_real), no el nombre de la unidad. El stock baja en cada alta: 209 →
+  207 → 206 → 205 → 199 → 193. Agregar, modificar y quitar líneas ya está grabado en
+  inventario/venta-linea-descuenta-y-devuelve.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 2)'
+  - '.specs/00-evaluacion/backend.md INV-02; candidato 10'
+  - '09-ventas/requirements.md §3 L1, L2'
+  - 'escenarios/inventario/venta-linea-descuenta-y-devuelve (agregar, modificar y quitar; reutilizado)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:811-924 (agregarProducto)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:957-978 (registrarDetalle: busca la línea por producto, almacén, factor y lote)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1362-1404 (grabarModificarDetalleAdd)'
+decision_v2: >-
+  Preservar la acumulación de la misma unidad en una línea (L2). Corregir: la línea se identifica por
+  producto_unidad_id, no por el factor; acumular no debe cambiar en silencio el descuento manual de la línea,
+  y el importe lo calcula el motor (06). Corregir INV-02: el borrador no toca el stock (ADR-011). Contraparte
+  en T4.
+pasos:
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-2-con-10-porciento
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 2, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 10, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 12.6, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: agregar-1-sin-descuento   # se fusiona; pisa el 10 % con 0
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: stock-tras-fusionar   # esperado: 206
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+  - nombre: agregar-por-codigo   # código del producto 15
+    metodo: POST
+    ruta: /api/backend/ventas/add-producto-venta
+    cuerpo: {idVenta: "{{id_venta}}", codigoUnidad: 543dsf43}
+    estado: 200
+  - nombre: agregar-caja-x6   # otro factor: línea nueva
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 42, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 6, unidad: Caja X6, precioTotal: 42, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: agregar-blister-x6   # mismo factor: se fusiona con Caja X6
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 42, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 6, unidad: Blister X6, precioTotal: 42, activo: 1, borrado: 0}
+    estado: 200
+verificaciones:
+  - nombre: lineas
+    sql: >-
+      SELECT id, producto_id, unidad, cantidad, cantidad_real, precio_venta, descuento, tipo_descuento,
+      precio_total FROM detalle_ventas WHERE venta_id > 462 ORDER BY id
+  - nombre: venta
+    sql: >-
+      SELECT id, numero_venta, cliente_id, estado, pagado, borrado, total_monto, comprobante_id, caja_dato_id FROM
+      ventas WHERE id > 462 ORDER BY id
+  - nombre: stock-final   # esperado: 193
+    sql: >-
+      SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 23
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos)

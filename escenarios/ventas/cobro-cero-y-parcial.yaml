@@ -1,0 +1,82 @@
+# 09-ventas T1, escenario 5 (EST-V02; candidato 4, compartido con 10-caja): cobro de 0 = crédito y cobro parcial.
+nombre: cobro-cero-y-parcial
+descripcion: >-
+  Dos ventas de 100.00 con boleta (serie 11). La primera se cobra con 0: queda NO_COBRADA (estado 2, pagado
+  0), con una fila de cobro de 0.00 y comprobante emitido. La segunda se cobra con 50.00: queda PARCIAL
+  (estado 3, pagado 0), con un cobro de 50.00 y comprobante. Un importe negativo da 422. No se pide ninguna
+  línea de crédito ni cuotas, y el cliente por defecto (33) puede quedar debiendo.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 5)'
+  - '.specs/00-evaluacion/backend.md EST-V02; candidato 4'
+  - '09-ventas/requirements.md §3 L7; H-VEN-02; VEN-R6, VEN-R11'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:436-451 (grabarRegistroCobro)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:2981-2986 (importe ≥ 0)'
+decision_v2: >-
+  Preservar la venta con saldo (L7) como condición CREDITO; el pago parcial al emitir es crédito con un abono
+  inicial (P-VEN-02, abierta). Corregir: el crédito exige un cliente identificado con línea disponible
+  (VEN-R6) y, en factura, cuotas (VEN-R11); no se guarda un cobro de 0.00. Contraparte en T5 y en 10-caja.
+pasos:
+  - nombre: iniciar-venta-credito
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_credito: id}
+  - nombre: agregar-100-credito
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_credito}}", producto: {id: 15, activoLotes: 0}, precioVenta: 25, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 100, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-negativo
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_credito}}"}, importe: -1, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 422
+  - nombre: cobrar-0
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_credito}}"}, importe: 0, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: iniciar-venta-parcial
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_parcial: id}
+  - nombre: agregar-100-parcial
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_parcial}}", producto: {id: 15, activoLotes: 0}, precioVenta: 25, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 100, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-50
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_parcial}}"}, importe: 50, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+verificaciones:
+  - nombre: ventas   # esperado: estados 2 y 3, pagado 0
+    sql: >-
+      SELECT id, numero_venta, cliente_id, estado, pagado, borrado, total_monto, comprobante_id, caja_dato_id FROM
+      ventas WHERE id > 462 ORDER BY id
+  - nombre: cobros
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+  - nombre: comprobantes
+    sql: >-
+      SELECT id, serie, numero, init_comprobante_id, estado, borrado FROM comprobantes WHERE id > 55 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

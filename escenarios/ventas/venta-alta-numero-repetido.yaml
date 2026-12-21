@@ -1,0 +1,65 @@
+# 09-ventas T1, escenario 1 (EST-V01, NUM-01, NUM-02; candidato 9 de backend.md): alta INICIADO y número repetido.
+nombre: venta-alta-numero-repetido
+descripcion: >-
+  Dos altas en el almacén 1 (424 y 425: conteo de ventas no borradas + 1). Quedan INICIADO, pagado 0, tipo 1 y
+  con el cliente por defecto (33). Se elimina la primera (borrado lógico) y se crea una tercera: el conteo
+  vuelve a bajar y repite S001-0000000425, el número de la segunda, que sigue viva.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/backend.md EST-V01, NUM-01, NUM-02; candidato 9'
+  - '09-ventas/requirements.md §3 L1; H-VEN-01'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:136-212 (registrar)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:304-322 (modificarVentaClienteFirst)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:3102-3119 (GetSequence)'
+decision_v2: >-
+  Preservar el alta como borrador en el servidor con el cliente por defecto (L1, H-VEN-01). Corregir el número
+  (NUM-02): número interno desde un contador por tenant, con UNIQUE (tenant_id, numero_interno), que nunca se
+  reutiliza (design §2, contadores). Contraparte en T4.
+pasos:
+  - nombre: alta-a
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_a: id}
+  - nombre: alta-b
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_b: id}
+  - nombre: eliminar-a
+    metodo: DELETE
+    ruta: /api/backend/ventas/{{id_a}}
+    estado: 204
+  - nombre: alta-c   # repite el número de alta-b
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_c: id}
+verificaciones:
+  - nombre: ventas
+    sql: >-
+      SELECT id, numero_venta, cliente_id, estado, pagado, tipo, activo, borrado, caja_dato_id FROM ventas WHERE
+      id > 462 ORDER BY id
+  - nombre: numeros-repetidos
+    sql: >-
+      SELECT numero_venta, COUNT(*) AS ventas_vivas FROM ventas WHERE id > 462 AND borrado = 0 GROUP BY
+      numero_venta HAVING COUNT(*) > 1
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
