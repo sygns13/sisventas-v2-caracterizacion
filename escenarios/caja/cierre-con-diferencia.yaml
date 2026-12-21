@@ -1,0 +1,101 @@
+# 10-caja T1, escenario 2 (candidato 20; EST-K04, EST-K08): cierre con faltante y con sobrante.
+nombre: cierre-con-diferencia
+descripcion: >-
+  Caja 2 abierta con 32.00 (igual al último cierre, sin diferencia de apertura). Una venta en efectivo de 28 y una
+  salida manual de 10 → esperado 50. Cerrar con 45 → MOV_SALIDA "Cuadrar Caja" de 5, CIERRE de 45 y estado 2. Se
+  reabre con 45 y se cierra con 47 → MOV_INGRESO de 2. La salida manual (POST /cajas/caja_accion, sin pantalla que
+  la use) guarda como user_id al creador del usuario (NULL para el de prueba), no al usuario (EST-K08).
+referencias:
+  - '10-caja/tasks.md T1 (escenario 2)'
+  - '.specs/00-evaluacion/backend.md EST-K04, EST-K08; candidato 20 (trazabilidad.md §6)'
+  - '10-caja/requirements.md §3 L4; H-CAJ-05, H-CAJ-06'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CajaServiceImpl.java:1323-1430 (grabarCierreCaja)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CajaServiceImpl.java:1455-1472 (registrarCajaAccion: user.getUserId())'
+decision_v2: >-
+  Preservar L4: esperado = inicial + ingresos − egresos, y la diferencia queda registrada. Corregir: la diferencia
+  es FALTANTE o SOBRANTE explícito, con sustento sobre un umbral (P-CAJ-01), y el movimiento guarda al usuario que
+  lo registra (EST-K08). Contraparte en T4.
+pasos:
+  - nombre: habilitar-cajas   # en el snapshot, cajas_enabled = 0
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    cuerpo: [{id: cajas_enabled, nombre: Uso de Cajas para Ventas, valor: "1"}]
+    estado: 200
+  - nombre: abrir-con-32
+    metodo: POST
+    ruta: /api/backend/cajas/iniciar_caja
+    cuerpo: {idCaja: 2, monto: 32, sustento: ""}
+    estado: 200
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-linea   # total 28
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 28, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-28
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 28, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: salida-manual-10
+    metodo: POST
+    ruta: /api/backend/cajas/caja_accion
+    cuerpo: {accion: 4, monto: 10, descripcion: sv-salida manual}
+    estado: 200
+  - nombre: esperado-antes-de-cerrar   # montoTemporal 50
+    metodo: GET
+    ruta: /api/backend/cajas/get_caja_iniciada
+    estado: 200
+  - nombre: cerrar-con-45
+    metodo: POST
+    ruta: /api/backend/cajas/cierre_caja
+    cuerpo: {idCaja: 2, monto: 45, sustento: "sv-faltante"}
+    estado: 200
+  - nombre: ultimo-cierre   # montoFinal 45
+    metodo: POST
+    ruta: /api/backend/cajas/get_last_caja
+    cuerpo: {idCaja: 2}
+    estado: 200
+  - nombre: reabrir-con-45
+    metodo: POST
+    ruta: /api/backend/cajas/iniciar_caja
+    cuerpo: {idCaja: 2, monto: 45, sustento: ""}
+    estado: 200
+  - nombre: cerrar-con-47
+    metodo: POST
+    ruta: /api/backend/cajas/cierre_caja
+    cuerpo: {idCaja: 2, monto: 47, sustento: "sv-sobrante"}
+    estado: 200
+verificaciones:
+  - nombre: sesiones
+    sql: >-
+      SELECT id, caja_id, monto_inicio, monto_inicio_calc, monto_inicio_dif, monto_final, monto_final_calc, monto_final_dif,
+      estado, last_user_id, sustento_ini, sustento_fin FROM caja_datos WHERE id > 5 ORDER BY id
+  - nombre: movimientos   # accion: 1 apertura, 0 cierre, 3 ingreso, 4 salida
+    sql: >-
+      SELECT id, caja_dato_id, accion, monto, descripcion, user_id, borrado FROM caja_accions WHERE id > 13 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>
+    lastSettled: <FECHA>     # caja
+    lastUsed: <FECHA>

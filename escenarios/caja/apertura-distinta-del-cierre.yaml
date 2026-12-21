@@ -1,0 +1,69 @@
+# 10-caja T1, escenario 1 (candidato 19; EST-K03): apertura con un monto distinto del último cierre.
+nombre: apertura-distinta-del-cierre
+descripcion: >-
+  El último cierre de la caja 2 es 32.00. Abrir con 50 → MOV_INGRESO "Cuadrar Caja" de 18 y APERTURA de 50. La
+  diferencia se cuenta dos veces: el esperado (montoTemporal) es 50 + 18 = 68, aunque en la caja hay 50. Cerrar
+  con los 50 reales da un faltante falso de 18. Reabrir con 30 (menos que 50) → MOV_SALIDA de 20 y esperado 30 −
+  20 = 10.
+referencias:
+  - '10-caja/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/backend.md EST-K03, EST-K04; candidato 19 (trazabilidad.md §6)'
+  - '10-caja/requirements.md §3 L3; H-CAJ-02, H-CAJ-06; P-CAJ-06'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CajaServiceImpl.java:1207-1320 (grabarInicioCaja)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CajaServiceImpl.java:838-880 (getCajaIniciadaByUserSession: montoTemporal)'
+decision_v2: >-
+  Preservar L3: la diferencia queda registrada (DIFERENCIA_APERTURA), con sustento obligatorio. Corregir
+  (P-CAJ-06): la diferencia de apertura es informativa y no entra en el esperado, porque el monto inicial ya la
+  incluye. Contraparte en T4.
+pasos:
+  - nombre: abrir-con-50   # último cierre 32.00 → +18
+    metodo: POST
+    ruta: /api/backend/cajas/iniciar_caja
+    cuerpo: {idCaja: 2, monto: 50, sustento: "sv-fondo adicional"}
+    estado: 200
+  - nombre: esperado-tras-abrir-con-50   # montoTemporal 68, con 50 en la caja
+    metodo: GET
+    ruta: /api/backend/cajas/get_caja_iniciada
+    estado: 200
+  - nombre: cerrar-con-50   # diferencia falsa de −18
+    metodo: POST
+    ruta: /api/backend/cajas/cierre_caja
+    cuerpo: {idCaja: 2, monto: 50, sustento: "sv-sin movimientos"}
+    estado: 200
+  - nombre: abrir-con-30   # último cierre 50.00 → −20
+    metodo: POST
+    ruta: /api/backend/cajas/iniciar_caja
+    cuerpo: {idCaja: 2, monto: 30, sustento: "sv-retiro al banco"}
+    estado: 200
+  - nombre: esperado-tras-abrir-con-30   # montoTemporal 10, con 30 en la caja
+    metodo: GET
+    ruta: /api/backend/cajas/get_caja_iniciada
+    estado: 200
+verificaciones:
+  - nombre: sesiones
+    sql: >-
+      SELECT id, caja_id, monto_inicio, monto_inicio_calc, monto_inicio_dif, monto_final, monto_final_calc, monto_final_dif,
+      estado, last_user_id, sustento_ini, sustento_fin FROM caja_datos WHERE id > 5 ORDER BY id
+  - nombre: movimientos   # accion: 1 apertura, 0 cierre, 3 ingreso, 4 salida
+    sql: >-
+      SELECT id, caja_dato_id, accion, monto, descripcion, user_id, borrado FROM caja_accions WHERE id > 13 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>
+    lastSettled: <FECHA>     # caja
+    lastUsed: <FECHA>

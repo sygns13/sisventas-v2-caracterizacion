@@ -1,0 +1,65 @@
+{
+  "escenario": "caja/cierre-sin-caja-abierta",
+  "pasos": [
+    {
+      "nombre": "caja-iniciada-vacia",
+      "metodo": "GET",
+      "ruta": "/api/backend/cajas/get_caja_iniciada",
+      "estado": 200,
+      "cuerpo": {
+        "accessCount": null,
+        "caja": null,
+        "createdAt": null,
+        "empresaId": null,
+        "estado": null,
+        "fecha": null,
+        "fechaFinal": null,
+        "fechaInicio": null,
+        "id": null,
+        "lastUserId": null,
+        "montoFinal": null,
+        "montoFinalCalc": null,
+        "montoFinalDif": null,
+        "montoInicio": null,
+        "montoInicioCalc": null,
+        "montoInicioDif": null,
+        "montoTemporal": null,
+        "sustentoCierre": null,
+        "sustentoInicio": null,
+        "updatedAd": null
+      }
+    },
+    {
+      "nombre": "cerrar-monto-negativo",
+      "metodo": "POST",
+      "ruta": "/api/backend/cajas/cierre_caja",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/cajas/cierre_caja",
+        "fecha": "<FECHA>",
+        "mensaje": "Debe remitir un monto Válido. "
+      }
+    },
+    {
+      "nombre": "cerrar-sin-caja-abierta",
+      "metodo": "POST",
+      "ruta": "/api/backend/cajas/cierre_caja",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/cajas/cierre_caja",
+        "fecha": "<FECHA>",
+        "mensaje": null
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "sesiones",
+      "filas": []
+    },
+    {
+      "nombre": "movimientos",
+      "filas": []
+    }
+  ]
+}

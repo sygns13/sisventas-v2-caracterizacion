@@ -1,0 +1,116 @@
+# 10-caja T1, escenario 6 (candidato 6; EST-V04, EST-V05): rectificar y eliminar abonos.
+nombre: abono-rectificar-y-eliminar
+descripcion: >-
+  Venta de 100 con un cobro de 40 y un abono de 30 (saldo 30). Rectificar el abono a 20 (diferencia −10 ≤ 0) →
+  NO_COBRADA (estado 2) con 60 cobrados. Rectificarlo a 30 (diferencia 10 < saldo 40) → PARCIAL. Rectificarlo a 90
+  (diferencia 60 ≥ saldo 30) → TOTAL, recortado a 60. Eliminar el abono (60 < 100 cobrados) → PARCIAL. Eliminar el
+  cobro de la emisión (40 ≥ 40) → NO_COBRADA. El abono tiene fecha 2025-01-15, así que es el primero de get-pagos.
+referencias:
+  - '10-caja/tasks.md T1 (escenario 6)'
+  - '.specs/00-evaluacion/backend.md EST-V04, EST-V05; candidato 6 (trazabilidad.md §6)'
+  - '10-caja/requirements.md §3 L7; H-CAJ-04; CAJ-R3, CAJ-R4'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CobroVentaServiceImpl.java:383-433 (grabarRectificar: estado por diferencia)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CobroVentaServiceImpl.java:459-494 (grabarEliminar)'
+decision_v2: >-
+  Corregir EST-V04: un cobro no se edita ni se borra; se anula con motivo y se registra de nuevo (H-CAJ-04). El
+  estado sale siempre de la suma de los cobros vigentes (CAJ-R3) y un importe mayor que el saldo da 422 (CAJ-R4).
+  Preservar el resultado de eliminar (EST-V05): PARCIAL si queda algo cobrado y pendiente si no. Contraparte en
+  T5.
+pasos:
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-linea   # total 100
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 25, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 100, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-40
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 40, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+    capturar: {id_cobro: id}
+  - nombre: abonar-30
+    metodo: POST
+    ruta: /api/backend/cobro-ventas
+    cuerpo: {venta: {id: "{{id_venta}}"}, fecha: "2025-01-15", importe: 30, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 201   # cuerpo vacío (solo Location)
+  - nombre: listar-pagos   # orden fecha, id
+    metodo: POST
+    ruta: /api/backend/ventas/get-pagos/{{id_venta}}?page=0&size=5
+    estado: 200
+    capturar: {id_abono: content.0.id}
+  - nombre: rectificar-a-20   # diferencia −10
+    metodo: PUT
+    ruta: /api/backend/cobro-ventas
+    cuerpo: {id: "{{id_abono}}", venta: {id: "{{id_venta}}"}, fecha: "2025-01-15", importe: 20, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: leer-tras-rectificar-a-20   # estado 2 con 60 cobrados
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 200
+  - nombre: rectificar-a-30   # diferencia +10
+    metodo: PUT
+    ruta: /api/backend/cobro-ventas
+    cuerpo: {id: "{{id_abono}}", venta: {id: "{{id_venta}}"}, fecha: "2025-01-15", importe: 30, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: leer-tras-rectificar-a-30   # estado 3
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 200
+  - nombre: rectificar-a-90   # diferencia +60 ≥ saldo 30
+    metodo: PUT
+    ruta: /api/backend/cobro-ventas
+    cuerpo: {id: "{{id_abono}}", venta: {id: "{{id_venta}}"}, fecha: "2025-01-15", importe: 90, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: leer-tras-rectificar-a-90   # estado 4, recorte a 60
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 200
+  - nombre: eliminar-abono
+    metodo: DELETE
+    ruta: /api/backend/cobro-ventas/{{id_abono}}
+    estado: 204
+  - nombre: leer-tras-eliminar-abono   # estado 3
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 200
+  - nombre: eliminar-cobro
+    metodo: DELETE
+    ruta: /api/backend/cobro-ventas/{{id_cobro}}
+    estado: 204
+  - nombre: leer-tras-eliminar-cobro   # estado 2
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 200
+verificaciones:
+  - nombre: ventas
+    sql: >-
+      SELECT id, numero_venta, estado, pagado, total_monto, caja_dato_id FROM ventas WHERE id > 462 ORDER BY id
+  - nombre: cobros
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>
+    lastSettled: <FECHA>     # caja
+    lastUsed: <FECHA>
