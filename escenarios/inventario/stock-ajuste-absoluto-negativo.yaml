@@ -2,7 +2,7 @@
 nombre: stock-ajuste-absoluto-negativo
 descripcion: >-
   POST /stocks con el id de la fila fija un valor **absoluto** (producto 15, almacén 20, stock 10). La tarea y
-  backend.md (INV-10, candidato 14) suponían que se aceptaba un negativo, pero Bean Validation lo rechaza:
+  backend.md (INV-10, candidato 14) suponían que se aceptaba un negativo (corregido en R274), pero Bean Validation lo rechaza:
   @DecimalMin("0.00") en Stock.cantidad → 400 "El valor ingresado mínimo de la cantidad de Stock es
   incorrecto". validacionRegistro sigue vacía. Con valores ≥ 0 sí fija el absoluto: 3 registra una salida de 7 y
   12 una entrada de 9 (lote 0, motivos "…Modificación de Stock…"). No mira lotes ni ventas en curso.
@@ -17,8 +17,8 @@ decision_v2: >-
   Preservar el rechazo de cantidades negativas (H-INV-05: no se aceptan; en la v2 es un 422 de validación).
   Corregir la semántica: el ajuste es un conteo. Se calcula la diferencia con el físico y se registra un AJUSTE
   ± con motivo (INV-R3). Se rechaza si lo contado es menor que lo reservado (H-INV-05). Contraparte en T3
-  (tasks.md: "5 corregido").
-  Nota: INV-10 ("permite stock negativo", inferido) no se confirma; ver preguntas.md §0.38.
+  (tasks.md T3).
+  INV-10 y el candidato 14 suponían que se aceptaban negativos; quedaron corregidos en backend.md (R274).
 pasos:
   - nombre: fijar-menos-5   # producto 15 (sin lotes), almacén 20, stock 10 (fila 42); cuerpo de stocks.component.ts:631-639
     metodo: POST

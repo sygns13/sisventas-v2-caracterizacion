@@ -9,13 +9,13 @@ descripcion: >-
 referencias:
   - 07-inventario/tasks.md T1 (escenario 3)
   - .specs/00-evaluacion/backend.md INV-04; candidato 12
-  - 07-inventario/requirements.md §3 L5; INV-R4; P-INV-03
+  - 07-inventario/requirements.md §3 L5; INV-R4; P-INV-03 (R275)
   - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:886-904 (agregarProducto)
   - Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/LoteMapper.xml:54-56
 decision_v2: >-
   Corregir (INV-R4; L5; requirements §3 "Lote vencido vendible"): ningún lote vencido (fecha de Lima, ADR-012) se
-  reserva automáticamente, y tampoco los inactivos. El orden después del manual (FEFO de la propuesta o FIFO del
-  legado) depende de P-INV-03, que sigue abierta. Contraparte en T4.
+  reserva automáticamente, y tampoco los inactivos. Después del orden manual va FEFO (vence antes, sale antes;
+  P-INV-03 respondida, R275). Contraparte en T4.
 pasos:
   - nombre: iniciar-venta
     metodo: POST
