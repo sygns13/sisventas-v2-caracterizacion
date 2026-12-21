@@ -5,6 +5,9 @@ descripcion: >-
   sin aviso. Rectificar ese pago a 20 (diferencia −10 ≤ 0) → NO_COBRADA (estado 2) aunque hay 20 pagados. Un
   segundo pago de 5 (saldo 10) → PARCIAL. Rectificar el segundo a 4 (diferencia −1) → NO_COBRADA otra vez con 24
   pagados. Eliminar el segundo pago (4 < 24 pagados) → PARCIAL. Eliminar el primero (20 ≥ 20) → NO_COBRADA.
+  Con los dos pagos eliminados (saldo 30), un pago de 40 por POST /pago-proveedor → TOTAL y se recorta a 30
+  contra montoPorPagar (EST-C03). El id del segundo pago se toma de get-pagos (orden fecha, id), porque POST
+  /pago-proveedor responde 201 sin cuerpo.
 referencias:
   - 08-compras/tasks.md T1 (escenario 5)
   - .specs/00-evaluacion/backend.md EST-C03, EST-C04, EST-C05; candidato 17 (trazabilidad.md §6)
@@ -58,11 +61,16 @@ pasos:
     metodo: POST
     ruta: /api/backend/pago-proveedor
     cuerpo: {entradaStock: {id: "{{id_compra}}"}, fecha: "2025-01-15", montoPago: 5, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoComprobanteId: 3, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
-    estado: 201   # cuerpo vacío (solo Location): el id del pago es 19 (máximo del snapshot: 17)
+    estado: 201   # cuerpo vacío (solo Location)
+  - nombre: listar-pagos   # orden fecha, id: los dos con fecha 2025-01-15 → el segundo es content.1
+    metodo: POST
+    ruta: /api/backend/entrada-stock/get-pagos/{{id_compra}}?page=0&size=5
+    estado: 200
+    capturar: {id_pago_2: content.1.id}
   - nombre: rectificar-segundo-a-4   # diferencia −1 → NO_COBRADA con 24 pagados
     metodo: PUT
     ruta: /api/backend/pago-proveedor
-    cuerpo: {id: "19", entradaStock: {id: "{{id_compra}}"}, fecha: "2025-01-15", montoPago: 4, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    cuerpo: {id: "{{id_pago_2}}", entradaStock: {id: "{{id_compra}}"}, fecha: "2025-01-15", montoPago: 4, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
     estado: 200
   - nombre: leer-tras-rectificar-segundo
     metodo: GET
@@ -70,7 +78,7 @@ pasos:
     estado: 200
   - nombre: eliminar-segundo   # 4 < 24 pagados → PARCIAL
     metodo: DELETE
-    ruta: /api/backend/pago-proveedor/19
+    ruta: /api/backend/pago-proveedor/{{id_pago_2}}
     estado: 204
   - nombre: leer-tras-eliminar-segundo
     metodo: GET
@@ -80,6 +88,15 @@ pasos:
     metodo: DELETE
     ruta: /api/backend/pago-proveedor/{{id_pago_1}}
     estado: 204
+  - nombre: pago-40-con-saldo-30   # EST-C03: ≥ montoPorPagar → TOTAL con recorte a 30
+    metodo: POST
+    ruta: /api/backend/pago-proveedor
+    cuerpo: {entradaStock: {id: "{{id_compra}}"}, fecha: "2025-01-15", montoPago: 40, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoComprobanteId: 3, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 201
+  - nombre: leer-tras-pago-40   # esperado: estado 4, montoPagado 30, montoPorPagar 0
+    metodo: GET
+    ruta: /api/backend/entrada-stock/{{id_compra}}
+    estado: 200
 verificaciones:
   - nombre: compra
     sql: SELECT id, estado, total_monto FROM entrada_stocks WHERE id > 75 ORDER BY id
