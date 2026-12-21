@@ -15,8 +15,8 @@ referencias:
   - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1606-1631
 decision_v2: >-
   Construir en la v2 (respuesta del usuario a la duda 4 de T1): ISC antes del IGV según su sistema
-  (design §4 paso 4), en decimal y sin redondear la tasa a 2 decimales. P-SUN-22 sigue abierta (si se usa).
-  Fixture (T2): corregir.
+  (design §4 paso 4), en decimal. Corregir el redondeo de la tasa: se usa la tasa exacta (12.5 % → 0.125;
+  R269). P-SUN-22 sigue abierta (si se usa). Fixture (T2): corregir (base 88.89, ISC 11.11).
 pasos:
   - nombre: crear-isc-10
     metodo: POST
