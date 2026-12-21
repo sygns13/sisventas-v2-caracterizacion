@@ -1,0 +1,93 @@
+# 09-ventas T1, escenario 11 (EST-V01, EST-K01): la venta se asocia a la caja en el alta, no al cobrar.
+nombre: caja-habilitada-asocia-en-el-alta
+descripcion: >-
+  Con cajas_enabled = 1. La venta A se crea antes de abrir la caja: caja_dato_id NULL. Se abre la caja 2
+  (32.00) y se crea la venta B: caja_dato_id = la sesión abierta. Se cobran las dos en efectivo: cobrar
+  registra un MOV_INGRESO por cada una en la sesión, pero no asocia la venta, así que A queda con caja_dato_id
+  NULL aunque su dinero está en la caja. Las respuestas de la API muestran cajaDatoId null también para B: el
+  valor solo se ve en la base.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 11)'
+  - '.specs/00-evaluacion/backend.md EST-V01, EST-K01; candidato 21'
+  - '09-ventas/requirements.md §3 L8; H-VEN-02'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:176-183 (registrar: asocia la caja)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:226-233, 1748-1755 (modificar y resetear también asocian)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:490-500 (grabarRegistroCobro: solo el movimiento)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CajaServiceImpl.java:883-899 (getCajaIniciadaSimpleByUserSession)'
+decision_v2: >-
+  Preservar L8: con CAJA encendido, la venta de contado queda en la sesión abierta del usuario. Corregir: la
+  sesión se toma al emitir (caja_sesion_id), no al crear el borrador, para que venta y movimiento coincidan.
+  Contraparte en T5 y en 10-caja T5.
+pasos:
+  - nombre: habilitar-cajas   # en el snapshot, cajas_enabled = 0
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    cuerpo: [{id: cajas_enabled, nombre: Uso de Cajas para Ventas, valor: "1"}]
+    estado: 200
+  - nombre: iniciar-a-sin-caja
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_a: id}
+  - nombre: agregar-a
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_a}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: abrir-caja   # caja 2, asignada al usuario; 32.00 = último cierre, así que solo hay APERTURA
+    metodo: POST
+    ruta: /api/backend/cajas/iniciar_caja
+    cuerpo: {idCaja: 2, monto: 32, sustento: ""}
+    estado: 200
+  - nombre: iniciar-b-con-caja
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_b: id}
+  - nombre: agregar-b
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_b}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 2, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 14, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-a
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_a}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: cobrar-b
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_b}}"}, importe: 14, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+verificaciones:
+  - nombre: ventas   # esperado: A con caja_dato_id NULL, B con la sesión
+    sql: >-
+      SELECT id, numero_venta, cliente_id, estado, pagado, borrado, total_monto, comprobante_id, caja_dato_id FROM
+      ventas WHERE id > 462 ORDER BY id
+  - nombre: sesion
+    sql: >-
+      SELECT id, caja_id, monto_inicio, monto_inicio_calc, monto_inicio_dif, estado, last_user_id FROM caja_datos
+      WHERE id > 5
+  - nombre: movimientos
+    sql: >-
+      SELECT id, caja_dato_id, accion, monto, descripcion, borrado FROM caja_accions WHERE id > 13 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>

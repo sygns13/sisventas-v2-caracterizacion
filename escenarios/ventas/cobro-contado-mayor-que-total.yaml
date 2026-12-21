@@ -1,0 +1,65 @@
+# 09-ventas T1, escenario 4 (EST-V02; candidato 4, compartido con 10-caja): cobro mayor que el total, sin vuelto.
+nombre: cobro-contado-mayor-que-total
+descripcion: >-
+  Venta de 100.00 (producto 15 × 4 a 25.00) cobrada en efectivo con 150.00 y boleta (serie 11). La venta queda
+  TOTAL (estado 4, pagado 1) y el cobro se guarda con 100.00: ni la respuesta ni la base registran los 150.00
+  recibidos ni el vuelto de 50.00. Se emite BA01-00000018. Cobrar otra vez la misma venta da 422.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 4)'
+  - '.specs/00-evaluacion/backend.md EST-V02; candidato 4'
+  - '09-ventas/requirements.md §3 L7 y "Se corrige"; H-VEN-02'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:436-504 (grabarRegistroCobro)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:2882-2892 (validacionRegistroCobro: ya cobrada)'
+  - 'Angular-Frontend/src/app/paginas/ventas/cobrarventa/cobrarventa.component.ts:332-372'
+decision_v2: >-
+  Preservar: contado = pagos que cubren el total (L7). Corregir (H-VEN-02): cada pago en efectivo guarda el
+  importe, el recibido y el vuelto (venta_pagos: 100.00, 150.00 y 50.00). Contraparte en T5 y en 10-caja.
+pasos:
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-100
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 25, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 100, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-150
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 150, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: cobrar-de-nuevo
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 10, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 422
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT id, numero_venta, cliente_id, estado, pagado, borrado, total_monto, comprobante_id, caja_dato_id FROM
+      ventas WHERE id > 462 ORDER BY id
+  - nombre: cobros   # esperado: 100, no 150
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+  - nombre: comprobantes
+    sql: >-
+      SELECT id, serie, numero, init_comprobante_id, estado, borrado FROM comprobantes WHERE id > 55 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>

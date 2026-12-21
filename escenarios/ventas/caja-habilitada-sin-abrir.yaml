@@ -1,0 +1,73 @@
+# 09-ventas T1, escenario 11, variante: cobrar en efectivo con la caja habilitada y sin abrir.
+nombre: caja-habilitada-sin-abrir
+descripcion: >-
+  Con cajas_enabled = 1 y ninguna caja abierta, el alta y las líneas funcionan. Cobrar en efectivo da 500:
+  getCajaIniciadaSimpleByUserSession devuelve un CajaDato vacío, nunca null, y el movimiento falla al
+  guardarse. La transacción se revierte: la venta sigue INICIADA, sin cobro ni comprobante, y el correlativo
+  no avanza.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 11)'
+  - '.specs/00-evaluacion/backend.md EST-V01, EST-K01'
+  - '09-ventas/requirements.md §3 L8; H-VEN-02'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:490-500 (grabarRegistroCobro)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CajaServiceImpl.java:896 (CajaDato vacío en vez de null)'
+decision_v2: >-
+  Corregir (H-VEN-02): con CAJA encendido y sin sesión abierta, emitir de contado responde 422 con el motivo,
+  sin cambiar el estado. Contraparte en T5.
+pasos:
+  - nombre: habilitar-cajas   # en el snapshot, cajas_enabled = 0
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    cuerpo: [{id: cajas_enabled, nombre: Uso de Cajas para Ventas, valor: "1"}]
+    estado: 200
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-1
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-sin-caja-abierta
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 500
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT id, numero_venta, cliente_id, estado, pagado, borrado, total_monto, comprobante_id, caja_dato_id FROM
+      ventas WHERE id > 462 ORDER BY id
+  - nombre: cobros   # esperado: sin filas
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+  - nombre: comprobantes   # esperado: sin filas
+    sql: >-
+      SELECT id, serie, numero, init_comprobante_id, estado, borrado FROM comprobantes WHERE id > 55 ORDER BY id
+  - nombre: serie   # esperado: 17
+    sql: >-
+      SELECT id, numero_actual FROM init_comprobantes WHERE id = 11
+  - nombre: movimientos   # esperado: sin filas
+    sql: >-
+      SELECT id, caja_dato_id, accion, monto, descripcion, borrado FROM caja_accions WHERE id > 13 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>

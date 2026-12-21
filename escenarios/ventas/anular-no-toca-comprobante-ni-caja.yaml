@@ -1,0 +1,96 @@
+# 09-ventas T1, escenario 9 (EST-V06): anular solo cambia el estado y devuelve el stock.
+nombre: anular-no-toca-comprobante-ni-caja
+descripcion: >-
+  Con cajas_enabled = 1 y la caja 2 abierta (32.00), venta de 28.00 (producto 15 × 4) cobrada en efectivo con
+  boleta: el stock baja a 205, sale BA01-00000018 y la caja registra un MOV_INGRESO de 28.00. Al anular, la
+  venta pasa a estado 0 (pagado sigue en 1) y el stock vuelve a 209. El comprobante sigue en estado "1", la
+  cabecera sin cambios, el cobro vivo y la caja con su ingreso: no hay salida ni nota de crédito.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 9)'
+  - '.specs/00-evaluacion/backend.md EST-V06, EST-V08'
+  - '09-ventas/requirements.md §3 L9; H-VEN-04'
+  - 'escenarios/inventario/venta-anular-devuelve-stock (mismo flujo con NV y sin caja)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1824-1843 (grabarAnular)'
+decision_v2: >-
+  Preservar la devolución del stock (L9). Corregir (H-VEN-04): F y B se anulan por baja o por nota de crédito,
+  según Facturación, y VentaAnulada revierte el cobro en Caja. Contraparte en T6, 10-caja T6 y 11.
+pasos:
+  - nombre: habilitar-cajas   # en el snapshot, cajas_enabled = 0
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    cuerpo: [{id: cajas_enabled, nombre: Uso de Cajas para Ventas, valor: "1"}]
+    estado: 200
+  - nombre: abrir-caja   # caja 2, asignada al usuario; 32.00 = último cierre, así que solo hay APERTURA
+    metodo: POST
+    ruta: /api/backend/cajas/iniciar_caja
+    cuerpo: {idCaja: 2, monto: 32, sustento: ""}
+    estado: 200
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-4
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 28, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 28, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: stock-tras-cobrar   # esperado: 205
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+  - nombre: anular
+    metodo: PATCH
+    ruta: /api/backend/ventas/anular/{{id_venta}}
+    estado: 204
+  - nombre: leer-anulada
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 200
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT id, numero_venta, cliente_id, estado, pagado, borrado, total_monto, comprobante_id, caja_dato_id FROM
+      ventas WHERE id > 462 ORDER BY id
+  - nombre: stock-final   # esperado: 209
+    sql: >-
+      SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 23
+  - nombre: cobros
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+  - nombre: comprobantes
+    sql: >-
+      SELECT id, serie, numero, init_comprobante_id, estado, borrado FROM comprobantes WHERE id > 55 ORDER BY id
+  - nombre: cabeceras
+    sql: >-
+      SELECT venta_id, SUBSTRING(id_externo, 12) AS id_externo_sin_ruc, docu_numero, docu_enviaws,
+      docu_proce_status, borrado FROM cabecera_comprobantes WHERE venta_id > 462 ORDER BY id
+  - nombre: caja   # apertura (1) e ingreso (3); sin salida (4)
+    sql: >-
+      SELECT id, caja_dato_id, accion, monto, descripcion, borrado FROM caja_accions WHERE id > 13 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos)

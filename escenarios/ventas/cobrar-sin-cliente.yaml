@@ -1,0 +1,77 @@
+# 09-ventas T1, escenario 10 (VAL-01): cobrar sin cliente da 422.
+nombre: cobrar-sin-cliente
+descripcion: >-
+  El alta asigna el cliente por defecto (33), así que una venta sin cliente solo aparece al resetearla: PUT
+  /ventas/resetventa quita las líneas, devuelve el stock y deja cliente_id en NULL. Se vuelve a agregar una
+  línea y cobrar da 422 "Debe de seleccionar un Cliente". No se crea cobro ni comprobante.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 10)'
+  - '.specs/00-evaluacion/backend.md VAL-01'
+  - '09-ventas/requirements.md §1 (cliente), H-VEN-01, H-VEN-02'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:2843-2852 (validacionRegistroCobro)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1687-1762 (recalcularVentaReset: cliente NULL)'
+  - 'Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:2280 (resetVenta)'
+decision_v2: >-
+  Preservar que toda venta emitida tenga cliente (cliente_id NOT NULL). Corregir: el borrador siempre tiene
+  cliente, por defecto "Clientes varios" (H-VEN-01), así que el caso no se da; el documento se exige según el
+  tipo y el total (VEN-R5). Contraparte en T4 y T5.
+pasos:
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-antes-de-resetear
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 2, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 14, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: resetear
+    metodo: PUT
+    ruta: /api/backend/ventas/resetventa
+    cuerpo: {id: "{{id_venta}}"}
+    estado: 200
+  - nombre: stock-tras-resetear   # esperado: 209
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+  - nombre: agregar-1
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-sin-cliente
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 422
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT id, numero_venta, cliente_id, estado, pagado, borrado, total_monto, comprobante_id, caja_dato_id FROM
+      ventas WHERE id > 462 ORDER BY id
+  - nombre: cobros   # esperado: sin filas
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+  - nombre: comprobantes   # esperado: sin filas
+    sql: >-
+      SELECT id, serie, numero, init_comprobante_id, estado, borrado FROM comprobantes WHERE id > 55 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos)

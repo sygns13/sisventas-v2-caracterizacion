@@ -1,0 +1,139 @@
+# 09-ventas T1, escenario 8 (EST-V06, EST-V07; candidato 22 de backend.md): qué se puede eliminar y anular.
+nombre: eliminar-y-anular-segun-comprobante
+descripcion: >-
+  Anular una venta INICIADA da 422. Cobradas por el total: eliminar la de factura (serie 10) o la de boleta
+  (serie 11) da 422; eliminar la de nota de venta (serie 12) responde 204: borrado lógico y stock devuelto
+  (209 − 1 − 1 = 207). La NV eliminada conserva estado 4, y su cobro y su comprobante NVA01-00000009 siguen
+  vivos. Tras anular la boleta (204), anularla otra vez y eliminarla dan 422.
+referencias:
+  - '09-ventas/tasks.md T1 (escenario 8)'
+  - '.specs/00-evaluacion/backend.md EST-V06, EST-V07; candidato 22'
+  - '09-ventas/requirements.md §3 L9, L10; VEN-R1, VEN-R8'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1968-2010 (validacionEliminacion)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:2012-2042 (validacionAnulacion)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1801-1820 (grabarEliminar)'
+decision_v2: >-
+  Preservar: una factura o boleta emitida no se elimina, y un borrador no se anula. Corregir (L10, VEN-R8):
+  nada emitido se elimina, tampoco la NV, que se anula sin trámite SUNAT (VentaAnulada INTERNA); solo se
+  descartan los borradores. Contraparte en T4 y T6.
+pasos:
+  - nombre: iniciar-factura
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_f: id}
+  - nombre: cliente-ruc
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_f}}", cliente: {id: 16}}
+    estado: 200
+  - nombre: agregar-factura
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_f}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: anular-iniciada
+    metodo: PATCH
+    ruta: /api/backend/ventas/anular/{{id_f}}
+    estado: 422
+  - nombre: cobrar-factura
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_f}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 10, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: eliminar-factura
+    metodo: DELETE
+    ruta: /api/backend/ventas/{{id_f}}
+    estado: 422
+  - nombre: iniciar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_b: id}
+  - nombre: agregar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_b}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_b}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: eliminar-boleta
+    metodo: DELETE
+    ruta: /api/backend/ventas/{{id_b}}
+    estado: 422
+  - nombre: iniciar-nv
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_nv: id}
+  - nombre: agregar-nv
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_nv}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-nv
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_nv}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 12, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: eliminar-nv
+    metodo: DELETE
+    ruta: /api/backend/ventas/{{id_nv}}
+    estado: 204
+  - nombre: stock-tras-eliminar-nv   # esperado: 207
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+  - nombre: anular-boleta
+    metodo: PATCH
+    ruta: /api/backend/ventas/anular/{{id_b}}
+    estado: 204
+  - nombre: anular-boleta-de-nuevo
+    metodo: PATCH
+    ruta: /api/backend/ventas/anular/{{id_b}}
+    estado: 422
+  - nombre: eliminar-boleta-anulada
+    metodo: DELETE
+    ruta: /api/backend/ventas/{{id_b}}
+    estado: 422
+verificaciones:
+  - nombre: ventas
+    sql: >-
+      SELECT id, numero_venta, cliente_id, estado, pagado, borrado, total_monto, comprobante_id, caja_dato_id FROM
+      ventas WHERE id > 462 ORDER BY id
+  - nombre: cobros
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+  - nombre: comprobantes
+    sql: >-
+      SELECT id, serie, numero, init_comprobante_id, estado, borrado FROM comprobantes WHERE id > 55 ORDER BY id
+  - nombre: stock-final   # esperado: 208 (solo queda la factura)
+    sql: >-
+      SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 23
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    nombre: <NOMBRE>         # incluye el nombre de clientes del dump
+    correo1: <EMAIL>         # clientes del dump
+    correo2: <EMAIL>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos)
