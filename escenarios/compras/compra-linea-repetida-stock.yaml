@@ -18,8 +18,9 @@ referencias:
 decision_v2: >-
   Corregir el doble conteo: el stock entra solo con la acción Recibir mercadería (IngresoMercaderiaRegistrado,
   una vez por recepción; L4) y el pago no toca el stock (los indicadores del cuerpo desaparecen, §3 "Se
-  corrige"). Corregir L3: el mismo (producto, unidad, lote) en dos líneas se fusiona (CMP-R3); el legado hoy no
-  fusiona. Preservar: recibir dos veces se rechaza (422). Contraparte en T4 (fusión) y T5 (recepción).
+  corrige"). Cambiar L3: el mismo (producto, unidad, lote) en dos líneas se fusiona (CMP-R3, nuevo); el legado no
+  fusiona (P-CMP-07, R280). Preservar: recibir dos veces se rechaza (422). Contraparte en T4 (fusión) y T5
+  (recepción).
 pasos:
   # Parte A
   - nombre: a-iniciar-compra
