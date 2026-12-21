@@ -1,0 +1,168 @@
+{
+  "escenario": "inventario/venta-sin-lotes-disponibles-500",
+  "pasos": [
+    {
+      "nombre": "iniciar-venta",
+      "metodo": "POST",
+      "ruta": "/api/backend/ventas",
+      "estado": 201,
+      "cuerpo": {
+        "activo": 1,
+        "almacen": {
+          "activo": 1,
+          "borrado": 2,
+          "codigo": "12",
+          "createdAt": null,
+          "departamento": null,
+          "direccion": "<DIRECCION>",
+          "distrito": null,
+          "distritoId": 85,
+          "empresaId": 1,
+          "id": 1,
+          "nombre": "Sede Principal",
+          "pais": null,
+          "provincia": null,
+          "updatedAd": null,
+          "userId": 2
+        },
+        "borrado": 0,
+        "cajaDatoId": null,
+        "cantidadIcbper": 0,
+        "cliente": {
+          "activo": 2,
+          "borrado": 0,
+          "correo1": null,
+          "correo2": null,
+          "createdAt": null,
+          "direccion": null,
+          "documento": "<DOCUMENTO>",
+          "empresaId": 1,
+          "id": 33,
+          "nombre": "Cliente Libre",
+          "telefono": null,
+          "tipoDocumento": {
+            "activo": 1,
+            "borrado": 0,
+            "createdAt": null,
+            "descripcion": "LIBRETA ELECTORAL O DNI",
+            "id": 2,
+            "key": "1",
+            "tipo": "DNI",
+            "updatedAd": null,
+            "userId": null
+          },
+          "updatedAd": null,
+          "userId": 2
+        },
+        "comprobante": null,
+        "createdAt": "<FECHA>",
+        "detalleVentas": [],
+        "empresaId": 1,
+        "estado": 1,
+        "estadoStr": "VENTA INICIADA",
+        "fecha": "<FECHA>",
+        "hora": "<HORA>",
+        "id": 463,
+        "igv": 0.0,
+        "importeTotal": 0.0,
+        "initComprobanteId": null,
+        "isc": 0.0,
+        "montoCobrado": 0.0,
+        "montoIcbper": 0.5,
+        "montoPorCobrar": 0.0,
+        "numeroVenta": "S001-0000000424",
+        "pagado": 0,
+        "subtotalAfecto": 0.0,
+        "subtotalExonerado": 0.0,
+        "subtotalInafecto": 0.0,
+        "tipo": 1,
+        "totalAfectoIsc": 0.0,
+        "totalMonto": 0.0,
+        "updatedAd": "<FECHA>",
+        "user": {
+          "activo": 1,
+          "almacen": null,
+          "almacenId": 0,
+          "borrado": 0,
+          "createdAt": null,
+          "datos": {
+            "activo": 1,
+            "apellidoMaterno": "<APELLIDO>",
+            "apellidoPaterno": "<APELLIDO>",
+            "borrado": 0,
+            "createdAt": null,
+            "direccion": "<DIRECCION>",
+            "documento": "<DOCUMENTO>",
+            "email": "<EMAIL>",
+            "empresaId": 1,
+            "id": 2,
+            "nombres": "<NOMBRES>",
+            "telefono": "<TELEFONO>",
+            "tipoDocumento": {
+              "activo": null,
+              "borrado": null,
+              "createdAt": null,
+              "descripcion": null,
+              "id": 2,
+              "key": null,
+              "tipo": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "updatedAd": null,
+            "userGestionaId": null,
+            "userId": 2
+          },
+          "email": "<EMAIL>",
+          "empresaId": 1,
+          "id": 2,
+          "modificarPassword": null,
+          "name": "<USERNAME>",
+          "password": null,
+          "remember_token": null,
+          "tipoUser": {
+            "activo": null,
+            "borrado": null,
+            "createdAt": null,
+            "descripcion": null,
+            "id": 5,
+            "nombre": null,
+            "updatedAd": null
+          },
+          "updatedAd": null,
+          "userId": null,
+          "verificationToken": null
+        }
+      }
+    },
+    {
+      "nombre": "agregar-por-codigo",
+      "metodo": "POST",
+      "ruta": "/api/backend/ventas/add-producto-venta",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/ventas/add-producto-venta",
+        "fecha": "<FECHA>",
+        "mensaje": "Index 0 out of bounds for length 0"
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "lineas",
+      "filas": [
+        {
+          "lineas": "0"
+        }
+      ]
+    },
+    {
+      "nombre": "stock",
+      "filas": [
+        {
+          "cantidad": "10"
+        }
+      ]
+    }
+  ]
+}

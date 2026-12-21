@@ -1,0 +1,90 @@
+# 07-inventario T1, escenario 1 (INV-02; candidato 10 de backend.md): anular una venta cobrada devuelve el stock.
+nombre: venta-anular-devuelve-stock
+descripcion: >-
+  Producto 15 sin lotes, stock del almacén 1 = 209. Agregar 4 unidades lo deja en 205. Anular una venta
+  INICIADA da 422 (candidato 22, de 09). Se cobra con nota de venta (serie 12, efectivo, total 28.00) y el stock
+  sigue en 205. Anular (PATCH) lo devuelve a 209 con estado 0 (anulada). No queda ningún movimiento en
+  retiro_entrada_productos.
+referencias:
+  - 07-inventario/tasks.md T1 (escenario 1)
+  - .specs/00-evaluacion/backend.md INV-02; candidato 10
+  - 07-inventario/requirements.md §3 L7; H-INV-02
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1082-1180 (cobrarVenta)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1824-1843 (grabarAnular → devolverStockVenta)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:2012-2040 (validacionAnulacion)
+  - Angular-Frontend/src/app/paginas/ventas/cobrarventa/cobrarventa.component.ts:332-372
+decision_v2: >-
+  Preservar L7 (H-INV-02): VentaAnulada reingresa las cantidades al mismo lote y establecimiento. Corregir
+  (INV-R3): el reingreso genera un movimiento REVERSION_VENTA. Las reglas de cuándo se puede anular (INICIADA →
+  422) son de 09-ventas (candidato 22). Contraparte en T4.
+pasos:
+  - nombre: iniciar-venta   # el backend asigna el cliente por defecto (modificarVentaClienteFirst)
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-4-unidades   # producto 15 sin lotes; stock almacén 1 = 209
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 28, activo: 1, borrado: 0}
+    estado: 200
+    capturar: {total: totalMonto}
+  - nombre: anular-iniciada   # una venta INICIADA no se puede anular (candidato 22)
+    metodo: PATCH
+    ruta: /api/backend/ventas/anular/{{id_venta}}
+    estado: 422
+  - nombre: cobrar-nota-de-venta   # efectivo por el total, serie NV 12 (cuerpo de cobrarventa.component.ts:332-372)
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo:
+      venta: {id: "{{id_venta}}"}
+      importe: "{{total}}"
+      metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}
+      initComprobanteId: 12
+      tipoTarjeta: ""
+      siglaTarjeta: ""
+      numeroTarjeta: ""
+      banco: ""
+      numeroCuenta: ""
+      numeroCelular: ""
+      numeroCheque: ""
+      codigoOperacion: ""
+    estado: 200
+  - nombre: stock-tras-cobrar   # esperado: 205 (descontado al agregar la línea)
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/15
+    estado: 200
+  - nombre: anular
+    metodo: PATCH
+    ruta: /api/backend/ventas/anular/{{id_venta}}
+    estado: 204
+verificaciones:
+  - nombre: stock-final   # esperado: 209 (−4 al agregar, +4 al anular)
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 23
+  - nombre: venta
+    sql: SELECT estado, pagado, borrado, total_monto FROM ventas WHERE id = (SELECT MAX(id) FROM ventas)
+  - nombre: lineas
+    sql: >-
+      SELECT producto_id, lote_id, cantidad, cantidad_real, borrado FROM detalle_ventas
+      WHERE venta_id = (SELECT MAX(id) FROM ventas) ORDER BY id
+  - nombre: kardex   # INV-12: ni la venta ni la anulación generan movimientos
+    sql: SELECT COUNT(*) AS movimientos FROM retiro_entrada_productos WHERE id > 103
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos)

@@ -1,0 +1,88 @@
+# 07-inventario T1, escenario 7 (INV-06, INV-07; candidato 13 de backend.md): crear un lote sube el stock y
+# registra un movimiento; eliminar un lote mayor que el stock deja el stock en 0 (piso).
+nombre: lote-crear-y-eliminar
+descripcion: >-
+  Producto 20, almacén 1, stock 110. POST /lotes (módulo de stock, StocksComponent) crea el lote con orden =
+  lotes + 1 = 3, sube el stock 5 y registra una entrada con el motivo fijo MOTIVO_INGRESO_CREACION_LOTE.
+  POST /lotes/ingresolote (gestión de lotes) hace lo mismo con el motivo del usuario, que es obligatorio (sin él
+  → 422). Vencimiento activo sin fecha → 422. Después de un ajuste absoluto a 2 (salida de 116), DELETE del lote
+  de 5 deja el stock en 0 (piso). El lote queda borrado = 1 con cantidad 5 y el kardex registra una salida de 5,
+  aunque el stock solo bajó 2.
+referencias:
+  - 07-inventario/tasks.md T1 (escenario 7)
+  - .specs/00-evaluacion/backend.md INV-06, INV-07; candidato 13
+  - 07-inventario/requirements.md §3 L4, L6 (se corrige eliminar con piso en 0); H-INV-07
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/LoteServiceImpl.java:60-104,331-402 (registrar, grabarRegistro)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/LoteServiceImpl.java:106-150,427-500 (registrarNuevoLote, grabarRegistroNuevoLote)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/LoteServiceImpl.java:612-672 (grabarEliminar)
+  - Angular-Frontend/src/app/paginas/productos/stocks/stocks.component.ts:263-293,489
+  - Angular-Frontend/src/app/paginas/almacen/gestionlotes/gestionlotes.component.ts:590-617
+decision_v2: >-
+  Preservar: un lote nuevo entra con un ingreso que sube la existencia, con motivo obligatorio y movimiento
+  (H-INV-07, L4, L6; INGRESO_LIBRE con lote nuevo). Vencimiento activo exige fecha (L4). Corregir (requirements
+  §3; INV-07): un lote con existencias o reservas no se elimina ni se desactiva. Primero se retira o ajusta
+  (H-INV-07), y el kardex cuadra con las existencias (INV-R3). Contraparte en T3.
+pasos:
+  - nombre: crear-lote-desde-stock   # POST /lotes (módulo de stock); producto 20, almacén 1, stock 110 (fila 43)
+    metodo: POST
+    ruta: /api/backend/lotes
+    cuerpo: {almacenId: 1, productoId: 20, nombre: sv-lote-stock, fechaIngreso: "2026-01-15", activoVencimiento: 0, cantidad: 5}
+    estado: 201
+  - nombre: crear-lote-ingreso   # POST /lotes/ingresolote (gestión de lotes): exige motivo
+    metodo: POST
+    ruta: /api/backend/lotes/ingresolote
+    cuerpo: {almacenId: 1, productoId: 20, nombre: sv-lote-ingreso, fechaIngreso: "2026-01-16", activoVencimiento: 0, cantidad: 3, motivo: sv-motivo-ingreso}
+    estado: 201
+  - nombre: crear-lote-ingreso-sin-motivo
+    metodo: POST
+    ruta: /api/backend/lotes/ingresolote
+    cuerpo: {almacenId: 1, productoId: 20, nombre: sv-lote-sin-motivo, fechaIngreso: "2026-01-16", activoVencimiento: 0, cantidad: 3}
+    estado: 422
+  - nombre: crear-lote-vencimiento-sin-fecha
+    metodo: POST
+    ruta: /api/backend/lotes
+    cuerpo: {almacenId: 1, productoId: 20, nombre: sv-lote-sin-fecha, fechaIngreso: "2026-01-16", activoVencimiento: 1, cantidad: 3}
+    estado: 422
+  - nombre: stock-tras-crear   # esperado: 118; el lote de stock queda con orden 3
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos/1/20
+    estado: 200
+    capturar: {id_lote: respuesta.2.lote.id}
+  - nombre: fijar-stock-2   # ajuste absoluto: el stock queda por debajo del lote sv-lote-stock (5)
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {id: 43, almacenId: 1, productoId: 20, cantidad: 2}
+    estado: 201
+  - nombre: eliminar-lote   # 2 − 5 < 0 → piso en 0
+    metodo: DELETE
+    ruta: /api/backend/lotes/{{id_lote}}
+    estado: 204
+verificaciones:
+  - nombre: stock   # esperado: 0
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 43
+  - nombre: lotes-nuevos
+    sql: >-
+      SELECT nombre, orden, fecha_ingreso, fecha_vencimiento, activo_vencimiento, cantidad, unidad_id, activo, borrado
+      FROM lotes WHERE id > 104 ORDER BY id
+  - nombre: movimientos   # el lote eliminado registra la salida de 5 aunque el stock solo bajó 2
+    sql: >-
+      SELECT tipo, motivo, l.nombre AS lote, r.cantidad_real, r.producto_id, r.almacen_id FROM retiro_entrada_productos r
+      LEFT JOIN lotes l ON l.id = r.lote_id WHERE r.id > 103 ORDER BY r.id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos)

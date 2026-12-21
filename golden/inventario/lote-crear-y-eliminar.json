@@ -1,0 +1,352 @@
+{
+  "escenario": "inventario/lote-crear-y-eliminar",
+  "pasos": [
+    {
+      "nombre": "crear-lote-desde-stock",
+      "metodo": "POST",
+      "ruta": "/api/backend/lotes",
+      "estado": 201,
+      "cuerpo": null
+    },
+    {
+      "nombre": "crear-lote-ingreso",
+      "metodo": "POST",
+      "ruta": "/api/backend/lotes/ingresolote",
+      "estado": 201,
+      "cuerpo": null
+    },
+    {
+      "nombre": "crear-lote-ingreso-sin-motivo",
+      "metodo": "POST",
+      "ruta": "/api/backend/lotes/ingresolote",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/lotes/ingresolote",
+        "fecha": "<FECHA>",
+        "mensaje": "Debe de ingresar el motivo del Ingreso del Nuevo Lote.. "
+      }
+    },
+    {
+      "nombre": "crear-lote-vencimiento-sin-fecha",
+      "metodo": "POST",
+      "ruta": "/api/backend/lotes",
+      "estado": 422,
+      "cuerpo": {
+        "detalles": "uri=/lotes",
+        "fecha": "<FECHA>",
+        "mensaje": "Debe de ingresar la fecha de Vencimiento si indicó que el vencimiento del lote está activo.. "
+      }
+    },
+    {
+      "nombre": "stock-tras-crear",
+      "metodo": "GET",
+      "ruta": "/api/backend/stocks/almacen-productos/1/20",
+      "estado": 200,
+      "cuerpo": {
+        "cantidadTotal": 118.0,
+        "fechaIngreso": "<DIA>",
+        "respuesta": [
+          {
+            "almacen": {
+              "activo": 1,
+              "borrado": 2,
+              "codigo": "12",
+              "createdAt": null,
+              "departamento": null,
+              "direccion": "<DIRECCION>",
+              "distrito": null,
+              "distritoId": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Sede Principal",
+              "pais": null,
+              "provincia": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "cantidadTotal": 100.0,
+            "lote": {
+              "activo": 1,
+              "activoVencimiento": 1,
+              "almacenId": null,
+              "borrado": 0,
+              "cantidad": 100.0,
+              "createdAt": null,
+              "empresaId": null,
+              "fechaIngreso": "2021-03-07",
+              "fechaVencimiento": "2022-08-07",
+              "id": 46,
+              "motivo": null,
+              "nombre": "lotel1",
+              "observacion": null,
+              "orden": 1,
+              "productoId": 20,
+              "unidadId": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "unidad": {
+              "abreviatura": "Und.",
+              "activo": 1,
+              "borrado": 0,
+              "cantidad": 1.0,
+              "createdAt": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Unidad",
+              "updatedAd": null,
+              "userId": null
+            }
+          },
+          {
+            "almacen": {
+              "activo": 1,
+              "borrado": 2,
+              "codigo": "12",
+              "createdAt": null,
+              "departamento": null,
+              "direccion": "<DIRECCION>",
+              "distrito": null,
+              "distritoId": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Sede Principal",
+              "pais": null,
+              "provincia": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "cantidadTotal": 10.0,
+            "lote": {
+              "activo": 1,
+              "activoVencimiento": 1,
+              "almacenId": null,
+              "borrado": 0,
+              "cantidad": 10.0,
+              "createdAt": null,
+              "empresaId": null,
+              "fechaIngreso": "2023-12-11",
+              "fechaVencimiento": "2023-05-02",
+              "id": 98,
+              "motivo": null,
+              "nombre": "lote nuevo",
+              "observacion": null,
+              "orden": 2,
+              "productoId": 20,
+              "unidadId": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "unidad": {
+              "abreviatura": "Und.",
+              "activo": 1,
+              "borrado": 0,
+              "cantidad": 1.0,
+              "createdAt": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Unidad",
+              "updatedAd": null,
+              "userId": null
+            }
+          },
+          {
+            "almacen": {
+              "activo": 1,
+              "borrado": 2,
+              "codigo": "12",
+              "createdAt": null,
+              "departamento": null,
+              "direccion": "<DIRECCION>",
+              "distrito": null,
+              "distritoId": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Sede Principal",
+              "pais": null,
+              "provincia": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "cantidadTotal": 5.0,
+            "lote": {
+              "activo": 1,
+              "activoVencimiento": 0,
+              "almacenId": null,
+              "borrado": 0,
+              "cantidad": 5.0,
+              "createdAt": null,
+              "empresaId": null,
+              "fechaIngreso": "2026-01-15",
+              "fechaVencimiento": null,
+              "id": 105,
+              "motivo": null,
+              "nombre": "sv-lote-stock",
+              "observacion": null,
+              "orden": 3,
+              "productoId": 20,
+              "unidadId": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "unidad": {
+              "abreviatura": "Und.",
+              "activo": 1,
+              "borrado": 0,
+              "cantidad": 1.0,
+              "createdAt": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Unidad",
+              "updatedAd": null,
+              "userId": null
+            }
+          },
+          {
+            "almacen": {
+              "activo": 1,
+              "borrado": 2,
+              "codigo": "12",
+              "createdAt": null,
+              "departamento": null,
+              "direccion": "<DIRECCION>",
+              "distrito": null,
+              "distritoId": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Sede Principal",
+              "pais": null,
+              "provincia": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "cantidadTotal": 3.0,
+            "lote": {
+              "activo": 1,
+              "activoVencimiento": 0,
+              "almacenId": null,
+              "borrado": 0,
+              "cantidad": 3.0,
+              "createdAt": null,
+              "empresaId": null,
+              "fechaIngreso": "2026-01-16",
+              "fechaVencimiento": null,
+              "id": 106,
+              "motivo": null,
+              "nombre": "sv-lote-ingreso",
+              "observacion": null,
+              "orden": 4,
+              "productoId": 20,
+              "unidadId": null,
+              "updatedAd": null,
+              "userId": null
+            },
+            "unidad": {
+              "abreviatura": "Und.",
+              "activo": 1,
+              "borrado": 0,
+              "cantidad": 1.0,
+              "createdAt": null,
+              "empresaId": null,
+              "id": 1,
+              "nombre": "Unidad",
+              "updatedAd": null,
+              "userId": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "fijar-stock-2",
+      "metodo": "POST",
+      "ruta": "/api/backend/stocks",
+      "estado": 201,
+      "cuerpo": null
+    },
+    {
+      "nombre": "eliminar-lote",
+      "metodo": "DELETE",
+      "ruta": "/api/backend/lotes/{{id_lote}}",
+      "estado": 204,
+      "cuerpo": null
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "stock",
+      "filas": [
+        {
+          "almacen_id": "1",
+          "cantidad": "0",
+          "id": "43",
+          "producto_id": "20"
+        }
+      ]
+    },
+    {
+      "nombre": "lotes-nuevos",
+      "filas": [
+        {
+          "activo": "1",
+          "activo_vencimiento": "0",
+          "borrado": "1",
+          "cantidad": "5",
+          "fecha_ingreso": "2026-01-15",
+          "fecha_vencimiento": null,
+          "nombre": "sv-lote-stock",
+          "orden": "3",
+          "unidad_id": "1"
+        },
+        {
+          "activo": "1",
+          "activo_vencimiento": "0",
+          "borrado": "0",
+          "cantidad": "3",
+          "fecha_ingreso": "2026-01-16",
+          "fecha_vencimiento": null,
+          "nombre": "sv-lote-ingreso",
+          "orden": "4",
+          "unidad_id": "1"
+        }
+      ]
+    },
+    {
+      "nombre": "movimientos",
+      "filas": [
+        {
+          "almacen_id": "1",
+          "cantidad_real": "5",
+          "lote": "sv-lote-stock",
+          "motivo": "Ingreso de Productos por Creación de Lote en el Módulo de Gestión de Stocks",
+          "producto_id": "20",
+          "tipo": "1"
+        },
+        {
+          "almacen_id": "1",
+          "cantidad_real": "3",
+          "lote": "sv-lote-ingreso",
+          "motivo": "sv-motivo-ingreso",
+          "producto_id": "20",
+          "tipo": "1"
+        },
+        {
+          "almacen_id": "1",
+          "cantidad_real": "116",
+          "lote": null,
+          "motivo": "Salida de Productos por Modificación de Stock en el Módulo de Gestión de Stocks",
+          "producto_id": "20",
+          "tipo": "0"
+        },
+        {
+          "almacen_id": "1",
+          "cantidad_real": "5",
+          "lote": "sv-lote-stock",
+          "motivo": "Salida de Productos por Eliminación de Lote en el Módulo de Gestión de Stocks",
+          "producto_id": "20",
+          "tipo": "0"
+        }
+      ]
+    }
+  ]
+}

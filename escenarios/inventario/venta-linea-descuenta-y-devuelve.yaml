@@ -1,0 +1,103 @@
+# 07-inventario T1, escenario 1 (INV-01, INV-02; candidato 10 de backend.md): la venta descuenta el stock al
+# agregar la línea; modificar devuelve y vuelve a descontar; eliminar la línea o la venta lo devuelve.
+nombre: venta-linea-descuenta-y-devuelve
+descripcion: >-
+  Producto 18 con lotes, unidad "Caja X6" (factor 6), lote 102 (100 u.), stock del almacén 1 = 109. Agregar
+  2 cajas descuenta 12 de inmediato en el stock y en el lote (97 / 88), con la venta aún INICIADA. Modificar a 3
+  devuelve 12 y descuenta 18 (91 / 82). Eliminar la línea devuelve 18 (109 / 100). Otra línea de 1 caja (103 /
+  94) y DELETE de la venta (borrado lógico) la devuelve (109 / 100). Ninguno de estos pasos escribe en
+  retiro_entrada_productos. Ojo: delete-detalle-venta devuelve la cantidad que manda el cliente en el cuerpo, no
+  la guardada (VentaServiceImpl.java:1513-1531).
+referencias:
+  - 07-inventario/tasks.md T1 (escenario 1)
+  - .specs/00-evaluacion/backend.md INV-01, INV-02; candidato 10
+  - 07-inventario/requirements.md §3 L1, L7; ADR-011
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1336-1359 (grabarRegistroDetalle)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1407-1452 (grabarModificarDetalle)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1483-1536 (devolverStockVenta, grabarDeleteDetalle)
+  - Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1801-1821 (grabarEliminar)
+  - Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:1426-1456,1611-1616,1774-1791
+decision_v2: >-
+  Corregir (requirements §3; ADR-011 regla 1; H-INV-01): editar las líneas no toca el stock. Al emitir, la venta
+  reserva todas las líneas de forma atómica y el descuento ocurre con VentaConfirmada (movimiento SALIDA_VENTA,
+  INV-R3). Preservar (L1, INV-R1): la cantidad en unidad base es cantidad × factor (2 cajas × 6 = 12).
+  Contraparte en T4.
+pasos:
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-2-cajas-x6   # producto 18, unidad "Caja X6" (factor 6), lote 102 (100 u.); stock almacén 1 = 109
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 18, activoLotes: 1}, precioVenta: 66, precioCompra: 54, cantidad: 2, almacenId: 1, esGrabado: 1, esIsc: 1, descuento: 0, tipDescuento: 1, cantidadReal: 6, unidad: Caja X6, precioTotal: 132, lote: {id: 102}, activo: 1, borrado: 0}
+    estado: 200
+    capturar: {id_detalle: detalleVentas.0.id}
+  - nombre: stock-tras-agregar   # esperado: stock 97, lote 102 = 88
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos-lote/1/18/102
+    estado: 200
+  - nombre: modificar-a-3-cajas   # cuerpo del frontend (venta.component.ts:1774-1791)
+    metodo: POST
+    ruta: /api/backend/ventas/modificar-detalle-venta
+    cuerpo: {id: "{{id_detalle}}", ventaIdReference: "{{id_venta}}", producto: {id: 18, activoLotes: 1}, precioVenta: 66, precioCompra: 54, cantidad: 3, almacenId: 1, esGrabado: 1, esIsc: 1, descuento: 0, tipDescuento: 1, cantidadReal: 6, unidad: Caja X6, precioTotal: 198, lote: {id: 102}, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: stock-tras-modificar   # esperado: +12 −18 → stock 91, lote 82
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos-lote/1/18/102
+    estado: 200
+  - nombre: eliminar-linea   # el frontend manda el detalle de la lista (venta.component.ts:1611-1616)
+    metodo: POST
+    ruta: /api/backend/ventas/delete-detalle-venta
+    cuerpo: {id: "{{id_detalle}}", ventaIdReference: "{{id_venta}}", producto: {id: 18, activoLotes: 1}, precioVenta: 66, precioCompra: 54, cantidad: 3, almacenId: 1, esGrabado: 1, esIsc: 1, descuento: 0, tipDescuento: 1, cantidadReal: 6, unidad: Caja X6, precioTotal: 198, lote: {id: 102}, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: stock-tras-eliminar-linea   # esperado: stock 109, lote 100
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos-lote/1/18/102
+    estado: 200
+  - nombre: agregar-1-caja-x6
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 18, activoLotes: 1}, precioVenta: 66, precioCompra: 54, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 1, descuento: 0, tipDescuento: 1, cantidadReal: 6, unidad: Caja X6, precioTotal: 66, lote: {id: 102}, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: stock-tras-agregar-otra   # esperado: stock 103, lote 94
+    metodo: GET
+    ruta: /api/backend/stocks/almacen-productos-lote/1/18/102
+    estado: 200
+  - nombre: eliminar-venta   # venta INICIADA: borrado lógico y devolución del stock
+    metodo: DELETE
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 204
+verificaciones:
+  - nombre: stock-final   # esperado: 109
+    sql: SELECT id, producto_id, almacen_id, cantidad FROM stocks WHERE id = 28
+  - nombre: lote-final   # esperado: 100
+    sql: SELECT id, nombre, cantidad, activo FROM lotes WHERE id = 102
+  - nombre: venta
+    sql: SELECT estado, borrado, total_monto FROM ventas WHERE id = (SELECT MAX(id) FROM ventas)
+  - nombre: lineas   # la línea eliminada se borra físicamente; la de la venta eliminada queda
+    sql: >-
+      SELECT producto_id, lote_id, cantidad, cantidad_real, borrado FROM detalle_ventas
+      WHERE venta_id = (SELECT MAX(id) FROM ventas) ORDER BY id
+  - nombre: kardex   # INV-12: la venta no genera movimientos
+    sql: SELECT COUNT(*) AS movimientos FROM retiro_entrada_productos WHERE id > 103
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+  patrones:
+    - {regex: '^\d{2}/\d{2}/\d{4}$', reemplazo: <DIA>}   # fechaIngreso = día del servidor (almacen-productos-lote)
