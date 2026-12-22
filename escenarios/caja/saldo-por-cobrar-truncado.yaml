@@ -1,0 +1,99 @@
+# 10-caja T1, escenario 7 (candidato 18): el saldo por cobrar se trunca, no se redondea.
+nombre: saldo-por-cobrar-truncado
+descripcion: >-
+  El saldo es TRUNCATE(total − cobrado, 2) sobre columnas double. Venta A de 100.30 con un cobro de 50.20:
+  50.0999… → saldo 50.09, no 50.10. Un abono de 50.10 se recorta a 50.09 y deja la venta TOTAL con 100.29 cobrados
+  y saldo 0.00. Venta B de 100 con un cobro de 33.339 (se aceptan 3 decimales): saldo 66.66 y cobrado 33.33, que
+  no suman 100.
+referencias:
+  - '10-caja/tasks.md T1 (escenario 7)'
+  - '.specs/trazabilidad.md §6 candidato 18'
+  - '10-caja/requirements.md §3 L8; CAJ-R3; design.md §8 (verificación: diferencias de 0,01)'
+  - 'Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/VentaMapper.xml:584-586, 685-687, 1204-1206'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CobroVentaServiceImpl.java:350-379 (recorte contra montoPorCobrar)'
+decision_v2: >-
+  Corregir L8: importes numeric(18,2) y saldo exacto con HALF_UP (CAJ-R3): A queda con 50.10 y el abono de 50.10
+  la cobra completa; un importe con más de 2 decimales se rechaza. Contraparte en T5; en T8, la migración reporta
+  las diferencias de 0,01.
+pasos:
+  - nombre: iniciar-venta-a
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_a: id}
+  - nombre: agregar-linea-a   # total 100.3
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_a}}", producto: {id: 15, activoLotes: 0}, precioVenta: 100.3, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 100.3, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-a-50-20
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_a}}"}, importe: 50.2, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: leer-a   # montoPorCobrar 50.09
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_a}}
+    estado: 200
+  - nombre: listar-por-cobrar   # la misma cifra en el listado
+    metodo: POST
+    ruta: /api/backend/ventas/get-ventas-cobrar?page=0&size=1
+    cuerpo: {}
+    estado: 200
+  - nombre: abonar-a-50-10   # se recorta a 50.09
+    metodo: POST
+    ruta: /api/backend/cobro-ventas
+    cuerpo: {venta: {id: "{{id_a}}"}, fecha: "2025-01-15", importe: 50.1, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 201   # cuerpo vacío (solo Location)
+  - nombre: leer-a-cobrada   # estado 4
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_a}}
+    estado: 200
+  - nombre: iniciar-venta-b
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_b: id}
+  - nombre: agregar-linea-b   # total 100
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_b}}", producto: {id: 15, activoLotes: 0}, precioVenta: 25, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 100, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-b-33-339
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_b}}"}, importe: 33.339, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: leer-b   # montoPorCobrar 66.66
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_b}}
+    estado: 200
+verificaciones:
+  - nombre: ventas
+    sql: >-
+      SELECT id, numero_venta, estado, pagado, total_monto, caja_dato_id FROM ventas WHERE id > 462 ORDER BY id
+  - nombre: cobros
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>
+    lastSettled: <FECHA>     # caja
+    lastUsed: <FECHA>

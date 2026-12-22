@@ -1,0 +1,76 @@
+# 10-caja T1, escenario 10 (EST-K07): los ingresos y egresos "otros" no entran en la sesión.
+nombre: ingreso-otro-sin-accion
+descripcion: >-
+  Con cajas_enabled = 1 y la caja 2 abierta (32.00), se registran un ingreso "otro" de 100 y un egreso de 30.
+  Quedan en ingreso_salida_cajas, sin caja_accion: el esperado sigue en 32. Cerrar con los 102 reales da un
+  sobrante falso de 70 ("Cuadrar Caja").
+referencias:
+  - '10-caja/tasks.md T1 (escenario 10)'
+  - '.specs/00-evaluacion/backend.md EST-K07'
+  - '10-caja/requirements.md §3 L6; H-CAJ-05; CAJ-R2'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/IngresoSalidaCajaServiceImpl.java:357-406'
+decision_v2: >-
+  Preservar L6: concepto, comprobante, fecha y monto mayor que 0. Corregir EST-K07: con CAJA encendido, el ingreso
+  o egreso "otro" es un movimiento de la sesión abierta y cuenta en el esperado. Contraparte en T4.
+pasos:
+  - nombre: habilitar-cajas   # en el snapshot, cajas_enabled = 0
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    cuerpo: [{id: cajas_enabled, nombre: Uso de Cajas para Ventas, valor: "1"}]
+    estado: 200
+  - nombre: abrir-con-32
+    metodo: POST
+    ruta: /api/backend/cajas/iniciar_caja
+    cuerpo: {idCaja: 2, monto: 32, sustento: ""}
+    estado: 200
+  - nombre: ingreso-otro-100
+    metodo: POST
+    ruta: /api/backend/ingreso_salida_cajas
+    cuerpo: {monto: 100, concepto: sv-ingreso otro, comprobante: "", fecha: "2025-01-15", hora: "10:00", almacen: {id: 1}, tipo: 1, tipoComprobante: 0}
+    estado: 201   # cuerpo vacío (solo Location)
+  - nombre: egreso-otro-30
+    metodo: POST
+    ruta: /api/backend/ingreso_salida_cajas
+    cuerpo: {monto: 30, concepto: sv-egreso otro, comprobante: "", fecha: "2025-01-15", hora: "10:05", almacen: {id: 1}, tipo: 0, tipoComprobante: 0}
+    estado: 201
+  - nombre: esperado-tras-otros   # sigue en 32
+    metodo: GET
+    ruta: /api/backend/cajas/get_caja_iniciada
+    estado: 200
+  - nombre: cerrar-con-102
+    metodo: POST
+    ruta: /api/backend/cajas/cierre_caja
+    cuerpo: {idCaja: 2, monto: 102, sustento: "sv-otros ingresos"}
+    estado: 200
+verificaciones:
+  - nombre: otros
+    sql: >-
+      SELECT id, monto, concepto, comprobante, almacen_id, tipo, tipo_comprobante, user_id, borrado FROM
+      ingreso_salida_cajas WHERE id > 7 ORDER BY id
+  - nombre: sesiones
+    sql: >-
+      SELECT id, caja_id, monto_inicio, monto_inicio_calc, monto_inicio_dif, monto_final, monto_final_calc, monto_final_dif,
+      estado, last_user_id, sustento_ini, sustento_fin FROM caja_datos WHERE id > 5 ORDER BY id
+  - nombre: movimientos   # sin ingreso de 100 ni egreso de 30
+    sql: >-
+      SELECT id, caja_dato_id, accion, monto, descripcion, user_id, borrado FROM caja_accions WHERE id > 13 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>
+    lastSettled: <FECHA>     # caja
+    lastUsed: <FECHA>

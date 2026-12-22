@@ -1,0 +1,304 @@
+{
+  "escenario": "caja/ingreso-otro-sin-accion",
+  "pasos": [
+    {
+      "nombre": "habilitar-cajas",
+      "metodo": "PUT",
+      "ruta": "/api/backend/configs/modificar-list",
+      "estado": 200,
+      "cuerpo": 1
+    },
+    {
+      "nombre": "abrir-con-32",
+      "metodo": "POST",
+      "ruta": "/api/backend/cajas/iniciar_caja",
+      "estado": 200,
+      "cuerpo": {
+        "accessCount": 0,
+        "caja": {
+          "activo": 1,
+          "almacen": {
+            "activo": 1,
+            "borrado": 2,
+            "codigo": "12",
+            "createdAt": null,
+            "departamento": null,
+            "direccion": "<DIRECCION>",
+            "distrito": null,
+            "distritoId": 85,
+            "empresaId": 1,
+            "id": 1,
+            "nombre": "Sede Principal",
+            "pais": null,
+            "provincia": null,
+            "updatedAd": "<FECHA>",
+            "userId": 2
+          },
+          "borrado": 0,
+          "countIdx": null,
+          "createdAt": "<FECHA>",
+          "currencyCode": "PEN",
+          "empresaId": 1,
+          "estado": 1,
+          "id": 2,
+          "isBalanced": null,
+          "isCreatedBy": 2,
+          "lastBalanced": null,
+          "lastBalancedBy": null,
+          "lastSettled": "<FECHA>",
+          "lastSettledBy": 2,
+          "lastSystemSettled": null,
+          "lastUsed": "<FECHA>",
+          "lastUsedBy": 2,
+          "lockedBy": null,
+          "nombre": "caja 1",
+          "updatedAd": "<FECHA>"
+        },
+        "createdAt": "<FECHA>",
+        "empresaId": 1,
+        "estado": 1,
+        "fecha": "<FECHA>",
+        "fechaFinal": null,
+        "fechaInicio": "<FECHA>",
+        "id": 6,
+        "lastUserId": 2,
+        "montoFinal": null,
+        "montoFinalCalc": null,
+        "montoFinalDif": null,
+        "montoInicio": 32,
+        "montoInicioCalc": 32.0,
+        "montoInicioDif": 0.0,
+        "montoTemporal": null,
+        "sustentoCierre": null,
+        "sustentoInicio": "",
+        "updatedAd": "<FECHA>"
+      }
+    },
+    {
+      "nombre": "ingreso-otro-100",
+      "metodo": "POST",
+      "ruta": "/api/backend/ingreso_salida_cajas",
+      "estado": 201,
+      "cuerpo": null
+    },
+    {
+      "nombre": "egreso-otro-30",
+      "metodo": "POST",
+      "ruta": "/api/backend/ingreso_salida_cajas",
+      "estado": 201,
+      "cuerpo": null
+    },
+    {
+      "nombre": "esperado-tras-otros",
+      "metodo": "GET",
+      "ruta": "/api/backend/cajas/get_caja_iniciada",
+      "estado": 200,
+      "cuerpo": {
+        "accessCount": 0,
+        "caja": {
+          "activo": 1,
+          "almacen": {
+            "activo": 1,
+            "borrado": 2,
+            "codigo": "12",
+            "createdAt": null,
+            "departamento": null,
+            "direccion": "<DIRECCION>",
+            "distrito": null,
+            "distritoId": 85,
+            "empresaId": 1,
+            "id": 1,
+            "nombre": "Sede Principal",
+            "pais": null,
+            "provincia": null,
+            "updatedAd": null,
+            "userId": 2
+          },
+          "borrado": 0,
+          "countIdx": null,
+          "createdAt": "<FECHA>",
+          "currencyCode": "PEN",
+          "empresaId": 1,
+          "estado": 1,
+          "id": 2,
+          "isBalanced": null,
+          "isCreatedBy": 2,
+          "lastBalanced": null,
+          "lastBalancedBy": null,
+          "lastSettled": "<FECHA>",
+          "lastSettledBy": 2,
+          "lastSystemSettled": null,
+          "lastUsed": "<FECHA>",
+          "lastUsedBy": 2,
+          "lockedBy": null,
+          "nombre": "caja 1",
+          "updatedAd": "<FECHA>"
+        },
+        "createdAt": "<FECHA>",
+        "empresaId": 1,
+        "estado": 1,
+        "fecha": "<FECHA>",
+        "fechaFinal": null,
+        "fechaInicio": "<FECHA>",
+        "id": 6,
+        "lastUserId": 2,
+        "montoFinal": null,
+        "montoFinalCalc": null,
+        "montoFinalDif": null,
+        "montoInicio": 32.0,
+        "montoInicioCalc": 32.0,
+        "montoInicioDif": 0.0,
+        "montoTemporal": 32.0,
+        "sustentoCierre": null,
+        "sustentoInicio": "",
+        "updatedAd": "<FECHA>"
+      }
+    },
+    {
+      "nombre": "cerrar-con-102",
+      "metodo": "POST",
+      "ruta": "/api/backend/cajas/cierre_caja",
+      "estado": 200,
+      "cuerpo": {
+        "accessCount": 0,
+        "caja": {
+          "activo": 1,
+          "almacen": {
+            "activo": 1,
+            "borrado": 2,
+            "codigo": "12",
+            "createdAt": null,
+            "departamento": null,
+            "direccion": "<DIRECCION>",
+            "distrito": null,
+            "distritoId": 85,
+            "empresaId": 1,
+            "id": 1,
+            "nombre": "Sede Principal",
+            "pais": null,
+            "provincia": null,
+            "updatedAd": null,
+            "userId": 2
+          },
+          "borrado": 0,
+          "countIdx": null,
+          "createdAt": "<FECHA>",
+          "currencyCode": "PEN",
+          "empresaId": 1,
+          "estado": 1,
+          "id": 2,
+          "isBalanced": null,
+          "isCreatedBy": 2,
+          "lastBalanced": null,
+          "lastBalancedBy": null,
+          "lastSettled": "<FECHA>",
+          "lastSettledBy": 2,
+          "lastSystemSettled": null,
+          "lastUsed": "<FECHA>",
+          "lastUsedBy": 2,
+          "lockedBy": null,
+          "nombre": "caja 1",
+          "updatedAd": "<FECHA>"
+        },
+        "createdAt": "<FECHA>",
+        "empresaId": 1,
+        "estado": 1,
+        "fecha": "<FECHA>",
+        "fechaFinal": null,
+        "fechaInicio": "<FECHA>",
+        "id": 6,
+        "lastUserId": 2,
+        "montoFinal": 102,
+        "montoFinalCalc": 32.0,
+        "montoFinalDif": 70.0,
+        "montoInicio": 32.0,
+        "montoInicioCalc": 32.0,
+        "montoInicioDif": 0.0,
+        "montoTemporal": 32.0,
+        "sustentoCierre": "sv-otros ingresos",
+        "sustentoInicio": "",
+        "updatedAd": "<FECHA>"
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "otros",
+      "filas": [
+        {
+          "almacen_id": "1",
+          "borrado": "0",
+          "comprobante": "",
+          "concepto": "sv-ingreso otro",
+          "id": "8",
+          "monto": "100",
+          "tipo": "1",
+          "tipo_comprobante": "0",
+          "user_id": "2"
+        },
+        {
+          "almacen_id": "1",
+          "borrado": "0",
+          "comprobante": "",
+          "concepto": "sv-egreso otro",
+          "id": "9",
+          "monto": "30",
+          "tipo": "0",
+          "tipo_comprobante": "0",
+          "user_id": "2"
+        }
+      ]
+    },
+    {
+      "nombre": "sesiones",
+      "filas": [
+        {
+          "caja_id": "2",
+          "estado": "2",
+          "id": "6",
+          "last_user_id": "2",
+          "monto_final": "102",
+          "monto_final_calc": "32",
+          "monto_final_dif": "70",
+          "monto_inicio": "32",
+          "monto_inicio_calc": "32",
+          "monto_inicio_dif": "0",
+          "sustento_fin": "sv-otros ingresos",
+          "sustento_ini": ""
+        }
+      ]
+    },
+    {
+      "nombre": "movimientos",
+      "filas": [
+        {
+          "accion": "1",
+          "borrado": "0",
+          "caja_dato_id": "6",
+          "descripcion": "Apertura de Caja con Monto: 32.00Monto Anterior 32.00",
+          "id": "14",
+          "monto": "32",
+          "user_id": "2"
+        },
+        {
+          "accion": "3",
+          "borrado": "0",
+          "caja_dato_id": "6",
+          "descripcion": "Ingreso de Dinero (Cuadrar Caja) con sustento: sv-otros ingresos",
+          "id": "15",
+          "monto": "70",
+          "user_id": "2"
+        },
+        {
+          "accion": "0",
+          "borrado": "0",
+          "caja_dato_id": "6",
+          "descripcion": "Cierre de Caja con Monto: 102.00",
+          "id": "16",
+          "monto": "102",
+          "user_id": "2"
+        }
+      ]
+    }
+  ]
+}

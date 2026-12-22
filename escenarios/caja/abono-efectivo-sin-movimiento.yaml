@@ -1,0 +1,89 @@
+# 10-caja T1, escenario 3 (candidato 21; EST-K06): el abono posterior en efectivo no entra en la caja.
+nombre: abono-efectivo-sin-movimiento
+descripcion: >-
+  Con cajas_enabled = 1 y la caja 2 abierta (32.00), una venta de 100 se cobra con 50 en efectivo → MOV_INGRESO de
+  50. Un abono posterior de 20 en efectivo (POST /cobro-ventas) queda en cobro_ventas, pero no crea movimiento: el
+  esperado sigue en 82 aunque en la caja hay 102.
+referencias:
+  - '10-caja/tasks.md T1 (escenario 3)'
+  - '.specs/00-evaluacion/backend.md EST-K06; candidato 21 (trazabilidad.md §6)'
+  - '10-caja/requirements.md §3 L5; H-CAJ-03, H-CAJ-04; CAJ-R2'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:490-500 (grabarRegistroCobro: movimiento)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CobroVentaServiceImpl.java:350-379 (grabarRegistro: sin movimiento)'
+decision_v2: >-
+  Preservar L5 para el cobro de la emisión (INGRESO_VENTA). Corregir EST-K06: todo abono en efectivo exige una
+  sesión abierta y registra INGRESO_COBRO (H-CAJ-04). Contraparte en T5.
+pasos:
+  - nombre: habilitar-cajas   # en el snapshot, cajas_enabled = 0
+    metodo: PUT
+    ruta: /api/backend/configs/modificar-list
+    cuerpo: [{id: cajas_enabled, nombre: Uso de Cajas para Ventas, valor: "1"}]
+    estado: 200
+  - nombre: abrir-con-32
+    metodo: POST
+    ruta: /api/backend/cajas/iniciar_caja
+    cuerpo: {idCaja: 2, monto: 32, sustento: ""}
+    estado: 200
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-linea   # total 100
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 25, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 100, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-50
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 50, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: esperado-tras-cobro   # montoTemporal 82
+    metodo: GET
+    ruta: /api/backend/cajas/get_caja_iniciada
+    estado: 200
+  - nombre: abonar-20
+    metodo: POST
+    ruta: /api/backend/cobro-ventas
+    cuerpo: {venta: {id: "{{id_venta}}"}, fecha: "2025-01-15", importe: 20, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 201   # cuerpo vacío (solo Location)
+  - nombre: esperado-tras-abono   # sigue en 82
+    metodo: GET
+    ruta: /api/backend/cajas/get_caja_iniciada
+    estado: 200
+  - nombre: leer-venta   # montoCobrado 70
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 200
+verificaciones:
+  - nombre: ventas
+    sql: >-
+      SELECT id, numero_venta, estado, pagado, total_monto, caja_dato_id FROM ventas WHERE id > 462 ORDER BY id
+  - nombre: cobros
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+  - nombre: movimientos   # un solo MOV_INGRESO, de 50
+    sql: >-
+      SELECT id, caja_dato_id, accion, monto, descripcion, user_id, borrado FROM caja_accions WHERE id > 13 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>
+    lastSettled: <FECHA>     # caja
+    lastUsed: <FECHA>

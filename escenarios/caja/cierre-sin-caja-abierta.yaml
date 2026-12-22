@@ -1,0 +1,58 @@
+# 10-caja T1, escenario 9 (EST-K05): cerrar sin una caja abierta.
+nombre: cierre-sin-caja-abierta
+descripcion: >-
+  Sin ninguna sesión abierta, get_caja_iniciada responde 200 con un objeto vacío. Cerrar la caja 2 da 500: la
+  validación (cajaDatoV1 == null && …) nunca se cumple y el cálculo falla con montoTemporal null. No se guarda
+  nada. Con un monto negativo sí hay validación (422).
+referencias:
+  - '10-caja/tasks.md T1 (escenario 9)'
+  - '.specs/00-evaluacion/backend.md EST-K05'
+  - '10-caja/requirements.md §3 L4; H-CAJ-06'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CajaServiceImpl.java:1110-1123 (validacionCierreCaja)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CajaServiceImpl.java:1323-1328 (grabarCierreCaja: NPE)'
+decision_v2: >-
+  Corregir EST-K05: cerrar una sesión inexistente da 404 y una ya cerrada 409, con el motivo y sin cambiar nada.
+  Contraparte en T4.
+pasos:
+  - nombre: caja-iniciada-vacia
+    metodo: GET
+    ruta: /api/backend/cajas/get_caja_iniciada
+    estado: 200
+  - nombre: cerrar-monto-negativo
+    metodo: POST
+    ruta: /api/backend/cajas/cierre_caja
+    cuerpo: {idCaja: 2, monto: -1, sustento: ""}
+    estado: 422
+  - nombre: cerrar-sin-caja-abierta
+    metodo: POST
+    ruta: /api/backend/cajas/cierre_caja
+    cuerpo: {idCaja: 2, monto: 32, sustento: ""}
+    estado: 500
+verificaciones:
+  - nombre: sesiones   # sin filas
+    sql: >-
+      SELECT id, caja_id, monto_inicio, monto_inicio_calc, monto_inicio_dif, monto_final, monto_final_calc, monto_final_dif,
+      estado, last_user_id, sustento_ini, sustento_fin FROM caja_datos WHERE id > 5 ORDER BY id
+  - nombre: movimientos   # sin filas
+    sql: >-
+      SELECT id, caja_dato_id, accion, monto, descripcion, user_id, borrado FROM caja_accions WHERE id > 13 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>
+    lastSettled: <FECHA>     # caja
+    lastUsed: <FECHA>

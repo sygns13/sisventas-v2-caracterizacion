@@ -1,0 +1,75 @@
+# 10-caja T1, escenario 5 (candidato 5; EST-V03): un abono de 0 borra el estado PARCIAL.
+nombre: abono-cero-sobre-parcial
+descripcion: >-
+  Venta de 100 cobrada con 40 → PARCIAL (estado 3). Un abono de 0 se acepta (201), guarda una fila de 0.00 y deja
+  la venta en NO_COBRADA (estado 2) aunque hay 40 cobrados. Un abono de 60 (el saldo) la pasa a TOTAL (estado 4).
+referencias:
+  - '10-caja/tasks.md T1 (escenario 5)'
+  - '.specs/00-evaluacion/backend.md EST-V03; candidato 5 (trazabilidad.md §6)'
+  - '10-caja/requirements.md §3 L7; H-CAJ-04; CAJ-R3'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/CobroVentaServiceImpl.java:350-379 (grabarRegistro)'
+decision_v2: >-
+  Corregir EST-V03: el importe de un abono debe ser mayor que 0 (422) y el estado se calcula desde la suma de los
+  cobros vigentes (L7, CAJ-R3). Contraparte en T5.
+pasos:
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: agregar-linea   # total 100
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 25, precioCompra: 5, cantidad: 4, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 100, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-40
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 40, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: abonar-0
+    metodo: POST
+    ruta: /api/backend/cobro-ventas
+    cuerpo: {venta: {id: "{{id_venta}}"}, fecha: "2025-01-15", importe: 0, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 201   # cuerpo vacío (solo Location)
+  - nombre: leer-tras-abono-0   # estado 2 con 40 cobrados
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 200
+  - nombre: abonar-60
+    metodo: POST
+    ruta: /api/backend/cobro-ventas
+    cuerpo: {venta: {id: "{{id_venta}}"}, fecha: "2025-01-15", importe: 60, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 201   # cuerpo vacío (solo Location)
+  - nombre: leer-tras-abono-60   # estado 4
+    metodo: GET
+    ruta: /api/backend/ventas/{{id_venta}}
+    estado: 200
+verificaciones:
+  - nombre: ventas
+    sql: >-
+      SELECT id, numero_venta, estado, pagado, total_monto, caja_dato_id FROM ventas WHERE id > 462 ORDER BY id
+  - nombre: cobros   # incluye la fila de 0.00
+    sql: >-
+      SELECT id, venta_id, importe, metodos_pago_id, borrado FROM cobro_ventas WHERE id > 70 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    fechaInicio: <FECHA>     # sesión de caja
+    fechaFinal: <FECHA>
+    lastSettled: <FECHA>     # caja
+    lastUsed: <FECHA>
