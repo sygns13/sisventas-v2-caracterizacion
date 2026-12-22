@@ -1,0 +1,104 @@
+# 11-facturacion-sunat T1, escenario 4 (P-SUN-24): generarcomprobante numera, pero no crea la cabecera.
+nombre: generar-comprobante-sin-cabecera
+descripcion: >-
+  PUT /ventas/generarcomprobante acepta una venta INICIADA, sin cobrar: consume BA01-00000018 y la asocia,
+  pero no crea cabecera ni detalle, e imprimir da 500 ("Index 0 out of bounds for length 0"). Sobre una NV
+  cobrada (NVA01-00000009) asocia BA01-00000019: la única cabecera sigue siendo la de la NV, con su número,
+  y el comprobante de la NV queda huérfano. El tipo de documento se valida con el cliente que manda el
+  cuerpo, no con el de la venta.
+referencias:
+  - '11-facturacion-sunat/tasks.md T1 (escenario 4)'
+  - '.specs/00-evaluacion/sunat.md §2.3; P-SUN-24'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:1053-1080 (generarComprobante), 664-701 (grabarGenerarComprobante)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/comprobantes/impl/BoletaDetailReportServiceImpl.java:76-77 (get(0))'
+  - 'Angular-Frontend/src/app/paginas/ventas/ventasrealizadas/ventasrealizadas.component.ts:767-786'
+decision_v2: >-
+  Corregir (P-SUN-24): la v2 emite por un único camino, con todos los datos del documento
+  (ComprobanteEmitido), y no numera una venta sin confirmar. Contraparte en 09-ventas T5 y
+  11-facturacion-sunat T5.
+pasos:
+  - nombre: iniciar-sin-cobrar
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_iniciada: id}
+  - nombre: cliente-dni
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_iniciada}}", cliente: {id: 1}}
+    estado: 200
+  - nombre: agregar-sin-cobrar
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_iniciada}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: generar-boleta-sin-cobrar   # el frontend reenvía la venta completa; el legado usa id, cliente e initComprobanteId
+    metodo: PUT
+    ruta: /api/backend/ventas/generarcomprobante
+    cuerpo: {id: "{{id_iniciada}}", cliente: {id: 1, tipoDocumento: {key: "1"}}, initComprobanteId: 11}
+    estado: 200
+  - nombre: imprimir-sin-cabecera
+    metodo: POST
+    ruta: /api/backend/ventas/comprobante/boleta/{{id_iniciada}}
+    estado: 500
+  - nombre: iniciar-nv
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_nv: id}
+  - nombre: cliente-dni-nv
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_nv}}", cliente: {id: 1}}
+    estado: 200
+  - nombre: agregar-nv
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_nv}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-nv
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_nv}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 12, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: generar-boleta-de-nv
+    metodo: PUT
+    ruta: /api/backend/ventas/generarcomprobante
+    cuerpo: {id: "{{id_nv}}", cliente: {id: 1, tipoDocumento: {key: "1"}}, initComprobanteId: 11}
+    estado: 200
+verificaciones:
+  - nombre: ventas
+    sql: >-
+      SELECT v.id, v.estado, v.pagado, v.total_monto, v.comprobante_id, c.serie, c.numero FROM ventas v LEFT JOIN
+      comprobantes c ON c.id = v.comprobante_id WHERE v.id > 462 ORDER BY v.id
+  - nombre: comprobantes
+    sql: >-
+      SELECT id, serie, numero, init_comprobante_id, estado, borrado FROM comprobantes WHERE id > 55 ORDER BY id
+  - nombre: cabeceras   # solo la de la NV
+    sql: >-
+      SELECT venta_id, SUBSTRING(id_externo, 12) AS id_externo_sin_ruc, docu_tipodocumento, docu_numero,
+      docu_total, borrado FROM cabecera_comprobantes WHERE venta_id > 462 ORDER BY id
+  - nombre: series
+    sql: >-
+      SELECT id, numero_actual, borrado FROM init_comprobantes WHERE id IN (11, 12) ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    nombre: <NOMBRE>         # incluye el nombre de clientes del dump
+    correo1: <EMAIL>         # clientes del dump
+    correo2: <EMAIL>
