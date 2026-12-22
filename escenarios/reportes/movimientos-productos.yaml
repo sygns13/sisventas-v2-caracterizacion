@@ -10,8 +10,8 @@ referencias:
   - 'Java-Backend/sisventas-backend/src/main/resources/reportes/reportMovimientosProductos.jrxml'
   - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/MovimientosProductosReportServiceImpl.java'
 decision_v2: >-
-  Preservar filtros y columnas como L_MOVIMIENTOS (12-reportes design §3, H-REP-03). La fuga entre empresas
-  está en reportes/fuga-otra-empresa.
+  Preservar filtros y columnas como L_MOVIMIENTOS (12-reportes design §3, H-REP-03). Se corrige: sin fechas no
+  sale vacío (P-REP-09, R300). La fuga entre empresas está en reportes/fuga-otra-empresa.
 preparacion:
   - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
 pasos:

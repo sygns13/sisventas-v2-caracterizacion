@@ -11,7 +11,7 @@ referencias:
   - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/VentasTopProductosReportServiceImpl.java'
 decision_v2: >-
   Preservar filtros y columnas como V2_TOP_PRODUCTOS (12-reportes design §3, H-REP-03). Se corrige: las
-  anuladas y las no confirmadas no suman (REP-R4; P-REP-09, PROPUESTA).
+  anuladas y las no confirmadas no suman (REP-R4; P-REP-09, R300).
 preparacion:
   - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
 pasos:

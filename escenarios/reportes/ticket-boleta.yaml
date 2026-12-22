@@ -12,7 +12,7 @@ referencias:
   - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/comprobantes/impl/BoletaDetailReportServiceImpl.java'
 decision_v2: >-
   Preservar el ticket de 75 mm como T_BOLETA con hash y QR reales de ComprobanteFirmado (L2, H-REP-04).
-  Corregir: imprimir el ICBPER cuando lo haya (P-REP-09, PROPUESTA).
+  Corregir: imprimir el ICBPER cuando lo haya (P-REP-09, R300).
 preparacion:
   - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
 pasos:

@@ -9,7 +9,7 @@ referencias:
   - '.specs/00-evaluacion/reportes.md §4.3'
   - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/comprobantes/impl/NumberFormatToWordsServiceImpl.java:15 (CENTENAS)'
 decision_v2: >-
-  Corregir: "TRESCIENTOS" (P-REP-09, PROPUESTA; requirements.md §3 L2). Lo prueba 12-reportes T8, de 0 a 999
+  Corregir: "TRESCIENTOS" (P-REP-09, R300; requirements.md §3 L2). Lo prueba 12-reportes T8, de 0 a 999
   999 999,99.
 preparacion:
   - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}

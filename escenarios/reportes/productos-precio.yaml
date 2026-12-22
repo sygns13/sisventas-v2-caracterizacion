@@ -13,7 +13,7 @@ referencias:
   - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/ProductosPrecioReportServiceImpl.java'
 decision_v2: >-
   Preservar filtros y columnas como L_PROD_PRECIO (12-reportes design §3, H-REP-03). Se corrige: Utilidad =
-  precio − costo, y "Todas" muestra el precio base (P-REP-09, PROPUESTA).
+  precio − costo, y "Todas" muestra el precio base (P-REP-09, R300).
 preparacion:
   - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
 pasos:
