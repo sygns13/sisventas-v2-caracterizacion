@@ -1,0 +1,99 @@
+# 11-facturacion-sunat T1, escenario 5 (reportes.md §3.7): ticket de boleta y de factura con el hash vacío.
+nombre: ticket-hash-vacio
+descripcion: >-
+  Boleta BA01-00000018 y factura FA01-00000017 cobradas: imprimir cualquiera de las dos da 500, porque la
+  plantilla se carga con ResourceUtils.getFile y no se puede leer dentro del JAR (mismo Dockerfile que
+  producción). Por eso el QR no se observa en un PDF: se graban los campos que la plantilla le pasa, con
+  hashcode vacío. Según la plantilla, el QR sería RUC | BOLETA DE VENTA o FACTURA | número | IGV | total |
+  fecha dd/MM/yyyy | tipo de documento (etiqueta) | número | hash. Ninguna cabecera del dump tiene hash ni
+  salió de "N".
+referencias:
+  - '11-facturacion-sunat/tasks.md T1 (escenario 5)'
+  - '.specs/00-evaluacion/reportes.md §3.7; .specs/00-evaluacion/sunat.md §2.4; P-SUN-15'
+  - '11-facturacion-sunat/requirements.md §3 L5'
+  - 'Java-Backend/sisventas-backend/src/main/resources/comprobantes/ticketBoletaElectronica.jrxml:484-490 (QR)'
+  - 'Java-Backend/sisventas-backend/src/main/resources/comprobantes/ticketFacturaElectronica.jrxml:490-496 (QR)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/jasper/impl/BoletaJasperServiceImpl.java:51-55 (ResourceUtils.getFile)'
+decision_v2: >-
+  Corregir (L5, P-SUN-15): el QR sigue el Anexo 6 (normativa §5) y lleva el DigestValue real de
+  ComprobanteFirmado; la representación impresa la hace 12-reportes y debe funcionar empaquetada.
+  Contraparte en T6 y 12-reportes.
+pasos:
+  - nombre: iniciar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_b: id}
+  - nombre: cliente-dni
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_b}}", cliente: {id: 1}}
+    estado: 200
+  - nombre: agregar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_b}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_b}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: imprimir-boleta
+    metodo: POST
+    ruta: /api/backend/ventas/comprobante/boleta/{{id_b}}
+    estado: 500
+  - nombre: iniciar-factura
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_f: id}
+  - nombre: cliente-ruc
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_f}}", cliente: {id: 16}}
+    estado: 200
+  - nombre: agregar-factura
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_f}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-factura
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_f}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 10, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: imprimir-factura
+    metodo: POST
+    ruta: /api/backend/ventas/comprobante/factura/{{id_f}}
+    estado: 500
+verificaciones:
+  - nombre: campos-del-qr   # en el orden de la plantilla; RUC, fecha y número del cliente omitidos (R118)
+    sql: >-
+      SELECT docu_tipodocumento, docu_numero, docu_igv, docu_total, clie_tipo_doc_label, hashcode FROM
+      cabecera_comprobantes WHERE venta_id > 462 ORDER BY id
+  - nombre: hash-en-todo-el-historico   # ninguna cabecera tiene hash ni salió de "N"
+    sql: >-
+      SELECT COUNT(*) AS cabeceras, SUM(hashcode <> '') AS con_hash, SUM(docu_proce_status <> 'N') AS procesadas
+      FROM cabecera_comprobantes
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    nombre: <NOMBRE>         # incluye el nombre de clientes del dump
+    correo1: <EMAIL>         # clientes del dump
+    correo2: <EMAIL>

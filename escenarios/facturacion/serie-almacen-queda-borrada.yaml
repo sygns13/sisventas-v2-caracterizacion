@@ -1,0 +1,125 @@
+# 11-facturacion-sunat T1, escenario 3 (NUM-09; candidato 8 de backend.md): la serie de un almacén queda "borrada".
+nombre: serie-almacen-queda-borrada
+descripcion: >-
+  El UPDATE del correlativo escribe almacen_id en la columna borrado. Una serie de boleta del almacén 1
+  emite BY01-00000002 y queda con borrado = 1: desaparece de listar-all, GET por id da 404 y cobrar otra
+  venta con ella da 500 (mensaje null). Una serie del almacén 20 emite BZ01-00000002 y queda con borrado =
+  20: listar-all (borrado = 0) no la ofrece, pero GET por id (borrado != 1) todavía la devuelve. La serie
+  general 11 (almacén 0) no se ve afectada.
+referencias:
+  - '11-facturacion-sunat/tasks.md T1 (escenario 3)'
+  - '.specs/00-evaluacion/backend.md NUM-09; candidato 8'
+  - '.specs/preguntas.md R285; escenarios/ventas/serie-primer-numero (serie general, borrado queda en 0)'
+  - 'Java-Backend/sisventas-backend/src/main/resources/mybatis/mappers/InitComprobanteMapper.xml:190'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/InitComprobanteServiceImpl.java:256-274 (grabarRectificar)'
+decision_v2: >-
+  Corregir (candidato 8, NUM-09): emitir no cambia el estado de la serie ni su establecimiento. La
+  numeración es de Ventas (ADR-009): contraparte en 09-ventas T3.
+pasos:
+  - nombre: crear-serie-almacen-1
+    metodo: POST
+    ruta: /api/backend/init-comprobante
+    cuerpo: {numSerie: 1, letraSerie: Y, numero: 1, tipoComprobante: {id: 2}, almacenId: 1}
+    estado: 201
+  - nombre: crear-serie-almacen-20
+    metodo: POST
+    ruta: /api/backend/init-comprobante
+    cuerpo: {numSerie: 1, letraSerie: Z, numero: 1, tipoComprobante: {id: 2}, almacenId: 20}
+    estado: 201
+  - nombre: buscar-serie-1
+    metodo: GET
+    ruta: /api/backend/init-comprobante?tipo_comprobante_id=2&almacen_id=1&size=20
+    estado: 200
+    capturar: {id_serie_1: content.0.id}
+  - nombre: buscar-serie-20
+    metodo: GET
+    ruta: /api/backend/init-comprobante?tipo_comprobante_id=2&almacen_id=20&size=20
+    estado: 200
+    capturar: {id_serie_20: content.0.id}
+  - nombre: series-para-vender-antes   # las que ofrece la venta
+    metodo: GET
+    ruta: /api/backend/init-comprobante/listar-all?tipo_comprobante_id=2&almacen_id=1
+    estado: 200
+  - nombre: iniciar-1
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_1: id}
+  - nombre: agregar-1
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_1}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-1   # BY01-00000002; borrado = almacen_id = 1
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_1}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: "{{id_serie_1}}", tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: series-para-vender-despues   # ya no está
+    metodo: GET
+    ruta: /api/backend/init-comprobante/listar-all?tipo_comprobante_id=2&almacen_id=1
+    estado: 200
+  - nombre: leer-serie-1
+    metodo: GET
+    ruta: /api/backend/init-comprobante/{{id_serie_1}}
+    estado: 404
+  - nombre: iniciar-2
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_2: id}
+  - nombre: agregar-2
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_2}}", producto: {id: 15, activoLotes: 0}, precioVenta: 7, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 7, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-2-misma-serie
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_2}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: "{{id_serie_1}}", tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 500
+  - nombre: cobrar-2-serie-almacen-20   # BZ01-00000002; borrado = 20
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_2}}"}, importe: 7, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: "{{id_serie_20}}", tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: series-almacen-20-para-vender
+    metodo: GET
+    ruta: /api/backend/init-comprobante/listar-all?tipo_comprobante_id=2&almacen_id=20
+    estado: 200
+  - nombre: leer-serie-20
+    metodo: GET
+    ruta: /api/backend/init-comprobante/{{id_serie_20}}
+    estado: 200
+verificaciones:
+  - nombre: series
+    sql: >-
+      SELECT id, num_serie, letra_serie, numero, numero_actual, almacen_id, activo, borrado FROM
+      init_comprobantes WHERE id > 13 OR id = 11 ORDER BY id
+  - nombre: comprobantes
+    sql: >-
+      SELECT id, serie, numero, init_comprobante_id, estado, borrado FROM comprobantes WHERE id > 55 ORDER BY id
+  - nombre: ventas
+    sql: >-
+      SELECT id, estado, pagado, comprobante_id FROM ventas WHERE id > 462 ORDER BY id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    nombre: <NOMBRE>         # incluye el nombre de clientes del dump
+    correo1: <EMAIL>         # clientes del dump
+    correo2: <EMAIL>

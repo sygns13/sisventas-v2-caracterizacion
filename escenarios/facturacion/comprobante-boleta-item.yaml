@@ -1,0 +1,168 @@
+# 11-facturacion-sunat T1, escenario 1 (candidato 3 de backend.md): cabecera y detalle de una boleta.
+nombre: comprobante-boleta-item
+descripcion: >-
+  Boleta (serie 11) a un cliente con DNI, con cuatro líneas. Cada ítem recalcula el neto = total / 1.18
+  (escala 3 y luego 2, HALF_UP) y el IGV = neto × 18 %, sin mirar la venta: 1.15 → 0.98 + 0.18 = 1.16,
+  mientras la cabecera suma 0.97 + 0.18 (doble redondeo); 100.00 × 2 con 10 % (180.00) → 152.54 + 27.46;
+  100.00 con 5.00 fijo (95.00) → 80.51 + 14.49, pero item_preunitfin 90.00 (resta el descuento dos veces);
+  un exonerado de 30.00 → afectación "10" con 25.42 + 4.58, aunque la cabecera lo pone en docu_exonerada.
+  Todo va en "NIU", docu_descuento 0.00 con dos líneas rebajadas, icbper 0.50 con 0 bolsas, hashcode y cdr
+  vacíos, docu_enviaws "0" y docu_proce_status "N". El importe en letras dice "TRECIENTOS".
+referencias:
+  - '11-facturacion-sunat/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/backend.md candidato 3; .specs/00-evaluacion/sunat.md §2.1'
+  - '11-facturacion-sunat/requirements.md §3 L1, L2, L3 y "Se corrige"'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:507-661 (GenerarComprobante)'
+decision_v2: >-
+  Preservar los datos del emisor y del adquirente (L1) y el monto en letras como leyenda 1000 (L3), sin la
+  errata. Corregir (L2, "Se corrige"): unidad y afectación reales (catálogos 03 y 07), importes calculados
+  por 06 y no recalculados por ítem, descuentos informados y hash real. Contraparte en T5 (armado) y T6
+  (firma).
+pasos:
+  - nombre: crear-redondeo
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo: {nombre: sv-fac-redondeo, codigoUnidad: sv-fac-redondeo, precioUnidad: 1.15, precioCompra: 1, activoLotes: 0, afectoIsc: 0, afectoIgv: 1, tipoProducto: {id: 2}, marca: {id: 2}, presentacion: {id: 1}}
+    estado: 201
+  - nombre: buscar-redondeo
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-fac-redondeo
+    estado: 200
+    capturar: {id_redondeo: content.0.id}
+  - nombre: stock-redondeo
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_redondeo}}", cantidad: 10}
+    estado: 201
+  - nombre: crear-porcentaje
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo: {nombre: sv-fac-porcentaje, codigoUnidad: sv-fac-porcentaje, precioUnidad: 100, precioCompra: 60, activoLotes: 0, afectoIsc: 0, afectoIgv: 1, tipoProducto: {id: 2}, marca: {id: 2}, presentacion: {id: 1}}
+    estado: 201
+  - nombre: buscar-porcentaje
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-fac-porcentaje
+    estado: 200
+    capturar: {id_porcentaje: content.0.id}
+  - nombre: stock-porcentaje
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_porcentaje}}", cantidad: 10}
+    estado: 201
+  - nombre: crear-fijo
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo: {nombre: sv-fac-fijo, codigoUnidad: sv-fac-fijo, precioUnidad: 100, precioCompra: 60, activoLotes: 0, afectoIsc: 0, afectoIgv: 1, tipoProducto: {id: 2}, marca: {id: 2}, presentacion: {id: 1}}
+    estado: 201
+  - nombre: buscar-fijo
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-fac-fijo
+    estado: 200
+    capturar: {id_fijo: content.0.id}
+  - nombre: stock-fijo
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_fijo}}", cantidad: 10}
+    estado: 201
+  - nombre: crear-exonerado
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo: {nombre: sv-fac-exonerado, codigoUnidad: sv-fac-exonerado, precioUnidad: 30, precioCompra: 20, activoLotes: 0, afectoIsc: 0, afectoIgv: 2, tipoProducto: {id: 2}, marca: {id: 2}, presentacion: {id: 1}}
+    estado: 201
+  - nombre: buscar-exonerado
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-fac-exonerado
+    estado: 200
+    capturar: {id_exonerado: content.0.id}
+  - nombre: stock-exonerado
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_exonerado}}", cantidad: 10}
+    estado: 201
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: cliente-dni
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_venta}}", cliente: {id: 1}}
+    estado: 200
+  - nombre: agregar-redondeo
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: "{{id_redondeo}}", activoLotes: 0}, precioVenta: 1.15, precioCompra: 1, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 1.15, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: agregar-10-porciento
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: "{{id_porcentaje}}", activoLotes: 0}, precioVenta: 100, precioCompra: 60, cantidad: 2, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 10, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 180, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: agregar-5-fijo
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: "{{id_fijo}}", activoLotes: 0}, precioVenta: 100, precioCompra: 60, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 5, tipDescuento: 2, cantidadReal: 1, unidad: Unidad, precioTotal: 95, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: agregar-exonerado
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: "{{id_exonerado}}", activoLotes: 0}, precioVenta: 30, precioCompra: 20, cantidad: 1, almacenId: 1, esGrabado: 2, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 30, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 306.15, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT id, estado, subtotal_afecto, subtotal_inafecto, subtotal_exonerado, igv, isc, cantidad_icbper,
+      monto_icbper, total_monto FROM ventas WHERE id > 462 ORDER BY id
+  - nombre: emisor-y-adquirente   # datos personales: solo si coinciden (1) con empresas y clientes (R118)
+    sql: >-
+      SELECT BINARY c.empr_nroruc = BINARY e.ruc AS ruc_ok, BINARY c.empr_razonsocial = BINARY
+      UPPER(e.razonsocial) AS razonsocial_mayusculas, BINARY c.empr_direccion = BINARY UPPER(e.direccion) AS
+      direccion_mayusculas, c.empr_ubigeo <=> e.ubigeo AS ubigeo_ok, CHAR_LENGTH(c.empr_ubigeo) AS
+      ubigeo_largo, c.empr_tipodoc, c.empr_pais, c.clie_tipodoc, c.clie_tipo_doc_label, BINARY c.clie_numero =
+      BINARY cl.documento AS clie_numero_ok, BINARY c.clie_nombre = BINARY UPPER(cl.nombre) AS
+      clie_nombre_mayusculas, c.docu_fecha = DATE(c.created_at) AS fecha_del_servidor FROM
+      cabecera_comprobantes c JOIN ventas v ON v.id = c.venta_id JOIN clientes cl ON cl.id = v.cliente_id JOIN
+      empresas e ON e.id = c.empresa_id WHERE c.venta_id > 462 ORDER BY c.id
+  - nombre: cabecera-importes
+    sql: >-
+      SELECT venta_id, SUBSTRING(id_externo, 12) AS id_externo_sin_ruc, docu_tipodocumento, docu_numero,
+      docu_moneda, docu_gravada, docu_inafecta, docu_exonerada, docu_gratuita, docu_descuento, docu_subtotal,
+      docu_igv, tasa_igv, docu_isc, tasa_isc, icbper, docu_otrostributos, tasa_otrostributos, docu_otroscargos,
+      docu_percepcion, docu_total, importe_letras FROM cabecera_comprobantes WHERE venta_id > 462 ORDER BY id
+  - nombre: cabecera-envio   # nunca enviado: hash, CDR y enlaces vacíos
+    sql: >-
+      SELECT venta_id, hashcode, cdr, cdr_nota, cdr_observacion, docu_enviaws, docu_proce_status,
+      docu_proce_fecha, docu_link_pdf, docu_link_cdr, docu_link_xml, activo_cpe, activo, borrado FROM
+      cabecera_comprobantes WHERE venta_id > 462 ORDER BY id
+  - nombre: detalle
+    sql: >-
+      SELECT d.item_orden, d.item_unidad, d.item_cantidad, d.item_codproducto, d.item_descripcion,
+      d.item_afectacion, d.item_tipo_precio_venta, d.item_pventa, d.item_pventa_no_onerosa, d.item_to_subtotal,
+      d.item_to_igv, d.item_preunitfin FROM detalles_comprobantes d JOIN cabecera_comprobantes c ON c.id =
+      d.cabecera_id WHERE c.venta_id > 462 ORDER BY d.id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    nombre: <NOMBRE>         # incluye el nombre de clientes del dump
+    correo1: <EMAIL>         # clientes del dump
+    correo2: <EMAIL>

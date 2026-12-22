@@ -1,0 +1,110 @@
+# 11-facturacion-sunat T1, escenario 1 (candidato 3 de backend.md): cabecera y detalle de una factura.
+nombre: comprobante-factura-item
+descripcion: >-
+  Factura (serie 10) a un cliente con RUC, con dos líneas: una Caja X6 gravada de 42.00 → 35.59 + 6.41 con
+  unidad "NIU" (la caja solo aparece en la descripción) y un inafecto de 50.00 → afectación "10" con 42.37 +
+  7.63, aunque la cabecera lo pone en docu_inafecta. El IGV de los ítems suma 14.04 y el de la cabecera es
+  6.41. docu_tipodocumento "01", clie_tipodoc "6", icbper 0.50 con 0 bolsas, hashcode vacío y
+  docu_proce_status "N". El ubigeo del emisor tiene 5 caracteres.
+referencias:
+  - '11-facturacion-sunat/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/backend.md candidato 3; .specs/00-evaluacion/sunat.md §2.1'
+  - '11-facturacion-sunat/requirements.md §3 L1, L2, L3 y "Se corrige"; P-SUN-10, P-SUN-11, P-SUN-22'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/impl/VentaServiceImpl.java:507-661 (GenerarComprobante)'
+decision_v2: >-
+  Preservar los datos del emisor y del adquirente (L1). Corregir (L2, "Se corrige"): unidad y afectación
+  reales, el inafecto sin IGV, ICBPER solo si hay bolsas y ubigeo de 6 dígitos (P-SUN-25). Contraparte en
+  T5.
+pasos:
+  - nombre: crear-inafecto
+    metodo: POST
+    ruta: /api/backend/productos
+    cuerpo: {nombre: sv-fac-inafecto, codigoUnidad: sv-fac-inafecto, precioUnidad: 50, precioCompra: 30, activoLotes: 0, afectoIsc: 0, afectoIgv: 0, tipoProducto: {id: 2}, marca: {id: 2}, presentacion: {id: 1}}
+    estado: 201
+  - nombre: buscar-inafecto
+    metodo: GET
+    ruta: /api/backend/productos?buscar=sv-fac-inafecto
+    estado: 200
+    capturar: {id_inafecto: content.0.id}
+  - nombre: stock-inafecto
+    metodo: POST
+    ruta: /api/backend/stocks
+    cuerpo: {almacenId: 1, productoId: "{{id_inafecto}}", cantidad: 10}
+    estado: 201
+  - nombre: iniciar-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_venta: id}
+  - nombre: cliente-ruc
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_venta}}", cliente: {id: 16}}
+    estado: 200
+  - nombre: agregar-caja-x6
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: 15, activoLotes: 0}, precioVenta: 42, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 6, unidad: Caja X6, precioTotal: 42, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: agregar-inafecto
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_venta}}", producto: {id: "{{id_inafecto}}", activoLotes: 0}, precioVenta: 50, precioCompra: 30, cantidad: 1, almacenId: 1, esGrabado: 0, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 50, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-factura
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_venta}}"}, importe: 92, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 10, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+verificaciones:
+  - nombre: venta
+    sql: >-
+      SELECT id, estado, subtotal_afecto, subtotal_inafecto, subtotal_exonerado, igv, isc, cantidad_icbper,
+      monto_icbper, total_monto FROM ventas WHERE id > 462 ORDER BY id
+  - nombre: emisor-y-adquirente   # datos personales: solo si coinciden (1) con empresas y clientes (R118)
+    sql: >-
+      SELECT BINARY c.empr_nroruc = BINARY e.ruc AS ruc_ok, BINARY c.empr_razonsocial = BINARY
+      UPPER(e.razonsocial) AS razonsocial_mayusculas, BINARY c.empr_direccion = BINARY UPPER(e.direccion) AS
+      direccion_mayusculas, c.empr_ubigeo <=> e.ubigeo AS ubigeo_ok, CHAR_LENGTH(c.empr_ubigeo) AS
+      ubigeo_largo, c.empr_tipodoc, c.empr_pais, c.clie_tipodoc, c.clie_tipo_doc_label, BINARY c.clie_numero =
+      BINARY cl.documento AS clie_numero_ok, BINARY c.clie_nombre = BINARY UPPER(cl.nombre) AS
+      clie_nombre_mayusculas, c.docu_fecha = DATE(c.created_at) AS fecha_del_servidor FROM
+      cabecera_comprobantes c JOIN ventas v ON v.id = c.venta_id JOIN clientes cl ON cl.id = v.cliente_id JOIN
+      empresas e ON e.id = c.empresa_id WHERE c.venta_id > 462 ORDER BY c.id
+  - nombre: cabecera-importes
+    sql: >-
+      SELECT venta_id, SUBSTRING(id_externo, 12) AS id_externo_sin_ruc, docu_tipodocumento, docu_numero,
+      docu_moneda, docu_gravada, docu_inafecta, docu_exonerada, docu_gratuita, docu_descuento, docu_subtotal,
+      docu_igv, tasa_igv, docu_isc, tasa_isc, icbper, docu_otrostributos, tasa_otrostributos, docu_otroscargos,
+      docu_percepcion, docu_total, importe_letras FROM cabecera_comprobantes WHERE venta_id > 462 ORDER BY id
+  - nombre: cabecera-envio   # nunca enviado: hash, CDR y enlaces vacíos
+    sql: >-
+      SELECT venta_id, hashcode, cdr, cdr_nota, cdr_observacion, docu_enviaws, docu_proce_status,
+      docu_proce_fecha, docu_link_pdf, docu_link_cdr, docu_link_xml, activo_cpe, activo, borrado FROM
+      cabecera_comprobantes WHERE venta_id > 462 ORDER BY id
+  - nombre: detalle
+    sql: >-
+      SELECT d.item_orden, d.item_unidad, d.item_cantidad, d.item_codproducto, d.item_descripcion,
+      d.item_afectacion, d.item_tipo_precio_venta, d.item_pventa, d.item_pventa_no_onerosa, d.item_to_subtotal,
+      d.item_to_igv, d.item_preunitfin FROM detalles_comprobantes d JOIN cabecera_comprobantes c ON c.id =
+      d.cabecera_id WHERE c.venta_id > 462 ORDER BY d.id
+normalizar:   # fechas del servidor y datos personales del usuario, cliente y almacén (R118)
+  claves:
+    fecha: <FECHA>
+    hora: <HORA>
+    timestamp: <FECHA>
+    createdAt: <FECHA>
+    updatedAd: <FECHA>
+    name: <USERNAME>
+    email: <EMAIL>
+    nombres: <NOMBRES>
+    apellidoPaterno: <APELLIDO>
+    apellidoMaterno: <APELLIDO>
+    documento: <DOCUMENTO>
+    direccion: <DIRECCION>
+    telefono: <TELEFONO>
+    password: <HASH>
+    nombre: <NOMBRE>         # incluye el nombre de clientes del dump
+    correo1: <EMAIL>         # clientes del dump
+    correo2: <EMAIL>
