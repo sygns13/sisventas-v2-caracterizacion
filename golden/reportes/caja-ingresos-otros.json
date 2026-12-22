@@ -1,0 +1,56 @@
+{
+  "escenario": "reportes/caja-ingresos-otros",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/ingresos_otros/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Ingresos por Otros Movimientos realizados,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,",
+              "Fecha Desde:,,,01/12/2023,,,Fecha Hasta:,31/12/2025,",
+              "Tipo de Movimiento o Comprobante:,,,Todos,,,,,",
+              "Ingreso por Otros Registros - Monto Total (S/.):,,,,,,,,185.90",
+              "N°,,Sucursal,Concepto,Fecha,Hora,Tipo de Movimiento o Comprobante,Nro de Comprobante en caso aplique,Importe de Ingreso (S/.)",
+              "1,,Sede Principal,CONCEPTO 6,19/01/2024,14:40,Movimiento Libre,,50.00",
+              "2,,Sede Principal,CONCEPTO 4,27/12/2023,00:04,Movimiento Libre,,25.50",
+              "3,,Sede Principal,CONCEPTO 3,16/12/2023,23:15,Factura,F0254-58623547,45.40",
+              "4,,Sede Principal,CONCEPTO 2,16/12/2023,05:57,Movimiento Libre,F001-12345678,65.00",
+              "<HOY>,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/ingresos_otros/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Ingresos por Otros Movimientos realizados",
+          "Sucursal:  Todas las sucursales",
+          "Fecha Desde:  01/12/2023  Fecha Hasta:  31/12/2025",
+          "Tipo de Movimiento o Comprobante:  Todos",
+          "Ingreso por Otros Registros - Monto Total (S/.):  185.90",
+          "Tipo de Movimiento o  Nro de Comprobante en  Importe de Ingreso (S/.)",
+          "N°  Sucursal  Concepto  Fecha  Hora",
+          "Comprobante  caso aplique",
+          "1  Sede Principal  CONCEPTO 6  19/01/2024  14:40  Movimiento Libre  50.00",
+          "2  Sede Principal  CONCEPTO 4  27/12/2023  00:04  Movimiento Libre  25.50",
+          "3  Sede Principal  CONCEPTO 3  16/12/2023  23:15  Factura  F0254-58623547  45.40",
+          "4  Sede Principal  CONCEPTO 2  16/12/2023  05:57  Movimiento Libre  F001-12345678  65.00",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

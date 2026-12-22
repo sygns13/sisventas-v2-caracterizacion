@@ -1,0 +1,52 @@
+{
+  "escenario": "reportes/ticket-boleta",
+  "pasos": [
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/ventas/comprobante/boleta/456",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "EMPRESA SINTETICA 1",
+          "COMERCIAL SINTETICA 1",
+          "DIRECCION EMPRESA  HUARAZ",
+          "RUC:  20000000001",
+          "BOLETA DE VENTA ELECTRÓNICA",
+          "BA01-00000013",
+          "FECHA DE EMISIÓN:  12/08/2025",
+          "FECHA DE IMPRESIÓN: <HOY>",
+          "CLIENTE:",
+          "DNI  90000120",
+          "CLIENTE 012",
+          "CANT  PRODUCTO  P.U.  TOTAL",
+          "4.0 UNIDAD GENERAL  10.45  41.80",
+          "PRODUCTO ASDS SAD",
+          "SADAS GLORIA EDI",
+          "2.0 UNIDAD GENERAL  11.00  22.00",
+          "PRODUCTO ASDS SAD",
+          "SADAS GLORIA EDI",
+          "50.0 UNIDAD GENERAL  7.00  350.00",
+          "PRODUCTO SIN LOTES",
+          "GLORIA EDI",
+          "OP. GRABADA:  345.76",
+          "OP. INAFECTA:  0.00",
+          "OP. EXONERADA  0.00",
+          "DESCUENTO GLOBAL:  0.00",
+          "IMPORTE TOTAL:  416.30",
+          "IGV:  63.13",
+          "ISC:  4.91",
+          "OTROS TRIBUTOS:  0.00",
+          "OTROS CARGOS:  0.00",
+          "SON: CUATROCIENTOS DIECISEIS Y 30/100 SOLES",
+          "TIPO DE MONEDA: S/ SOLES",
+          "Representación Impresa de la Boleta de Venta",
+          "Consulte en:",
+          "https://cpe.ejemplo.test",
+          "GRACIAS POR SU COMPRA!"
+        ]
+      }
+    }
+  ]
+}

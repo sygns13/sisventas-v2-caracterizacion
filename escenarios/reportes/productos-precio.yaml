@@ -1,0 +1,34 @@
+# 12-reportes T1, escenario 1: reportProductosPrecio en XLSX (CSV) y PDF (texto).
+nombre: productos-precio
+descripcion: >-
+  Precio, costo y utilidad en la sucursal 1 y la unidad 1. La columna Utilidad repite el precio de venta (5.50
+  en vez de 2.10): la plantilla imprime precioVenta en lugar de utilidad (reportProductosPrecio.jrxml:238).
+  Con "Todas las sucursales" (almacen_id=0) sale siempre vacío: el mapper exige un almacén
+  (ProductoMapper.xml, listByParameterMapProductosVenta, a.id = #{ALMACEN_ID}). Se pide al backend
+  descomprimido: ver reportes/plantillas-dentro-del-jar.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/reportes.md §3 y §4.3'
+  - 'Java-Backend/sisventas-backend/src/main/resources/reportes/reportProductosPrecio.jrxml'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/ProductosPrecioReportServiceImpl.java'
+decision_v2: >-
+  Preservar filtros y columnas como L_PROD_PRECIO (12-reportes design §3, H-REP-03). Se corrige: Utilidad =
+  precio − costo, y "Todas" muestra el precio base (P-REP-09, R300).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: xlsx
+    metodo: GET
+    ruta: /api/descomprimido/producto_reportes/precio/export-xls?almacen_id=1&unidad_id=1
+    estado: 200
+  - nombre: pdf
+    metodo: GET
+    ruta: /api/descomprimido/producto_reportes/precio/export-pdf?almacen_id=1&unidad_id=1
+    estado: 200
+  - nombre: xlsx-todas-las-sucursales
+    metodo: GET
+    ruta: /api/descomprimido/producto_reportes/precio/export-xls?almacen_id=0&unidad_id=1
+    estado: 200
+normalizar:
+  patrones:   # solo la fecha de impresión del pie; las fechas de los datos quedan
+    - {regex: '^(,*)\d{2}/\d{2}/\d{4}(,+\d*,*|\s+Página.*)$', reemplazo: '$1<HOY>$2'}

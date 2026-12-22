@@ -1,0 +1,107 @@
+{
+  "escenario": "reportes/caja-egresos-compras",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/egresos_compras/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Egresos por Compras Realizadas,,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,,",
+              "Fecha Desde:,,,10/12/2023,,,,Fecha Hasta:,12/08/2025,",
+              "Estado de Compra:,,,Todos,,,,,,",
+              "Proveedor:,,,Todos,,,,,,",
+              "Egresos por Compras - Monto Total (S/.):,,,,,,,,,\"8,507,179.00\"",
+              "N°,,Sucursal,N° de Compra (Interno),Fecha,Hora,Estado de Compra,Comprobante,Proveedor,Importe Pagado por Compra (S/.)",
+              "1,,Sede Principal,C-S001-0000000073,12/08/2025,03:33:04,COMPRA REGISTRADA PAGADA,Nota de Venta 123-123213,PROVEEDOR 004 RUC 80000040000,8505250.00",
+              "2,,Sede Principal,C-S001-0000000072,18/01/2024,04:36:50,COMPRA REGISTRADA PAGADA,Nota de Venta 001-12345678,PROVEEDOR 002 RUC 80000020000,850.00",
+              "3,,Sede Principal,C-S001-0000000071,03/01/2024,22:00:28,COMPRA INICIADA,,PROVEEDOR 002 RUC 80000020000,0.00",
+              "4,,Sede Principal,C-S001-0000000070,03/01/2024,18:22:14,COMPRA INICIADA,,,0.00",
+              "5,,Sede Principal,C-S001-0000000069,03/01/2024,17:35:41,COMPRA INICIADA,,PROVEEDOR 002 RUC 80000020000,0.00",
+              "6,,Sede Principal,C-S001-0000000068,27/12/2023,00:06:43,COMPRA REGISTRADA PAGADA,,PROVEEDOR 002 RUC 80000020000,25.00",
+              "7,,Sede Principal,C-S001-0000000067,19/12/2023,15:12:06,COMPRA INICIADA,,,0.00",
+              "8,,Sede Principal,C-S001-0000000066,14/12/2023,00:11:03,COMPRA REGISTRADA PAGADA PARCIALMENTE,Factura 002-00235753,PROVEEDOR 002 RUC 80000020000,350.00",
+              "9,,Sede Principal,C-S001-0000000065,11/12/2023,02:12:51,COMPRA REGISTRADA PAGADA,,PROVEEDOR 002 RUC 80000020000,34.00",
+              "10,,Sede Principal,C-S001-0000000064,10/12/2023,04:57:33,COMPRA REGISTRADA PAGADA,Boleta 201-25874514,PROVEEDOR 001 RUC 80000010000,440.00",
+              "11,,Sede Principal,C-S001-0000000062,10/12/2023,21:18:58,COMPRA REGISTRADA PAGADA,Factura 005-00025844,PROVEEDOR 004 RUC 80000040000,110.00",
+              "12,,Sede Principal,C-S001-0000000061,10/12/2023,21:17:37,COMPRA INICIADA,,PROVEEDOR 002 RUC 80000020000,0.00",
+              "13,,Sede Principal,C-S001-0000000060,10/12/2023,20:51:10,COMPRA REGISTRADA PAGADA,Boleta 002-12345678,PROVEEDOR 002 RUC 80000020000,120.00",
+              "14,,Sede Principal,C-S001-0000000059,10/12/2023,20:17:23,COMPRA INICIADA,,PROVEEDOR 002 RUC 80000020000,0.00",
+              "15,,Sede Principal,C-S001-0000000058,10/12/2023,15:04:10,COMPRA INICIADA,,PROVEEDOR 002 RUC 80000020000,0.00",
+              "16,,Sede Principal,C-S001-0000000057,10/12/2023,14:53:55,COMPRA INICIADA,,PROVEEDOR 002 RUC 80000020000,0.00",
+              "17,,Sede Principal,C-S001-0000000056,10/12/2023,06:05:23,COMPRA INICIADA,,,0.00",
+              "18,,Sede Principal,C-S001-0000000055,10/12/2023,06:04:53,COMPRA INICIADA,,PROVEEDOR 004 RUC 80000040000,0.00",
+              "19,,Sede Principal,C-S001-0000000054,10/12/2023,06:04:17,COMPRA INICIADA,,PROVEEDOR 004 RUC 80000040000,0.00",
+              "20,,Sede Principal,C-S001-0000000053,10/12/2023,06:03:26,COMPRA INICIADA,,PROVEEDOR 004 RUC 80000040000,0.00",
+              "<HOY>,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/egresos_compras/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Egresos por Compras Realizadas",
+          "Sucursal:  Todas las sucursales",
+          "Fecha Desde:  10/12/2023  Fecha Hasta:  12/08/2025",
+          "Estado de Compra:  Todos",
+          "Proveedor:  Todos",
+          "Egresos por Compras - Monto Total (S/.):  8,507,179.00",
+          "N° de Compra (Interno)  Importe Pagado por Compra",
+          "N°  Sucursal  Fecha  Hora  Estado de Compra  Comprobante  Proveedor",
+          "(S/.)",
+          "1  Sede Principal  C-S001-0000000073  12/08/2025  03:33:04  COMPRA REGISTRADA  Nota de Venta 123-123213  PROVEEDOR 004 RUC  8505250.00",
+          "PAGADA  80000040000",
+          "2  Sede Principal  C-S001-0000000072  18/01/2024  04:36:50  COMPRA REGISTRADA  Nota de Venta 001-12345678  PROVEEDOR 002 RUC  850.00",
+          "PAGADA  80000020000",
+          "3  Sede Principal  C-S001-0000000071  03/01/2024  22:00:28  COMPRA INICIADA  PROVEEDOR 002 RUC  0.00",
+          "80000020000",
+          "4  Sede Principal  C-S001-0000000070  03/01/2024  18:22:14  COMPRA INICIADA  0.00",
+          "5  Sede Principal  C-S001-0000000069  03/01/2024  17:35:41  COMPRA INICIADA  PROVEEDOR 002 RUC  0.00",
+          "80000020000",
+          "6  Sede Principal  C-S001-0000000068  27/12/2023  00:06:43  COMPRA REGISTRADA  PROVEEDOR 002 RUC  25.00",
+          "PAGADA  80000020000",
+          "7  Sede Principal  C-S001-0000000067  19/12/2023  15:12:06  COMPRA INICIADA  0.00",
+          "8  Sede Principal  C-S001-0000000066  14/12/2023  00:11:03  COMPRA REGISTRADA  Factura 002-00235753  PROVEEDOR 002 RUC  350.00",
+          "PAGADA PARCIALMENTE  80000020000",
+          "9  Sede Principal  C-S001-0000000065  11/12/2023  02:12:51  COMPRA REGISTRADA  PROVEEDOR 002 RUC  34.00",
+          "PAGADA  80000020000",
+          "10  Sede Principal  C-S001-0000000064  10/12/2023  04:57:33  COMPRA REGISTRADA  Boleta 201-25874514  PROVEEDOR 001 RUC  440.00",
+          "PAGADA  80000010000",
+          "11  Sede Principal  C-S001-0000000062  10/12/2023  21:18:58  COMPRA REGISTRADA  Factura 005-00025844  PROVEEDOR 004 RUC  110.00",
+          "PAGADA  80000040000",
+          "12  Sede Principal  C-S001-0000000061  10/12/2023  21:17:37  COMPRA INICIADA  PROVEEDOR 002 RUC  0.00",
+          "80000020000",
+          "13  Sede Principal  C-S001-0000000060  10/12/2023  20:51:10  COMPRA REGISTRADA  Boleta 002-12345678  PROVEEDOR 002 RUC  120.00",
+          "PAGADA  80000020000",
+          "14  Sede Principal  C-S001-0000000059  10/12/2023  20:17:23  COMPRA INICIADA  PROVEEDOR 002 RUC  0.00",
+          "80000020000",
+          "15  Sede Principal  C-S001-0000000058  10/12/2023  15:04:10  COMPRA INICIADA  PROVEEDOR 002 RUC  0.00",
+          "80000020000",
+          "16  Sede Principal  C-S001-0000000057  10/12/2023  14:53:55  COMPRA INICIADA  PROVEEDOR 002 RUC  0.00",
+          "80000020000",
+          "17  Sede Principal  C-S001-0000000056  10/12/2023  06:05:23  COMPRA INICIADA  0.00",
+          "18  Sede Principal  C-S001-0000000055  10/12/2023  06:04:53  COMPRA INICIADA  PROVEEDOR 004 RUC  0.00",
+          "80000040000",
+          "19  Sede Principal  C-S001-0000000054  10/12/2023  06:04:17  COMPRA INICIADA  PROVEEDOR 004 RUC  0.00",
+          "80000040000",
+          "20  Sede Principal  C-S001-0000000053  10/12/2023  06:03:26  COMPRA INICIADA  PROVEEDOR 004 RUC  0.00",
+          "80000040000",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# 12-reportes T1, escenario 2: ticket de boleta (ticketBoletaElectronica), texto del PDF.
+nombre: ticket-boleta
+descripcion: >-
+  Boleta de la venta 456 (416.30, 3 líneas). El ticket no imprime el ICBPER: gravada + IGV + ISC suman 413.80,
+  y los 2.50 que faltan son 5 bolsas × 0.50. El QR es una imagen: no sale en el texto; sus campos están en
+  facturacion/ticket-hash-vacio (hash vacío). Se pide al backend descomprimido: ver
+  reportes/plantillas-dentro-del-jar.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 2)'
+  - '.specs/00-evaluacion/reportes.md §3.7'
+  - 'Java-Backend/sisventas-backend/src/main/resources/comprobantes/ticketBoletaElectronica.jrxml'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/comprobantes/impl/BoletaDetailReportServiceImpl.java'
+decision_v2: >-
+  Preservar el ticket de 75 mm como T_BOLETA con hash y QR reales de ComprobanteFirmado (L2, H-REP-04).
+  Corregir: imprimir el ICBPER cuando lo haya (P-REP-09, R300).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: pdf
+    metodo: POST
+    ruta: /api/descomprimido/ventas/comprobante/boleta/456
+    estado: 200
+normalizar:
+  patrones:   # la fecha de emisión queda
+    - {regex: '(FECHA DE IMPRESIÓN:\s*)\d{2}/\d{2}/\d{4}', reemplazo: '$1<HOY>'}

@@ -159,6 +159,16 @@ var desescapes = strings.NewReplacer(`\\`, `\`, `\t`, "\t", `\n`, "\n", `\0`, "\
 
 func desescapar(s string) string { return desescapes.Replace(s) }
 
+// TextoPDF extrae el texto de un PDF con pdftotext (servicio `pdf`: poppler fijado, sin red), por stdin/stdout.
+// -layout conserva las filas de las tablas.
+func (c Compose) TextoPDF(ctx context.Context, pdf []byte) (string, error) {
+	out, err := c.cmd(ctx, nil, bytes.NewReader(pdf), "exec", "-T", "pdf", "pdftotext", "-layout", "-enc", "UTF-8", "-", "-")
+	if err != nil {
+		return "", fmt.Errorf("texto del PDF: %w", err)
+	}
+	return string(out), nil
+}
+
 // ContadoresEscritura del servidor: si alguno cambia, alguien escribió.
 var ContadoresEscritura = []string{
 	"Com_insert", "Com_insert_select", "Com_update", "Com_update_multi", "Com_delete", "Com_delete_multi",

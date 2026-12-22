@@ -1,0 +1,80 @@
+{
+  "escenario": "reportes/cuentas-cobrar-detallado",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/venta_report/cuentas_cobrar_detallado/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Pagos Detallados de Ventas de Productos a Clientes,,,,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,,,,",
+              "Fecha Desde:,,,21/11/2023,,,,Fecha Hasta:,27/11/2023,,,",
+              "Estado de Pago:,,,Todas,,,,Usuario:,Todos,,,",
+              "Cliente:,,,Todos,,,,,,,,",
+              "Comprobante:,,,Todos,,,,Tipo:,Todas,,,",
+              "N°,,Sucursal,N° de Venta (Interno),Comprobante,Cliente,Fecha de Pago,Método de Pago,Datos de Pago,Importe de Pago (S/.),,Usuario",
+              "1,,Sede Principal,S001-0000000400,Boleta BA01 00000009,CLIENTE 033 DNI 9,27/11/2023,Efectivo,,10.00,,admin2",
+              "2,,Sede Principal,S001-0000000398,Factura FA01 00000010,CLIENTE 016 RUC 90000160000,27/11/2023,Tarjeta,Tarjeta: VISA Last 4: 1111,2.00,,admin2",
+              "3,,Sede Principal,S001-0000000398,Factura FA01 00000010,CLIENTE 016 RUC 90000160000,27/11/2023,Transferencia Bancaria,Banco: BANCO Nro. de Cuenta: 000-111 Nro. Operación: OP-1,1.00,,admin2",
+              "4,,Sede Principal,S001-0000000398,Factura FA01 00000010,CLIENTE 016 RUC 90000160000,27/11/2023,YAPE,Número de Celular: 999999999 Nro. Operación: OP-1,1.00,,admin2",
+              "5,,Sede Principal,S001-0000000398,Factura FA01 00000010,CLIENTE 016 RUC 90000160000,27/11/2023,Cheque,Banco: BANCO Nro. Cheque: CHEQUE-1,1.00,,admin2",
+              "6,,Sede Principal,S001-0000000398,Factura FA01 00000010,CLIENTE 016 RUC 90000160000,27/11/2023,Cheque,Banco: BANCO Nro. Cheque: CHEQUE-1,1.00,,admin2",
+              "7,,Sede Principal,S001-0000000397,Boleta BA01 00000008,CLIENTE 019 DNI 90000190,23/11/2023,Efectivo,,0.00,,admin2",
+              "8,,Sede Principal,S001-0000000396,Factura FA01 00000009,CLIENTE 016 RUC 90000160000,23/11/2023,Efectivo,,17.00,,admin2",
+              "9,,Sede Principal,S001-0000000395,Boleta BA01 00000007,CLIENTE 033 DNI 9,22/11/2023,Efectivo,,8.00,,admin2",
+              "10,,Sede Principal,S001-0000000394,Factura FA01 00000008,CLIENTE 016 RUC 90000160000,22/11/2023,Efectivo,,7.00,,admin2",
+              "11,,Sede Principal,S001-0000000393,Boleta BA01 00000005,CLIENTE 033 DNI 9,22/11/2023,Efectivo,,17.00,,admin2",
+              "12,,Sede Principal,S001-0000000391,Boleta BA01 00000006,CLIENTE 012 DNI 90000120,22/11/2023,Efectivo,,17.00,,admin2",
+              "13,,Sede Principal,S001-0000000382,Factura FA01 00000007,CLIENTE 012 DNI 90000120,21/11/2023,Efectivo,,17.00,,admin2",
+              "<HOY>,,,,,,,,,,1,"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/venta_report/cuentas_cobrar_detallado/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Pagos Detallados de Ventas de Productos a Clientes",
+          "Sucursal:  Todas las sucursales",
+          "Fecha Desde:  21/11/2023  Fecha Hasta:  27/11/2023",
+          "Estado de Pago:  Todas  Usuario:  Todos",
+          "Cliente:  Todos",
+          "Comprobante:  Todos  Tipo:  Todas",
+          "Fecha de Pago  Importe de Pago",
+          "N°  Sucursal  N° de Venta (Interno)  Comprobante  Cliente  Método de Pago  Datos de Pago  Usuario",
+          "(S/.)",
+          "1  Sede Principal  S001-0000000400  Boleta BA01 00000009  CLIENTE 033 DNI 9  27/11/2023  Efectivo  10.00  admin2",
+          "2  Sede Principal  S001-0000000398  Factura FA01 00000010  CLIENTE 016 RUC 90000160000  27/11/2023  Tarjeta  Tarjeta: VISA Last 4: 1111  2.00  admin2",
+          "Banco: BANCO Nro. de Cuenta: 000-111",
+          "3  Sede Principal  S001-0000000398  Factura FA01 00000010  CLIENTE 016 RUC 90000160000  27/11/2023  Transferencia Bancaria  1.00  admin2",
+          "Nro. Operación: OP-1",
+          "Número de Celular: 999999999 Nro.",
+          "4  Sede Principal  S001-0000000398  Factura FA01 00000010  CLIENTE 016 RUC 90000160000  27/11/2023  YAPE  1.00  admin2",
+          "Operación: OP-1",
+          "5  Sede Principal  S001-0000000398  Factura FA01 00000010  CLIENTE 016 RUC 90000160000  27/11/2023  Cheque  Banco: BANCO Nro. Cheque: CHEQUE-1  1.00  admin2",
+          "6  Sede Principal  S001-0000000398  Factura FA01 00000010  CLIENTE 016 RUC 90000160000  27/11/2023  Cheque  Banco: BANCO Nro. Cheque: CHEQUE-1  1.00  admin2",
+          "7  Sede Principal  S001-0000000397  Boleta BA01 00000008  CLIENTE 019 DNI 90000190  23/11/2023  Efectivo  0.00  admin2",
+          "8  Sede Principal  S001-0000000396  Factura FA01 00000009  CLIENTE 016 RUC 90000160000  23/11/2023  Efectivo  17.00  admin2",
+          "9  Sede Principal  S001-0000000395  Boleta BA01 00000007  CLIENTE 033 DNI 9  22/11/2023  Efectivo  8.00  admin2",
+          "10  Sede Principal  S001-0000000394  Factura FA01 00000008  CLIENTE 016 RUC 90000160000  22/11/2023  Efectivo  7.00  admin2",
+          "11  Sede Principal  S001-0000000393  Boleta BA01 00000005  CLIENTE 033 DNI 9  22/11/2023  Efectivo  17.00  admin2",
+          "12  Sede Principal  S001-0000000391  Boleta BA01 00000006  CLIENTE 012 DNI 90000120  22/11/2023  Efectivo  17.00  admin2",
+          "13  Sede Principal  S001-0000000382  Factura FA01 00000007  CLIENTE 012 DNI 90000120  21/11/2023  Efectivo  17.00  admin2",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

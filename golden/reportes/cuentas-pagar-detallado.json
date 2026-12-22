@@ -1,0 +1,108 @@
+{
+  "escenario": "reportes/cuentas-pagar-detallado",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/entrada_stock_report/cuentas_pagar_detallado/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Pagos Detallados de Compras de Productos a Proveedores,,,,,,,,,,,,,",
+              "Sucursal:,,,,Todas las sucursales,,,,,,,,,,",
+              "Fecha Desde:,,,,10/12/2023,,,,Fecha Hasta:,,12/08/2025,,,,",
+              "Estado de Pago:,,,,Todos,,,,Usuario:,,Todos,,,,",
+              "Proveedor:,,,,Todos,,,,,,,,,,",
+              "N°,,Sucursal,N° de Compra (Interno),,Comprobante,Proveedor,Fecha de Pago,,Método de Pago,,Datos del Pago,Importe de Pago (S/.),,Usuario",
+              "1,,Sede Principal,C-S001-0000000073,,Nota de Venta 123-123213,PROVEEDOR 004 RUC 80000040000,12/08/2025,,Efectivo,,,8505250.00,,admin2",
+              "2,,Sede Principal,C-S001-0000000072,,Nota de Venta 001-12345678,PROVEEDOR 002 RUC 80000020000,18/01/2024,,Efectivo,,,850.00,,admin2",
+              "3,,Sede Principal,C-S001-0000000068,,,PROVEEDOR 002 RUC 80000020000,27/12/2023,,Efectivo,,,25.00,,usuario-4",
+              "4,,Sede Principal,C-S001-0000000066,,Factura 002-00235753,PROVEEDOR 002 RUC 80000020000,13/12/2023,,Tarjeta,,Tarjeta: VISA Last 4: 1111,50.00,,admin2",
+              "5,,Sede Principal,C-S001-0000000066,,Factura 002-00235753,PROVEEDOR 002 RUC 80000020000,14/12/2023,,Efectivo,,,50.00,,admin2",
+              "6,,Sede Principal,C-S001-0000000066,,Factura 002-00235753,PROVEEDOR 002 RUC 80000020000,14/12/2023,,Tarjeta,,Tarjeta: VISA Last 4: 1111,50.00,,admin2",
+              "7,,Sede Principal,C-S001-0000000066,,Factura 002-00235753,PROVEEDOR 002 RUC 80000020000,14/12/2023,,Transferencia Bancaria,,Banco: BANCO Cuenta: 000-111 Nro. Operación: OP-1,50.00,,admin2",
+              "8,,Sede Principal,C-S001-0000000066,,Factura 002-00235753,PROVEEDOR 002 RUC 80000020000,14/12/2023,,YAPE,,Número de Celular: 999999999 Nro. Operación: OP-1,50.00,,admin2",
+              "9,,Sede Principal,C-S001-0000000066,,Factura 002-00235753,PROVEEDOR 002 RUC 80000020000,14/12/2023,,PLIN,,Número de Celular: 999999999 Nro. Operación: OP-1,50.00,,admin2",
+              "10,,Sede Principal,C-S001-0000000066,,Factura 002-00235753,PROVEEDOR 002 RUC 80000020000,14/12/2023,,Cheque,,Banco: BANCO Nro. Cheque: CHEQUE-1,50.00,,admin2",
+              "11,,Sede Principal,C-S001-0000000065,,,PROVEEDOR 002 RUC 80000020000,11/12/2023,,Efectivo,,,34.00,,admin2",
+              "12,,Sede Principal,C-S001-0000000064,,Boleta 201-25874514,PROVEEDOR 001 RUC 80000010000,11/12/2023,,Efectivo,,,440.00,,admin2",
+              "13,,Sede Principal,C-S001-0000000063,,Factura 002-00012345,PROVEEDOR 002 RUC 80000020000,10/12/2023,,Efectivo,,,31.20,,admin2",
+              "14,,Sede Principal,C-S001-0000000062,,Factura 005-00025844,PROVEEDOR 004 RUC 80000040000,10/12/2023,,Tarjeta,,Tarjeta: VISA Last 4: 1111,110.00,,admin2",
+              "15,,Sede Principal,C-S001-0000000060,,Boleta 002-12345678,PROVEEDOR 002 RUC 80000020000,10/12/2023,,Efectivo,,,120.00,,admin2",
+              "<HOY>,,,,,,,,,,,,,1,"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/entrada_stock_report/cuentas_pagar_detallado/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Pagos Detallados de Compras de Productos a Proveedores",
+          "Sucursal:  Todas las sucursales",
+          "Fecha Desde:  10/12/2023  Fecha Hasta:  12/08/2025",
+          "Estado de Pago:  Todos  Usuario:  Todos",
+          "Proveedor:  Todos",
+          "N° de Compra (Interno)  Importe de Pago",
+          "N°  Sucursal  Comprobante  Proveedor  Fecha de Pago  Método de Pago  Datos del Pago  Usuario",
+          "(S/.)",
+          "PROVEEDOR 004 RUC",
+          "1  Sede Principal  C-S001-0000000073  Nota de Venta 123-123213  12/08/2025  Efectivo  8505250.00  admin2",
+          "80000040000",
+          "PROVEEDOR 002 RUC",
+          "2  Sede Principal  C-S001-0000000072  Nota de Venta 001-12345678  18/01/2024  Efectivo  850.00  admin2",
+          "80000020000",
+          "PROVEEDOR 002 RUC",
+          "3  Sede Principal  C-S001-0000000068  27/12/2023  Efectivo  25.00  usuario-4",
+          "80000020000",
+          "PROVEEDOR 002 RUC",
+          "4  Sede Principal  C-S001-0000000066  Factura 002-00235753  13/12/2023  Tarjeta  Tarjeta: VISA Last 4: 1111  50.00  admin2",
+          "80000020000",
+          "PROVEEDOR 002 RUC",
+          "5  Sede Principal  C-S001-0000000066  Factura 002-00235753  14/12/2023  Efectivo  50.00  admin2",
+          "80000020000",
+          "PROVEEDOR 002 RUC",
+          "6  Sede Principal  C-S001-0000000066  Factura 002-00235753  14/12/2023  Tarjeta  Tarjeta: VISA Last 4: 1111  50.00  admin2",
+          "80000020000",
+          "PROVEEDOR 002 RUC  Banco: BANCO Cuenta: 000-111 Nro.",
+          "7  Sede Principal  C-S001-0000000066  Factura 002-00235753  14/12/2023  Transferencia Bancaria  50.00  admin2",
+          "80000020000  Operación: OP-1",
+          "PROVEEDOR 002 RUC  Número de Celular: 999999999 Nro.",
+          "8  Sede Principal  C-S001-0000000066  Factura 002-00235753  14/12/2023  YAPE  50.00  admin2",
+          "80000020000  Operación: OP-1",
+          "PROVEEDOR 002 RUC  Número de Celular: 999999999 Nro.",
+          "9  Sede Principal  C-S001-0000000066  Factura 002-00235753  14/12/2023  PLIN  50.00  admin2",
+          "80000020000  Operación: OP-1",
+          "PROVEEDOR 002 RUC  Banco: BANCO Nro. Cheque: CHEQUE-",
+          "10  Sede Principal  C-S001-0000000066  Factura 002-00235753  14/12/2023  Cheque  50.00  admin2",
+          "80000020000  1",
+          "PROVEEDOR 002 RUC",
+          "11  Sede Principal  C-S001-0000000065  11/12/2023  Efectivo  34.00  admin2",
+          "80000020000",
+          "PROVEEDOR 001 RUC",
+          "12  Sede Principal  C-S001-0000000064  Boleta 201-25874514  11/12/2023  Efectivo  440.00  admin2",
+          "80000010000",
+          "PROVEEDOR 002 RUC",
+          "13  Sede Principal  C-S001-0000000063  Factura 002-00012345  10/12/2023  Efectivo  31.20  admin2",
+          "80000020000",
+          "PROVEEDOR 004 RUC",
+          "14  Sede Principal  C-S001-0000000062  Factura 005-00025844  10/12/2023  Tarjeta  Tarjeta: VISA Last 4: 1111  110.00  admin2",
+          "80000040000",
+          "PROVEEDOR 002 RUC",
+          "15  Sede Principal  C-S001-0000000060  Boleta 002-12345678  10/12/2023  Efectivo  120.00  admin2",
+          "80000020000",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

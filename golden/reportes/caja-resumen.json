@@ -1,0 +1,67 @@
+{
+  "escenario": "reportes/caja-resumen",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/resumen/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Resumen de Caja - Desde: 21/11/2023 Hasta: 31/12/2025,,,,,,",
+              "Sucursal:,Sede Principal,,,,,",
+              "Caja Inicial,0.00,,Cierre de Caja,,\"(8,507,160.50-)\",",
+              "Ingresos,,,Salidas,,,",
+              ",Ventas (S/.),\"1,236.10\",,Compras (S/.),\"8,508,070.20\",",
+              ",Otros Ingresos,185.90,,Otros Egresos,512.30,",
+              ",Total Ingresos,\"1,422.00\",,Total Egresos,\"8,508,582.50\",",
+              "<HOY>,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/resumen/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Resumen de Caja - Desde: 21/11/2023 Hasta: 31/12/2025",
+          "Sucursal:  Sede Principal",
+          "Caja Inicial  0.00  Cierre de Caja  (8,507,160.50-)",
+          "Ingresos  Salidas",
+          "Ventas (S/.)  1,236.10  Compras (S/.)  8,508,070.20",
+          "Otros Ingresos  185.90  Otros Egresos  512.30",
+          "Total Ingresos  1,422.00  Total Egresos  8,508,582.50",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "aperturas-en-el-rango",
+      "filas": [
+        {
+          "almacen_id": "1",
+          "fecha": "2024-02-26",
+          "id": "1",
+          "monto_inicio": "100"
+        },
+        {
+          "almacen_id": "1",
+          "fecha": "2025-12-15",
+          "id": "5",
+          "monto_inicio": "50"
+        }
+      ]
+    }
+  ]
+}

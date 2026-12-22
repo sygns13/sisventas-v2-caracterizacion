@@ -1,0 +1,38 @@
+{
+  "escenario": "reportes/ticket-compra",
+  "pasos": [
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/entrada-stock/comprobante/74",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "EMPRESA SINTETICA 1",
+          "COMERCIAL SINTETICA 1",
+          "RUC:  20000000001",
+          "COMPRA DE PRODUCTOS",
+          "C-S001-0000000072",
+          "NOTA DE VENTA  001-12345678",
+          "FECHA DE COMPRA  18/01/2024",
+          "FECHA DE IMPRESIÓN: <HOY>",
+          "PROVEEDOR:",
+          "RUC:  80000020000",
+          "PROVEEDOR 002",
+          "SUCURSAL: SEDE PRINCIPAL",
+          "CANT  PRODUCTO  Costo U.  TOTAL",
+          "100.0 UNIDAD GENERAL  8.00  800.00",
+          "PRODUCTO ASDS SAD",
+          "SADAS GLORIA EDI",
+          "10.0 UNIDAD GENERAL  5.00  50.00",
+          "PRODUCTO SIN LOTES",
+          "GLORIA EDI",
+          "IMPORTE TOTAL:  850.00",
+          "SON: OCHOCIENTOS CINCUENTA Y 00/100 SOLES",
+          "TIPO DE MONEDA: S/ SOLES"
+        ]
+      }
+    }
+  ]
+}

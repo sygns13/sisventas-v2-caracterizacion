@@ -1,0 +1,25 @@
+# 12-reportes T1, escenario 1: reportClientes en XLSX (CSV) y PDF (texto).
+nombre: clientes
+descripcion: >-
+  Todos los clientes de la empresa. Se pide al backend descomprimido: ver reportes/plantillas-dentro-del-jar.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/reportes.md §3 y §4.3'
+  - 'Java-Backend/sisventas-backend/src/main/resources/reportes/reportClientes.jrxml'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/ClienteReportServiceImpl.java'
+decision_v2: >-
+  Preservar filtros y columnas como L_CLIENTES (12-reportes design §3, H-REP-03).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: xlsx
+    metodo: GET
+    ruta: /api/descomprimido/cliente_reportes/export-xls
+    estado: 200
+  - nombre: pdf
+    metodo: GET
+    ruta: /api/descomprimido/cliente_reportes/export-pdf
+    estado: 200
+normalizar:
+  patrones:   # solo la fecha de impresión del pie; las fechas de los datos quedan
+    - {regex: '^(,*)\d{2}/\d{2}/\d{4}(,+\d*,*|\s+Página.*)$', reemplazo: '$1<HOY>$2'}

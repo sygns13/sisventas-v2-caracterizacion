@@ -1,0 +1,73 @@
+{
+  "escenario": "reportes/productos-precio",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/producto_reportes/precio/export-xls?almacen_id=1&unidad_id=1",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Reporte de Precios de Productos,,,,,,,,",
+              "Sucursal:,Sede Principal,,,Unidad de,Unidad,,,",
+              "N°,Código,Producto,Tipo de Producto,Marca,Precio de Venta,Costo de Compra,Utilidad,",
+              "1,asdsadded,ABC Producto,GENERAL,SIN MARCA,5.50,3.40,5.50,",
+              "2,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,11.00,8.00,11.00,",
+              "3,asdsad,producto asdsad,GENERAL,SIN MARCA,3.60,3.50,3.60,",
+              "4,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,32.00,21.00,32.00,",
+              "5,543dsf43,Producto Sin Lotes,dasdsadsad,Gloria edi,7.00,5.00,7.00,",
+              "6,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,10.00,5.00,10.00,",
+              "<HOY>,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/producto_reportes/precio/export-pdf?almacen_id=1&unidad_id=1",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Precios de Productos",
+          "Sucursal: Sede Principal  Unidad de  Unidad",
+          "Precio de  Costo de",
+          "N°  Código  Producto  Tipo de Producto  Marca  Utilidad",
+          "Venta  Compra",
+          "1  asdsadded  ABC Producto  GENERAL  SIN MARCA  5.50  3.40  5.50",
+          "2  213dasxxx  producto asds sad sadas  tipoo producto 2  Gloria edi  11.00  8.00  11.00",
+          "3  asdsad  producto asdsad  GENERAL  SIN MARCA  3.60  3.50  3.60",
+          "4  sadsadsad  producto asdsad123  GENERAL  SIN MARCA  32.00  21.00  32.00",
+          "5  543dsf43  Producto Sin Lotes  dasdsadsad  Gloria edi  7.00  5.00  7.00",
+          "6  cod-prod1  producto ultimo prueba  GENERAL  SIN MARCA  10.00  5.00  10.00",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    },
+    {
+      "nombre": "xlsx-todas-las-sucursales",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/producto_reportes/precio/export-xls?almacen_id=0&unidad_id=1",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Reporte de Precios de Productos,,,,",
+              "Sucursal:,Todas las sucursales,Unidad de,Unidad,",
+              "<HOY>,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    }
+  ]
+}

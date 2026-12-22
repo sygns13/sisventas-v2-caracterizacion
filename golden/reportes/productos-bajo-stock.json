@@ -1,0 +1,51 @@
+{
+  "escenario": "reportes/productos-bajo-stock",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/bajo_stock/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Productos Bajos de Stock,,,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,,,",
+              "Criterio de Búsqueda:,,,,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Sucursal,Stock Mínimo,Stock Disponible",
+              "1,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,Local Edited,3,0",
+              "2,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,Local Edited,3,0",
+              "3,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sucursal 2 edited fs dsffdsf,23,10",
+              "4,,543dsf43,Producto Sin Lotes,dasdsadsad,Gloria edi,GENERAL,,sadsa,5,0",
+              ",<HOY>,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/bajo_stock/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Productos Bajos de Stock",
+          "Sucursal:  Todas las sucursales",
+          "Criterio de Búsqueda:",
+          "Stock Disponible",
+          "N°  Código  Producto  Tipo de Producto  Marca  Presentación  Composición  Sucursal  Stock Mínimo",
+          "1  asdsadded  ABC Producto  GENERAL  SIN MARCA  GENERAL  asdasd  Local Edited  3  0",
+          "2  213dasxxx  producto asds sad sadas  tipoo producto 2  Gloria edi  GENERAL  asd sads asdad  Local Edited  3  0",
+          "3  sadsadsad  producto asdsad123  GENERAL  SIN MARCA  GENERAL  sadsadsa  Sucursal 2 edited fs dsffdsf  23  10",
+          "4  543dsf43  Producto Sin Lotes  dasdsadsad  Gloria edi  GENERAL  sadsa  5  0",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "escenario": "reportes/productos-vencidos",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/vencidos/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Lotes Productos Vencidos,,,,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,,,,",
+              "Tipo de Búsqueda:,,,Productos vencidos,,,,,,,,",
+              "Criterio de Búsqueda:,,,,,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Sucursal,Lote,Stock del Lote,Fecha de Vencimiento",
+              "1,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,local prueba 4,asdsad,10,15/06/2020",
+              "2,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,Sede Principal,asdasd,2,15/06/2020",
+              "3,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,Sucursal 2 edited fs dsffdsf,sad24asd,32,15/06/2020",
+              "4,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,local nuevo,45dsfdsf,32,15/06/2020",
+              "5,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,Sede Principal,lote 2,9,15/06/2020",
+              "6,,asdsad,producto asdsad,GENERAL,SIN MARCA,GENERAL,asdsa,Sede Principal,lote ee,1,15/06/2020",
+              "7,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sede Principal,lote 1,9,15/06/2020",
+              "8,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sede Principal,lote3,15,15/06/2020",
+              "9,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sucursal 2 edited fs dsffdsf,lote b,10,15/06/2020",
+              "10,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,local nuevo,lote nuevo 3,13,15/06/2020",
+              "11,,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,GENERAL,composicion producto prueba,Sede Principal,lotel1,100,15/06/2020",
+              "12,,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,GENERAL,composicion producto prueba,Sede Principal,lote nuevo,10,15/06/2020",
+              ",<HOY>,,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/vencidos/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Lotes Productos Vencidos",
+          "Sucursal:  Todas las sucursales",
+          "Tipo de Búsqueda:  Productos vencidos",
+          "Criterio de Búsqueda:",
+          "Fecha de",
+          "N°  Código  Producto  Tipo de Producto  Marca  Presentación  Composición  Sucursal  Lote  Stock del Lote",
+          "Vencimiento",
+          "1  asdsadded  ABC Producto  GENERAL  SIN MARCA  GENERAL  asdasd  local prueba 4  asdsad  10  15/06/2020",
+          "2  asdsadded  ABC Producto  GENERAL  SIN MARCA  GENERAL  asdasd  Sede Principal  asdasd  2  15/06/2020",
+          "3  213dasxxx  producto asds sad sadas  tipoo producto 2  Gloria edi  GENERAL  asd sads asdad  Sucursal 2 edited fs dsffdsf  sad24asd  32  15/06/2020",
+          "4  213dasxxx  producto asds sad sadas  tipoo producto 2  Gloria edi  GENERAL  asd sads asdad  local nuevo  45dsfdsf  32  15/06/2020",
+          "5  213dasxxx  producto asds sad sadas  tipoo producto 2  Gloria edi  GENERAL  asd sads asdad  Sede Principal  lote 2  9  15/06/2020",
+          "6  asdsad  producto asdsad  GENERAL  SIN MARCA  GENERAL  asdsa  Sede Principal  lote ee  1  15/06/2020",
+          "7  sadsadsad  producto asdsad123  GENERAL  SIN MARCA  GENERAL  sadsadsa  Sede Principal  lote 1  9  15/06/2020",
+          "8  sadsadsad  producto asdsad123  GENERAL  SIN MARCA  GENERAL  sadsadsa  Sede Principal  lote3  15  15/06/2020",
+          "9  sadsadsad  producto asdsad123  GENERAL  SIN MARCA  GENERAL  sadsadsa  Sucursal 2 edited fs dsffdsf  lote b  10  15/06/2020",
+          "10  sadsadsad  producto asdsad123  GENERAL  SIN MARCA  GENERAL  sadsadsa  local nuevo  lote nuevo 3  13  15/06/2020",
+          "11  cod-prod1  producto ultimo prueba  GENERAL  SIN MARCA  GENERAL  composicion producto  Sede Principal  lotel1  100  15/06/2020",
+          "prueba",
+          "12  cod-prod1  producto ultimo prueba  GENERAL  SIN MARCA  GENERAL  composicion producto  Sede Principal  lote nuevo  10  15/06/2020",
+          "prueba",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    },
+    {
+      "nombre": "xlsx-vence-en-una-semana",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/vencidos/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Lotes Productos Vencidos,,,,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,,,,",
+              "Tipo de Búsqueda:,,,Productos que Vencen en 01 Semana,,,,,,,,",
+              "Criterio de Búsqueda:,,,,,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Sucursal,Lote,Stock del Lote,Fecha de Vencimiento",
+              "1,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,local prueba 4,asdsad,10,15/06/2020",
+              "2,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,Sede Principal,asdasd,2,15/06/2020",
+              "3,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,Sucursal 2 edited fs dsffdsf,sad24asd,32,15/06/2020",
+              "4,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,local nuevo,45dsfdsf,32,15/06/2020",
+              "5,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,Sede Principal,lote 2,9,15/06/2020",
+              "6,,asdsad,producto asdsad,GENERAL,SIN MARCA,GENERAL,asdsa,Sede Principal,lote ee,1,15/06/2020",
+              "7,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sede Principal,lote 1,9,15/06/2020",
+              "8,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sede Principal,lote3,15,15/06/2020",
+              "9,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sucursal 2 edited fs dsffdsf,lote b,10,15/06/2020",
+              "10,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,local nuevo,lote nuevo 3,13,15/06/2020",
+              "11,,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,GENERAL,composicion producto prueba,Sede Principal,lotel1,100,15/06/2020",
+              "12,,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,GENERAL,composicion producto prueba,Sede Principal,lote nuevo,10,15/06/2020",
+              "13,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,Sede Principal,SV-VENCE-PRONTO,9,<HOY+3>",
+              ",<HOY>,,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    }
+  ]
+}

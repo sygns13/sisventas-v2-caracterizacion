@@ -1,0 +1,30 @@
+# 12-reportes T1, escenario 1: reportCajaIngresoVentas en XLSX (CSV) y PDF (texto).
+nombre: caja-ingresos-ventas
+descripcion: >-
+  Ingresos por ventas del 21 al 27/11/2023. La columna de tipo rotula "Venta de Servicios" a ventas de bienes
+  (compara dos veces con VENTA_TIPO_BIENES, reportes.md §3.5). Se pide al backend descomprimido: ver
+  reportes/plantillas-dentro-del-jar.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/reportes.md §3 y §4.3'
+  - 'Java-Backend/sisventas-backend/src/main/resources/reportes/reportCajaIngresoVentas.jrxml'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/CajaIngresoVentasReportServiceImpl.java'
+decision_v2: >-
+  Preservar filtros y columnas como L_CAJA_ING_VENTAS (12-reportes design §3, H-REP-03). Se corrige el rótulo
+  de tipo de venta (P-REP-09, R300).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: xlsx
+    metodo: POST
+    ruta: /api/descomprimido/caja_reportes/ingresos_ventas/export-xls
+    cuerpo: {fechaInicio: "2023-11-21", fechaFinal: "2023-11-27"}
+    estado: 200
+  - nombre: pdf
+    metodo: POST
+    ruta: /api/descomprimido/caja_reportes/ingresos_ventas/export-pdf
+    cuerpo: {fechaInicio: "2023-11-21", fechaFinal: "2023-11-27"}
+    estado: 200
+normalizar:
+  patrones:   # solo la fecha de impresión del pie; las fechas de los datos quedan
+    - {regex: '^(,*)\d{2}/\d{2}/\d{4}(,+\d*,*|\s+Página.*)$', reemplazo: '$1<HOY>$2'}

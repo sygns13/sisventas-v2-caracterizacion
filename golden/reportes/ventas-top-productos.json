@@ -1,0 +1,55 @@
+{
+  "escenario": "reportes/ventas-top-productos",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/venta_report/top_productos/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte Top de Productos más Vendidos,,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,,",
+              "Fecha Desde:,,,21/11/2023,,,Fecha Hasta:,27/11/2023,,",
+              "Usuario:,,,Todos,,,,,,",
+              "Cliente:,,,Todos,,,,,,",
+              "Tipo de Producto:,,,Todos,,,Presentación de,Todos,,",
+              "Marca de Producto:,,,Todas,,,,,,",
+              "N°,,Tipo de Producto,Marca,Presentación del Producto,Producto,N° de Unidades Vendidas,N° de Ventas del Producto,Importe Generado (S/.),",
+              "1,,GENERAL,SIN MARCA,GENERAL,producto ultimo prueba,12,11,120.00,",
+              "2,,dasdsadsad,Gloria edi,GENERAL,Producto Sin Lotes,10,9,70.00,",
+              "<HOY>,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/venta_report/top_productos/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte Top de Productos más Vendidos",
+          "Sucursal:  Todas las sucursales",
+          "Fecha Desde:  21/11/2023  Fecha Hasta:  27/11/2023",
+          "Usuario:  Todos",
+          "Cliente:  Todos",
+          "Tipo de Producto:  Todos  Presentación de  Todos",
+          "Marca de Producto:  Todas",
+          "N° de Ventas del Producto",
+          "N°  Tipo de Producto  Marca  Presentación del Producto  Producto  N° de Unidades Vendidas  Importe Generado (S/.)",
+          "1  GENERAL  SIN MARCA  GENERAL  producto ultimo prueba  12  11  120.00",
+          "2  dasdsadsad  Gloria edi  GENERAL  Producto Sin Lotes  10  9  70.00",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

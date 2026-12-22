@@ -39,6 +39,8 @@ escenarios/<componente>/<nombre>.yaml ──► arnes probar ──► golden/<c
 
 - **Aislamiento.** Red `sv-legado-ref` interna (`internal: true`): el legado no tiene salida al host y no puede alcanzar el `MySQL80`. Solo el gateway se publica, y en `127.0.0.1`. El servicio `cli` (perfil `herramientas`) es el único que habla con el host, solo con `mysqldump --single-transaction` y `SHOW GLOBAL STATUS`.
 - **Legado sin modificar.** Las imágenes se construyen con los `Dockerfile` del legado tal cual (contexto de solo lectura). La configuración se pasa por entorno (`SPRING_DATASOURCE_*`, `ZUUL_ROUTES_*`), como en su compose de producción.
+- **Reportes (`12-reportes` T1).** 24 de las 28 plantillas Jasper no se pueden leer dentro del JAR (500, dorado `reportes/plantillas-dentro-del-jar`). El servicio `backend-descomprimido` corre la misma imagen con el JAR descomprimido y se pide por `/api/descomprimido/**` en vez de `/api/backend/**`. El `backend` normal no cambia.
+- **PDF y XLSX.** El arnés los reconoce por su firma y guarda texto: del XLSX, un CSV por hoja (sin filas ni columnas vacías); del PDF, las líneas de `pdftotext -layout` (servicio `pdf`, poppler fijado en `versions.env`, sin red). Las imágenes (QR) no salen.
 - **Secretos.** El client id y el secreto OAuth, y las credenciales del `MySQL80` (solo para la verificación), se leen en runtime de `Java-Backend/sisventas-security/src/main/resources/application.properties` y no se escriben en disco. El MySQL del contenedor usa una clave nueva de `.env`. El snapshot (hashes y tokens del legado, P-SEG-11) vive solo en el volumen `sv-legado-snapshot`.
 - **Usuario de prueba.** En la copia restaurada, el hash de `SV_LEGADO_USUARIO_PRUEBA` (por defecto `admin2`, empresa 1) se reemplaza por `bcrypt(SV_LEGADO_CLAVE_PRUEBA)`. El dump original no cambia.
 - **Dorados.** Guardan solo respuestas (estado y cuerpo) y filas de las verificaciones, en JSON con claves ordenadas. Los tokens (`access_token`, `refresh_token`, `jti` y cualquier JWT) se reemplazan siempre por `<TOKEN>`. Cada escenario agrega sus reglas en `normalizar`. Si el resultado contiene la clave de prueba, su hash de preparación, el secreto del cliente o un token, la ejecución falla.
@@ -56,6 +58,8 @@ preparacion:                        # opcional (R117): datos que el legado no de
       INSERT INTO empresas (id, razonsocial, activo, borrado) VALUES (2, 'X', 1, 0);
       INSERT INTO users (name, password, …) VALUES ('sv-x', '{{hash_clave_prueba}}', …);
       # variables: usuario_prueba, hash_clave_prueba (bcrypt de la clave de prueba). Sin USE, GRANT, usuarios, bases ni archivos
+  - nombre: datos-sinteticos        # o un archivo compartido, en vez de sql: escenarios/<componente>/<nombre>.sql
+    archivo: reportes/datos-sinteticos.sql
 pasos:
   - nombre: crear
     metodo: POST                    # GET POST PUT DELETE PATCH
@@ -86,7 +90,7 @@ verificaciones:                     # una sentencia SELECT/SHOW/WITH
     sql: SELECT COUNT(*) AS total FROM marcas
 normalizar:
   claves: {timestamp: <FECHA>}      # clave JSON (cualquier nivel) → reemplazo
-  patrones: [{regex: '\d{4}-\d{2}-\d{2}', reemplazo: <DIA>}]
+  patrones: [{regex: '\d{4}-\d{2}-\d{2}', reemplazo: <DIA>}]   # admite grupos: '$1<HOY>'. En PDF y XLSX se aplica por línea
 ```
 
 ## Verificación (T9)

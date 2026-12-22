@@ -1,0 +1,287 @@
+{
+  "escenario": "reportes/fuga-otra-empresa",
+  "pasos": [
+    {
+      "nombre": "sucursal-todas",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/producto_reportes/sucursal/export-xls?almacen_id=0",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Reporte de Producto por Sucursal,,,,,,",
+              "Sucursal:,Todas las sucursales,,,Unidad de Medida:,Unidad,",
+              "N°,Código,Producto,Tipo de Producto,Marca,Cantidad,",
+              "1,asdsadded,ABC Producto,GENERAL,SIN MARCA,3251,",
+              "2,123456,Producto 01 Edited 2 e,GENERAL,SIN MARCA,0,",
+              "3,1234,Producto 01 Edited 2 ee,GENERAL,SIN MARCA,0,",
+              "4,ad1qasdasd,Producto 4,tipoo producto 2,Gloria edi,0,",
+              "5,angu-001,producto angular last,tipoo producto 2,asdsad,0,",
+              "6,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,173,",
+              "7,asdsad,producto asdsad,GENERAL,SIN MARCA,10,",
+              "8,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,297,",
+              "9,cod_angular,producto desde angular,GENERAL,SIN MARCA,0,",
+              "10,543dsf43,Producto Sin Lotes,dasdsadsad,Gloria edi,241,",
+              "11,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,110,",
+              "12,123124556,prueba producto con detalle uniadad,GENERAL,SIN MARCA,0,",
+              "13,SV900,SV-PRODUCTO-EMPRESA-2,SV-TIPO-E2,SV-MARCA-E2,5,",
+              "<HOY>,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "sucursal-almacen-ajeno",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/producto_reportes/sucursal/export-xls?almacen_id=100",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Reporte de Producto por Sucursal,,,,,,",
+              "Sucursal:,sv-almacen-empresa-2,,,Unidad de Medida:,Unidad,",
+              "N°,Código,Producto,Tipo de Producto,Marca,Cantidad,",
+              "1,SV900,SV-PRODUCTO-EMPRESA-2,SV-TIPO-E2,SV-MARCA-E2,5,",
+              "<HOY>,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "inventario-todas",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/inventario/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Inventario de Productos,,,,,,,,,,,,,,,,",
+              "Sucursal:,,,,Todas las sucursales,,,,,,,,,,,,,",
+              "Nombre de Producto:,,,,Todos,,,,Código:,,Todos,,,,,,,",
+              "Tipo de Producto:,,,,Todos,,,,Marca:,,Todas,,,,,,,",
+              "Presentación de Producto:,,,,Todas,,,,Composición:,,Todos,,,,,,,",
+              "Ubicación de Producto:,,,,Todas,,,,Prioridad:,,Todas,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Stock Actual,Stock Mínimo,Precio de Venta,Costo de Compra,Prioridad,Ubicación,IGV,ISC,,Lotes",
+              "1,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,3251,3,7.60,5.40,Media,,Grabado,No,,Si",
+              "2,,123456,Producto 01 Edited 2 e,GENERAL,SIN MARCA,GENERAL,composicion edited,0,0,3.00,2.00,Media,,Grabado,No,,Si",
+              "3,,1234,Producto 01 Edited 2 ee,GENERAL,SIN MARCA,GENERAL,composicion edited,0,0,3.00,2.00,Media,,Grabado,No,,Si",
+              "4,,ad1qasdasd,Producto 4,tipoo producto 2,Gloria edi,Botella,Agua 400 Mlt,0,3,5.50,2.30,Media,Estante A4,Grabado,Si,,Si",
+              "5,,angu-001,producto angular last,tipoo producto 2,asdsad,Botella,angular,0,1,2.00,1.00,Media,estante a,Grabado,No,,Si",
+              "6,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,173,3,11.00,8.00,Media,asdsad,Grabado,Si,,Si",
+              "7,,asdsad,producto asdsad,GENERAL,SIN MARCA,GENERAL,asdsa,10,0,3.60,3.50,Media,,Grabado,No,,Si",
+              "8,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,297,23,32.00,21.00,Media,sadasd,Grabado,No,,Si",
+              "9,,cod_angular,producto desde angular,GENERAL,SIN MARCA,GENERAL,compo angular,0,11,33.00,22.00,Media,ubica angular,Grabado,No,,Si",
+              "10,,543dsf43,Producto Sin Lotes,dasdsadsad,Gloria edi,GENERAL,,241,5,7.00,5.00,Media,,Grabado,No,,No",
+              "11,,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,GENERAL,composicion producto prueba,110,5,10.00,5.00,Media,estante a,Grabado,Si,,Si",
+              "12,,123124556,prueba producto con detalle uniadad,GENERAL,SIN MARCA,GENERAL,hidrosetalina 500,0,15,30.00,20.00,Media,,Grabado,No,,Si",
+              "13,,SV900,SV-PRODUCTO-EMPRESA-2,SV-TIPO-E2,SV-MARCA-E2,SV-PRES-E2,,5,50,20.00,10.00,Media,,Grabado,No,,Si",
+              ",<HOY>,,,,,,,,,,,,,,,1,"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "inventario-almacen-ajeno",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/inventario/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Inventario de Productos,,,,,,,,,,,,,,,,",
+              "Sucursal:,,,,sv-almacen-empresa-2,,,,,,,,,,,,,",
+              "Nombre de Producto:,,,,Todos,,,,Código:,,Todos,,,,,,,",
+              "Tipo de Producto:,,,,Todos,,,,Marca:,,Todas,,,,,,,",
+              "Presentación de Producto:,,,,Todas,,,,Composición:,,Todos,,,,,,,",
+              "Ubicación de Producto:,,,,Todas,,,,Prioridad:,,Todas,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Stock Actual,Stock Mínimo,Precio de Venta,Costo de Compra,Prioridad,Ubicación,IGV,ISC,,Lotes",
+              "1,,SV900,SV-PRODUCTO-EMPRESA-2,SV-TIPO-E2,SV-MARCA-E2,SV-PRES-E2,,5,50,20.00,10.00,Media,,Grabado,No,,Si",
+              ",<HOY>,,,,,,,,,,,,,,,1,"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "bajo-stock-todas",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/bajo_stock/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Productos Bajos de Stock,,,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,,,",
+              "Criterio de Búsqueda:,,,,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Sucursal,Stock Mínimo,Stock Disponible",
+              "1,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,Local Edited,3,0",
+              "2,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,Local Edited,3,0",
+              "3,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sucursal 2 edited fs dsffdsf,23,10",
+              "4,,543dsf43,Producto Sin Lotes,dasdsadsad,Gloria edi,GENERAL,,sadsa,5,0",
+              "5,,SV900,SV-PRODUCTO-EMPRESA-2,SV-TIPO-E2,SV-MARCA-E2,SV-PRES-E2,,sv-almacen-empresa-2,50,5",
+              ",<HOY>,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "bajo-stock-almacen-ajeno",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/bajo_stock/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Productos Bajos de Stock,,,,,,,,,",
+              "Sucursal:,,,sv-almacen-empresa-2,,,,,,,",
+              "Criterio de Búsqueda:,,,,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Sucursal,Stock Mínimo,Stock Disponible",
+              "1,,SV900,SV-PRODUCTO-EMPRESA-2,SV-TIPO-E2,SV-MARCA-E2,SV-PRES-E2,,sv-almacen-empresa-2,50,5",
+              ",<HOY>,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "vencidos-todas",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/vencidos/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Lotes Productos Vencidos,,,,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,,,,",
+              "Tipo de Búsqueda:,,,Productos vencidos,,,,,,,,",
+              "Criterio de Búsqueda:,,,,,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Sucursal,Lote,Stock del Lote,Fecha de Vencimiento",
+              "1,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,local prueba 4,asdsad,10,15/06/2020",
+              "2,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,Sede Principal,asdasd,2,15/06/2020",
+              "3,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,Sucursal 2 edited fs dsffdsf,sad24asd,32,15/06/2020",
+              "4,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,local nuevo,45dsfdsf,32,15/06/2020",
+              "5,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,Sede Principal,lote 2,9,15/06/2020",
+              "6,,asdsad,producto asdsad,GENERAL,SIN MARCA,GENERAL,asdsa,Sede Principal,lote ee,1,15/06/2020",
+              "7,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sede Principal,lote 1,9,15/06/2020",
+              "8,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sede Principal,lote3,15,15/06/2020",
+              "9,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,Sucursal 2 edited fs dsffdsf,lote b,10,15/06/2020",
+              "10,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,local nuevo,lote nuevo 3,13,15/06/2020",
+              "11,,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,GENERAL,composicion producto prueba,Sede Principal,lotel1,100,15/06/2020",
+              "12,,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,GENERAL,composicion producto prueba,Sede Principal,lote nuevo,10,15/06/2020",
+              "13,,SV900,SV-PRODUCTO-EMPRESA-2,SV-TIPO-E2,SV-MARCA-E2,SV-PRES-E2,,sv-almacen-empresa-2,SV-LOTE-E2,5,15/06/2020",
+              ",<HOY>,,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "vencidos-almacen-ajeno",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/vencidos/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Lotes Productos Vencidos,,,,,,,,,,",
+              "Sucursal:,,,sv-almacen-empresa-2,,,,,,,,",
+              "Tipo de Búsqueda:,,,Productos vencidos,,,,,,,,",
+              "Criterio de Búsqueda:,,,,,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Sucursal,Lote,Stock del Lote,Fecha de Vencimiento",
+              "1,,SV900,SV-PRODUCTO-EMPRESA-2,SV-TIPO-E2,SV-MARCA-E2,SV-PRES-E2,,sv-almacen-empresa-2,SV-LOTE-E2,5,15/06/2020",
+              ",<HOY>,,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "movimientos-todas",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/movimiento_productos_reportes/movimiento/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Movimientos Libres de Productos,,,,,,,,,,,,",
+              "Sucursal:,,,,Todas las sucursales,,,,,,,,,",
+              "Tipo de Movimiento,,,,Todos,,,,,,,,,",
+              "Fecha Deste:,,,,15/12/2023,,,,Fecha Hasta:,31/12/2023,,,,",
+              "Busqueda por Palabra:,,,,,,,,,,,,,",
+              "N°,,Fecha,Hora,Producto,Código,Tipo de Producto,Marca,Presentación,Lote,Tipo de Movimiento,Cantidad,Motivo,Usuario",
+              "1,,20/12/2023,10:00,SV-PRODUCTO-EMPRESA-2,SV900,SV-TIPO-E2,SV-MARCA-E2,SV-PRES-E2,SV-LOTE-E2,Ingreso,5,Movimiento de la empresa 2,usuario-1",
+              "<HOY>,,,,,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "movimientos-almacen-ajeno",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/movimiento_productos_reportes/movimiento/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Movimientos Libres de Productos,,,,,,,,,,,,",
+              "Sucursal:,,,,sv-almacen-empresa-2,,,,,,,,,",
+              "Tipo de Movimiento,,,,Todos,,,,,,,,,",
+              "Fecha Deste:,,,,15/12/2023,,,,Fecha Hasta:,31/12/2023,,,,",
+              "Busqueda por Palabra:,,,,,,,,,,,,,",
+              "N°,,Fecha,Hora,Producto,Código,Tipo de Producto,Marca,Presentación,Lote,Tipo de Movimiento,Cantidad,Motivo,Usuario",
+              "1,,20/12/2023,10:00,SV-PRODUCTO-EMPRESA-2,SV900,SV-TIPO-E2,SV-MARCA-E2,SV-PRES-E2,SV-LOTE-E2,Ingreso,5,Movimiento de la empresa 2,usuario-1",
+              "<HOY>,,,,,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "empresa-del-usuario-y-del-producto",
+      "filas": [
+        {
+          "empresa_almacen": "2",
+          "empresa_producto": "2",
+          "empresa_usuario": "1"
+        }
+      ]
+    }
+  ]
+}

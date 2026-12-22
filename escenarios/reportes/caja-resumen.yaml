@@ -1,0 +1,36 @@
+# 12-reportes T1, escenario 1 y 5: reportResumenCaja en XLSX (CSV) y PDF (texto).
+nombre: caja-resumen
+descripcion: >-
+  Resumen de la sucursal 1 del 21/11/2023 al 31/12/2025. "Caja Inicial" siempre es 0.00: el servicio fija
+  setCajaInicial(0) y no lee ninguna apertura (tasks.md T1, escenario 5), aunque en el rango hay sesiones
+  abiertas con 100 y 50 (verificación). Se pide al backend descomprimido: ver
+  reportes/plantillas-dentro-del-jar.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 1 y 5)'
+  - '.specs/00-evaluacion/reportes.md §3 y §4.3'
+  - 'Java-Backend/sisventas-backend/src/main/resources/reportes/reportResumenCaja.jrxml'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/ResumenCajaReportServiceImpl.java'
+decision_v2: >-
+  Preservar filtros y columnas como L_CAJA_RESUMEN (12-reportes design §3, H-REP-03). Se corrige: la caja
+  inicial sale de la apertura de la sesión (P-REP-09, R300).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: xlsx
+    metodo: POST
+    ruta: /api/descomprimido/caja_reportes/resumen/export-xls
+    cuerpo: {almacenId: 1, fechaInicio: "2023-11-21", fechaFinal: "2025-12-31"}
+    estado: 200
+  - nombre: pdf
+    metodo: POST
+    ruta: /api/descomprimido/caja_reportes/resumen/export-pdf
+    cuerpo: {almacenId: 1, fechaInicio: "2023-11-21", fechaFinal: "2025-12-31"}
+    estado: 200
+verificaciones:
+  - nombre: aperturas-en-el-rango
+    sql: >-
+      SELECT d.id, c.almacen_id, d.fecha, d.monto_inicio FROM caja_datos d INNER JOIN cajas c ON c.id = d.caja_id
+      WHERE d.fecha BETWEEN '2023-11-21' AND '2025-12-31' ORDER BY d.id
+normalizar:
+  patrones:   # solo la fecha de impresión del pie; las fechas de los datos quedan
+    - {regex: '^(,*)\d{2}/\d{2}/\d{4}(,+\d*,*|\s+Página.*)$', reemplazo: '$1<HOY>$2'}

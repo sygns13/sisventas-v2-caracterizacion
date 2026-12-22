@@ -1,0 +1,106 @@
+{
+  "escenario": "reportes/clientes",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/cliente_reportes/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Reporte de Clientes,,,,,,,,",
+              "N°,Nombre,Tipo de Documento,Documento de Identidad,Dirección,Teléfono,Correo Electrónico 1,Correo Electrónico 2,",
+              "1,CLIENTE 001,DNI,90000010,DIRECCION CLIENTE 1,999999991,cliente1@ejemplo.test,cliente1b@ejemplo.test,",
+              "2,CLIENTE 004,DNI,90000040,DIRECCION CLIENTE 4,,,,",
+              "3,CLIENTE 007,RUC,90000070000,DIRECCION CLIENTE 7,999999997,cliente7@ejemplo.test,cliente7b@ejemplo.test,",
+              "4,CLIENTE 008,CARNET EXT.,9000008000,DIRECCION CLIENTE 8,999999998,cliente8@ejemplo.test,,",
+              "5,CLIENTE 010,DNI,90000100,DIRECCION CLIENTE 10,999999910,cliente10@ejemplo.test,cliente10b@ejemplo.test,",
+              "6,CLIENTE 012,DNI,90000120,DIRECCION CLIENTE 12,999999912,cliente12@ejemplo.test,,",
+              "7,CLIENTE 013,DNI,90000130,DIRECCION CLIENTE 13,999999913,cliente13@ejemplo.test,,",
+              "8,CLIENTE 014,DNI,90000140,DIRECCION CLIENTE 14,999999914,cliente14@ejemplo.test,,",
+              "9,CLIENTE 015,DNI,90000150,DIRECCION CLIENTE 15,,,,",
+              "10,CLIENTE 016,RUC,90000160000,DIRECCION CLIENTE 16,,,,",
+              "11,CLIENTE 017,RUC,90000170000,,,,,",
+              "12,CLIENTE 018,DNI,90000180,,,,,",
+              "13,CLIENTE 019,DNI,90000190,,,,,",
+              "14,CLIENTE 020,DNI,90000200,,,,,",
+              "15,CLIENTE 021,CARNET EXT.,90000210,,,,,",
+              "16,CLIENTE 022,RUC,9000022000,,,,,",
+              "17,CLIENTE 023,PASAPORTE,90000230000,,,,,",
+              "18,CLIENTE 024,DNI,90000240000,,,,,",
+              "19,CLIENTE 025,DNI,90000250,,,,,",
+              "20,CLIENTE 026,DNI,90000260,,,,,",
+              "21,CLIENTE 027,DNI,90000270,,,,,",
+              "22,CLIENTE 028,DNI,90000280,,,,,",
+              "23,CLIENTE 029,DNI,90000290,,,,,",
+              "24,CLIENTE 030,DNI,90000300,,,,,",
+              "25,CLIENTE 031,DNI,90000310,,,,,",
+              "26,CLIENTE 032,CARNET EXT.,9000032000,,,,,",
+              "27,CLIENTE 034,DNI,90000340,,,,,",
+              "28,CLIENTE 035,DNI,90000350,,,,,",
+              "<HOY>,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/cliente_reportes/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Clientes",
+          "Tipo de Documento  Documento de  Correo Electrónico 1 Correo Electrónico 2",
+          "N°  Nombre  Dirección  Teléfono",
+          "Identidad",
+          "1  CLIENTE 001  DNI  90000010  DIRECCION CLIENTE  999999991  cliente1@ejemplo.test  cliente1b@ejemplo.test",
+          "1",
+          "2  CLIENTE 004  DNI  90000040  DIRECCION CLIENTE",
+          "4",
+          "3  CLIENTE 007  RUC  90000070000  DIRECCION CLIENTE  999999997  cliente7@ejemplo.test  cliente7b@ejemplo.test",
+          "7",
+          "4  CLIENTE 008  CARNET EXT.  9000008000  DIRECCION CLIENTE  999999998  cliente8@ejemplo.test",
+          "8",
+          "5  CLIENTE 010  DNI  90000100  DIRECCION CLIENTE  999999910  cliente10@ejemplo.test cliente10b@ejemplo.test",
+          "10",
+          "6  CLIENTE 012  DNI  90000120  DIRECCION CLIENTE  999999912  cliente12@ejemplo.test",
+          "12",
+          "7  CLIENTE 013  DNI  90000130  DIRECCION CLIENTE  999999913  cliente13@ejemplo.test",
+          "13",
+          "8  CLIENTE 014  DNI  90000140  DIRECCION CLIENTE  999999914  cliente14@ejemplo.test",
+          "14",
+          "9  CLIENTE 015  DNI  90000150  DIRECCION CLIENTE",
+          "15",
+          "10  CLIENTE 016  RUC  90000160000  DIRECCION CLIENTE",
+          "16",
+          "11  CLIENTE 017  RUC  90000170000",
+          "12  CLIENTE 018  DNI  90000180",
+          "13  CLIENTE 019  DNI  90000190",
+          "14  CLIENTE 020  DNI  90000200",
+          "15  CLIENTE 021  CARNET EXT.  90000210",
+          "16  CLIENTE 022  RUC  9000022000",
+          "17  CLIENTE 023  PASAPORTE  90000230000",
+          "18  CLIENTE 024  DNI  90000240000",
+          "19  CLIENTE 025  DNI  90000250",
+          "20  CLIENTE 026  DNI  90000260",
+          "21  CLIENTE 027  DNI  90000270",
+          "22  CLIENTE 028  DNI  90000280",
+          "23  CLIENTE 029  DNI  90000290",
+          "24  CLIENTE 030  DNI  90000300",
+          "25  CLIENTE 031  DNI  90000310",
+          "26  CLIENTE 032  CARNET EXT.  9000032000",
+          "27  CLIENTE 034  DNI  90000340",
+          "28  CLIENTE 035  DNI  90000350",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

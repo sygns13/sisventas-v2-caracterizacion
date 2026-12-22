@@ -1,0 +1,30 @@
+# 12-reportes T1, escenario 1: reportMovimientosProductos en XLSX (CSV) y PDF (texto).
+nombre: movimientos-productos
+descripcion: >-
+  Movimientos libres de diciembre 2023 a enero 2024. Sin fechas sale vacío: el mapper siempre filtra por rango
+  (RetiroEntradaProductoMapper.xml, `1 == 1`). Se pide al backend descomprimido: ver
+  reportes/plantillas-dentro-del-jar.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/reportes.md §3 y §4.3'
+  - 'Java-Backend/sisventas-backend/src/main/resources/reportes/reportMovimientosProductos.jrxml'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/MovimientosProductosReportServiceImpl.java'
+decision_v2: >-
+  Preservar filtros y columnas como L_MOVIMIENTOS (12-reportes design §3, H-REP-03). Se corrige: sin fechas no
+  sale vacío (P-REP-09, R300). La fuga entre empresas está en reportes/fuga-otra-empresa.
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: xlsx
+    metodo: POST
+    ruta: /api/descomprimido/movimiento_productos_reportes/movimiento/export-xls
+    cuerpo: {fechaInicio: "2023-12-01", fechaFinal: "2024-01-31"}
+    estado: 200
+  - nombre: pdf
+    metodo: POST
+    ruta: /api/descomprimido/movimiento_productos_reportes/movimiento/export-pdf
+    cuerpo: {fechaInicio: "2023-12-01", fechaFinal: "2024-01-31"}
+    estado: 200
+normalizar:
+  patrones:   # solo la fecha de impresión del pie; las fechas de los datos quedan
+    - {regex: '^(,*)\d{2}/\d{2}/\d{4}(,+\d*,*|\s+Página.*)$', reemplazo: '$1<HOY>$2'}

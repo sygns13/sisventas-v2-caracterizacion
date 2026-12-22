@@ -1,0 +1,29 @@
+# 12-reportes T1, escenario 1: reportCuentasPagarDetallado en XLSX (CSV) y PDF (texto).
+nombre: cuentas-pagar-detallado
+descripcion: >-
+  Pagos a proveedores de las compras del 10/12/2023 al 12/08/2025. Se pide al backend descomprimido: ver
+  reportes/plantillas-dentro-del-jar.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/reportes.md §3 y §4.3'
+  - 'Java-Backend/sisventas-backend/src/main/resources/reportes/reportCuentasPagarDetallado.jrxml'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/CuentasPagarDetalladaServiceImpl.java'
+decision_v2: >-
+  Preservar filtros y columnas como L_CXP_DET (12-reportes design §3, H-REP-03). Datos de pago: P-REP-10
+  (PROPUESTA).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: xlsx
+    metodo: POST
+    ruta: /api/descomprimido/entrada_stock_report/cuentas_pagar_detallado/export-xls
+    cuerpo: {fechaInicio: "2023-12-10", fechaFinal: "2025-08-12"}
+    estado: 200
+  - nombre: pdf
+    metodo: POST
+    ruta: /api/descomprimido/entrada_stock_report/cuentas_pagar_detallado/export-pdf
+    cuerpo: {fechaInicio: "2023-12-10", fechaFinal: "2025-08-12"}
+    estado: 200
+normalizar:
+  patrones:   # solo la fecha de impresión del pie; las fechas de los datos quedan
+    - {regex: '^(,*)\d{2}/\d{2}/\d{4}(,+\d*,*|\s+Página.*)$', reemplazo: '$1<HOY>$2'}

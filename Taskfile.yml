@@ -41,7 +41,7 @@ tasks:
     desc: Construye security, backend y gateway con los Dockerfile del legado (contexto de solo lectura)
     deps: [env]
     cmds:
-      - "{{.COMPOSE}} build security backend gateway"
+      - "{{.COMPOSE}} build security backend gateway pdf"
 
   legado:snapshot:
     desc: "Crea el snapshot en el volumen sv-legado-snapshot: task legado:snapshot [SRC=dump|local] (local = mysqldump de solo lectura, R12)"
@@ -55,7 +55,7 @@ tasks:
     cmds:
       - "{{.COMPOSE}} up -d --wait --wait-timeout 120 mysql"
       - "{{.ARNES}} restaurar"
-      - "{{.COMPOSE}} up -d --build --wait --wait-timeout 300 security backend gateway"
+      - "{{.COMPOSE}} up -d --build --wait --wait-timeout 300 security backend backend-descomprimido pdf gateway"
       - "{{.COMPOSE}} ps"
 
   legado:test:
