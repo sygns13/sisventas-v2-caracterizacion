@@ -94,3 +94,38 @@ func TestCargarInvalido(t *testing.T) {
 		})
 	}
 }
+
+func TestCargarPreparacionDesdeArchivo(t *testing.T) {
+	dir := t.TempDir()
+	con := func(prep string) string {
+		return strings.Replace(valido, "pasos:", "preparacion:\n  - {nombre: datos, "+prep+"}\npasos:", 1)
+	}
+	escribir(t, dir, "plataforma/humo", con("archivo: plataforma/datos.sql"))
+	if _, err := Cargar(dir, "plataforma/humo"); err == nil {
+		t.Fatal("se esperaba error: el archivo no existe")
+	}
+	sql := filepath.Join(dir, "plataforma", "datos.sql")
+	if err := os.WriteFile(sql, []byte("UPDATE clientes SET nombre = 'X';"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e, err := Cargar(dir, "plataforma/humo")
+	if err != nil || e.Preparacion[0].SQL != "UPDATE clientes SET nombre = 'X';" {
+		t.Fatalf("Cargar = %+v, %v", e, err)
+	}
+	if ids, err := Listar(dir); err != nil || len(ids) != 1 {
+		t.Fatalf("Listar = %v, %v; un .sql no es un escenario", ids, err)
+	}
+	// El contenido se valida igual que un sql en línea.
+	if err := os.WriteFile(sql, []byte("DROP DATABASE sisventas2019;"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Cargar(dir, "plataforma/humo"); err == nil || !strings.Contains(err.Error(), "solo datos") {
+		t.Fatalf("error = %v", err)
+	}
+	for _, malo := range []string{"archivo: ../x.sql", "archivo: plataforma/../../x.sql", "archivo: plataforma/datos.sql, sql: SELECT 1"} {
+		escribir(t, dir, "plataforma/humo", con(malo))
+		if _, err := Cargar(dir, "plataforma/humo"); err == nil {
+			t.Errorf("%s: se esperaba error", malo)
+		}
+	}
+}

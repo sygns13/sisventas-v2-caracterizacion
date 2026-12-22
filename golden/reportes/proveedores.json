@@ -1,0 +1,47 @@
+{
+  "escenario": "reportes/proveedores",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/proveedor_reportes/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Reporte de Proveedores,,,,,,,,",
+              "N°,Proveedor,Tipo de Documento,Documento de Identidad,Dirección,Teléfono y Anexo,Celular,Responsable,",
+              "1,PROVEEDOR 001,RUC,80000010000,DIRECCION PROVEEDOR 1,8888881 - 111,999999991,RESPONSABLE 1,",
+              "2,PROVEEDOR 002,RUC,80000020000,DIRECCION PROVEEDOR 2,8888882,999999992,,",
+              "3,PROVEEDOR 003,RUC,80000030000,DIRECCION PROVEEDOR 3,8888883,,,",
+              "4,PROVEEDOR 004,RUC,80000040000,DIRECCION PROVEEDOR 4,8888884 - 114,999999994,,",
+              "<HOY>,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/proveedor_reportes/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Proveedores",
+          "Documento de Identidad",
+          "N°  Proveedor  Tipo de Documento  Dirección  Teléfono y Anexo  Celular  Responsable",
+          "1  PROVEEDOR 001  RUC  80000010000  DIRECCION PROVEEDOR 1  8888881 - 111  999999991  RESPONSABLE 1",
+          "2  PROVEEDOR 002  RUC  80000020000  DIRECCION PROVEEDOR 2  8888882  999999992",
+          "3  PROVEEDOR 003  RUC  80000030000  DIRECCION PROVEEDOR 3  8888883",
+          "4  PROVEEDOR 004  RUC  80000040000  DIRECCION PROVEEDOR 4  8888884 - 114  999999994",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

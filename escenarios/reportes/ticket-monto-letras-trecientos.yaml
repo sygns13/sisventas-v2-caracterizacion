@@ -1,0 +1,73 @@
+# 12-reportes T1, escenario 3: monto en letras de 300 a 399 → "TRECIENTOS" (falta la s de "trescientos").
+nombre: ticket-monto-letras-trecientos
+descripcion: >-
+  Boleta de 300.00 y nota de venta de 399.90, creadas por API y pagadas. Los dos tickets imprimen
+  "TRECIENTOS". El texto se guarda en cabecera_comprobantes.importe_letras al cobrar
+  (VentaServiceImpl.java:540): el histórico también lo tiene mal escrito.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 3)'
+  - '.specs/00-evaluacion/reportes.md §4.3'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/comprobantes/impl/NumberFormatToWordsServiceImpl.java:15 (CENTENAS)'
+decision_v2: >-
+  Corregir: "TRESCIENTOS" (P-REP-09, PROPUESTA; requirements.md §3 L2). Lo prueba 12-reportes T8, de 0 a 999
+  999 999,99.
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: iniciar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_b: id}
+  - nombre: cliente-boleta
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_b}}", cliente: {id: 1}}
+    estado: 200
+  - nombre: agregar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_b}}", producto: {id: 15, activoLotes: 0}, precioVenta: 300, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 300, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-boleta
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_b}}"}, importe: 300, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 11, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: ticket-boleta
+    metodo: POST
+    ruta: /api/descomprimido/ventas/comprobante/boleta/{{id_b}}
+    estado: 200
+  - nombre: iniciar-nota-venta
+    metodo: POST
+    ruta: /api/backend/ventas
+    cuerpo: {almacen: {id: 1}, subtotalInafecto: 0, subtotalAfecto: 0, subtotalExonerado: 0, totalMonto: 0, totalAfectoIsc: 0, igv: 0, isc: 0, cantidadIcbper: 0}
+    estado: 201
+    capturar: {id_n: id}
+  - nombre: cliente-nota-venta
+    metodo: PUT
+    ruta: /api/backend/ventas/updateclient
+    cuerpo: {id: "{{id_n}}", cliente: {id: 1}}
+    estado: 200
+  - nombre: agregar-nota-venta
+    metodo: POST
+    ruta: /api/backend/ventas/add-detalle-venta
+    cuerpo: {ventaIdReference: "{{id_n}}", producto: {id: 15, activoLotes: 0}, precioVenta: 399.9, precioCompra: 5, cantidad: 1, almacenId: 1, esGrabado: 1, esIsc: 0, descuento: 0, tipDescuento: 1, cantidadReal: 1, unidad: Unidad, precioTotal: 399.9, activo: 1, borrado: 0}
+    estado: 200
+  - nombre: cobrar-nota-venta
+    metodo: POST
+    ruta: /api/backend/ventas/cobrarventa
+    cuerpo: {venta: {id: "{{id_n}}"}, importe: 399.9, metodoPago: {id: 1, tipoId: CA, nombre: Efectivo}, initComprobanteId: 12, tipoTarjeta: "", siglaTarjeta: "", numeroTarjeta: "", banco: "", numeroCuenta: "", numeroCelular: "", numeroCheque: "", codigoOperacion: ""}
+    estado: 200
+  - nombre: ticket-nota-venta
+    metodo: POST
+    ruta: /api/descomprimido/ventas/comprobante/nota_venta/{{id_n}}
+    estado: 200
+verificaciones:
+  - nombre: importe-en-letras
+    sql: SELECT docu_total, importe_letras FROM cabecera_comprobantes WHERE venta_id > 462 ORDER BY id
+normalizar:
+  claves: {fecha: <FECHA>, hora: <HORA>, timestamp: <FECHA>, createdAt: <FECHA>, updatedAd: <FECHA>, password: <HASH>}
+  patrones:   # fecha de emisión: hoy
+    - {regex: '\d{2}/\d{2}/\d{4}', reemplazo: '<HOY>'}

@@ -1,0 +1,48 @@
+{
+  "escenario": "reportes/marcas",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/marca_reportes/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Reporte de Marcas,,,",
+              "N°,Marca,Estado,",
+              "1,SIN MARCA,Activo,",
+              "2,asdsad,Activo,",
+              "3,Gloria edi,Activo,",
+              "4,Marca 2 asd sadsad,Inactivo,",
+              "5,Marca Disabled,Inactivo,",
+              "<HOY>,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/marca_reportes/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Marcas",
+          "N°  Marca  Estado",
+          "1  SIN MARCA  Activo",
+          "2  asdsad  Activo",
+          "3  Gloria edi  Activo",
+          "4  Marca 2 asd sadsad  Inactivo",
+          "5  Marca Disabled  Inactivo",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

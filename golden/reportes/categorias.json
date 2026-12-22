@@ -1,0 +1,74 @@
+{
+  "escenario": "reportes/categorias",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/tipo_producto_reportes/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Reporte de Tipo de Productos,,,",
+              "N°,Tipo de Producto,Estado,",
+              "1,GENERAL,Activo,",
+              "2,10 asdasdsadsad,Inactivo,",
+              "3,11 asdsadsadasd,Inactivo,",
+              "4,13 asdsad asd,Activo,",
+              "5,asdasdsad sadasd asdsadsa d,Inactivo,",
+              "6,asdsa,Activo,",
+              "7,asdsad,Activo,",
+              "8,asdsadasd,Activo,",
+              "9,asdsadsa dasdsa d,Activo,",
+              "10,dasdsadsad,Activo,",
+              "11,fgsada sdsad,Activo,",
+              "12,nuevo product,Inactivo,",
+              "13,nuevo product2,Inactivo,",
+              "14,qwe,Activo,",
+              "15,sadasd sadsadsadasd,Activo,",
+              "16,sasadsadx2,Activo,",
+              "17,sasadsadx3,Activo,",
+              "18,tipoo producto 2,Activo,",
+              "<HOY>,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/tipo_producto_reportes/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Tipo de Productos",
+          "N°  Tipo de Producto  Estado",
+          "1  GENERAL  Activo",
+          "2  10 asdasdsadsad  Inactivo",
+          "3  11 asdsadsadasd  Inactivo",
+          "4  13 asdsad asd  Activo",
+          "5  asdasdsad sadasd asdsadsa d  Inactivo",
+          "6  asdsa  Activo",
+          "7  asdsad  Activo",
+          "8  asdsadasd  Activo",
+          "9  asdsadsa dasdsa d  Activo",
+          "10  dasdsadsad  Activo",
+          "11  fgsada sdsad  Activo",
+          "12  nuevo product  Inactivo",
+          "13  nuevo product2  Inactivo",
+          "14  qwe  Activo",
+          "15  sadasd sadsadsadasd  Activo",
+          "16  sasadsadx2  Activo",
+          "17  sasadsadx3  Activo",
+          "18  tipoo producto 2  Activo",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

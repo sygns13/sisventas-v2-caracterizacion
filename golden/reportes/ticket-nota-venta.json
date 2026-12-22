@@ -1,0 +1,47 @@
+{
+  "escenario": "reportes/ticket-nota-venta",
+  "pasos": [
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/ventas/comprobante/nota_venta/454",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "EMPRESA SINTETICA 1",
+          "COMERCIAL SINTETICA 1",
+          "DIRECCION EMPRESA  HUARAZ",
+          "RUC:  20000000001",
+          "NOTA DE VENTA",
+          "NVA01-00000007",
+          "FECHA DE EMISIÓN:  18/01/2024",
+          "FECHA DE IMPRESIÓN: <HOY>",
+          "CLIENTE:",
+          "DNI  90000120",
+          "CLIENTE 012",
+          "CANT  PRODUCTO  P.U.  TOTAL",
+          "3.0  UNIDAD GENERAL  11.00  33.00",
+          "PRODUCTO ASDS SAD",
+          "SADAS GLORIA EDI",
+          "8.0  UNIDAD GENERAL  7.00  56.00",
+          "PRODUCTO SIN LOTES",
+          "GLORIA EDI",
+          "OP. GRABADA:  72.89",
+          "OP. INAFECTA:  0.00",
+          "OP. EXONERADA  0.00",
+          "DESCUENTO GLOBAL:  0.00",
+          "IMPORTE TOTAL:  89.00",
+          "IGV:  13.57",
+          "ISC:  2.54",
+          "OTROS TRIBUTOS:  0.00",
+          "OTROS CARGOS:  0.00",
+          "SON: OCHENTA Y NUEVE Y 00/100 SOLES",
+          "TIPO DE MONEDA: S/ SOLES",
+          "Este documento no representa un Comprobante Electrónico",
+          "GRACIAS POR SU COMPRA!"
+        ]
+      }
+    }
+  ]
+}

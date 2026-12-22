@@ -78,6 +78,44 @@ services:
       <<: *salud-java
       test: ["CMD-SHELL", "nc -z 127.0.0.1 8005"]
 
+  # Solo para 12-reportes T1: la MISMA imagen del backend con el JAR descomprimido al arrancar. 24 de las 28
+  # plantillas Jasper se cargan con ResourceUtils.getFile, que falla dentro del JAR (500 en `backend`, dorado
+  # reportes/plantillas-dentro-del-jar). Ruta: /api/descomprimido/**. El servicio `backend` no cambia.
+  backend-descomprimido:
+    <<: *java
+    image: sv-legado-ref/backend:local
+    pull_policy: never
+    depends_on:
+      mysql:
+        condition: service_healthy
+      backend:   # construye la imagen
+        condition: service_healthy
+    entrypoint: ["sh", "-c", "mkdir -p /tmp/app && cd /tmp/app && unzip -qo /app/app.jar && exec java $$JAVA_OPTS org.springframework.boot.loader.JarLauncher"]
+    environment:
+      <<: *datasource
+      SERVER_PORT: "8005"
+    mem_limit: 768m
+    healthcheck:
+      <<: *salud-java
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8005"]
+
+  # pdftotext para los dorados de reportes (el arnés lo usa con `exec`). Sin red ni volúmenes.
+  pdf:
+    build:
+      dockerfile_inline: |
+        FROM ${SV_IMG_ALPINE_PDF:?falta versions.env}
+        RUN apk add --no-cache poppler-utils=${SV_POPPLER_VERSION:?falta versions.env}
+        USER nobody
+    image: sv-legado-ref/pdf:local
+    init: true
+    command: ["sleep", "infinity"]
+    restart: "no"
+    network_mode: none
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 256m
+
   gateway:
     <<: *java
     build:
@@ -88,6 +126,9 @@ services:
       SERVER_PORT: "8020"
       ZUUL_ROUTES_BACKEND_URL: http://backend:8005/
       ZUUL_ROUTES_SECURITY_URL: http://security:8010/
+      ZUUL_ROUTES_DESCOMPRIMIDO_PATH: /api/descomprimido/**
+      ZUUL_ROUTES_DESCOMPRIMIDO_URL: http://backend-descomprimido:8005/
+      ZUUL_ROUTES_DESCOMPRIMIDO_SENSITIVEHEADERS: Cookie,Set-Cookie   # deja pasar Authorization, como las demás
       RIBBON_EUREKA_ENABLED: "false"
     depends_on:
       mysql:
@@ -95,6 +136,8 @@ services:
       security:
         condition: service_healthy
       backend:
+        condition: service_healthy
+      backend-descomprimido:
         condition: service_healthy
     networks: [sv-legado-ref, sv-legado-ref-borde]
     ports:

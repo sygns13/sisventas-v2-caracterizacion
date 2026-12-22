@@ -1,0 +1,76 @@
+{
+  "escenario": "reportes/productos-inventario",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/inventario/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Inventario de Productos,,,,,,,,,,,,,,,,",
+              "Sucursal:,,,,Sede Principal,,,,,,,,,,,,,",
+              "Nombre de Producto:,,,,Todos,,,,Código:,,Todos,,,,,,,",
+              "Tipo de Producto:,,,,Todos,,,,Marca:,,Todas,,,,,,,",
+              "Presentación de Producto:,,,,Todas,,,,Composición:,,Todos,,,,,,,",
+              "Ubicación de Producto:,,,,Todas,,,,Prioridad:,,Todas,,,,,,,",
+              "N°,,Código,Producto,Tipo de Producto,Marca,Presentación,Composición,Stock Actual,Stock Mínimo,Precio de Venta,Costo de Compra,Prioridad,Ubicación,IGV,ISC,,Lotes",
+              "1,,asdsadded,ABC Producto,GENERAL,SIN MARCA,GENERAL,asdasd,3184,3,5.50,3.40,Media,,Grabado,No,,Si",
+              "2,,123456,Producto 01 Edited 2 e,GENERAL,SIN MARCA,GENERAL,composicion edited,0,0,3.00,2.00,Media,,Grabado,No,,Si",
+              "3,,1234,Producto 01 Edited 2 ee,GENERAL,SIN MARCA,GENERAL,composicion edited,0,0,3.00,2.00,Media,,Grabado,No,,Si",
+              "4,,ad1qasdasd,Producto 4,tipoo producto 2,Gloria edi,Botella,Agua 400 Mlt,0,3,5.50,2.30,Media,Estante A4,Grabado,Si,,Si",
+              "5,,angu-001,producto angular last,tipoo producto 2,asdsad,Botella,angular,0,1,2.00,1.00,Media,estante a,Grabado,No,,Si",
+              "6,,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,GENERAL,asd sads asdad,109,3,11.00,8.00,Media,asdsad,Grabado,Si,,Si",
+              "7,,asdsad,producto asdsad,GENERAL,SIN MARCA,GENERAL,asdsa,10,0,3.60,3.50,Media,,Grabado,No,,Si",
+              "8,,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,GENERAL,sadsadsa,274,23,32.00,21.00,Media,sadasd,Grabado,No,,Si",
+              "9,,cod_angular,producto desde angular,GENERAL,SIN MARCA,GENERAL,compo angular,0,11,33.00,22.00,Media,ubica angular,Grabado,No,,Si",
+              "10,,543dsf43,Producto Sin Lotes,dasdsadsad,Gloria edi,GENERAL,,209,5,7.00,5.00,Media,,Grabado,No,,No",
+              "11,,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,GENERAL,composicion producto prueba,110,5,10.00,5.00,Media,estante a,Grabado,Si,,Si",
+              "12,,123124556,prueba producto con detalle uniadad,GENERAL,SIN MARCA,GENERAL,hidrosetalina 500,0,15,30.00,20.00,Media,,Grabado,No,,Si",
+              ",<HOY>,,,,,,,,,,,,,,,1,"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/producto_reportes/inventario/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Inventario de Productos",
+          "Sucursal:  Sede Principal",
+          "Nombre de Producto:  Todos  Código:  Todos",
+          "Tipo de Producto:  Todos  Marca:  Todas",
+          "Presentación de Producto:  Todas  Composición:  Todos",
+          "Ubicación de Producto:  Todas  Prioridad:  Todas",
+          "Tipo de Producto  Stock  Stock  Precio de  Costo de",
+          "N°  Código  Producto  Marca  Presentación  Composición  Prioridad  Ubicación  IGV  ISC  Lotes",
+          "Actual  Mínimo  Venta  Compra",
+          "1  asdsadded  ABC Producto  GENERAL  SIN MARCA  GENERAL  asdasd  3184  3  5.50  3.40  Media  Grabado  No  Si",
+          "2  123456  Producto 01 Edited 2 e  GENERAL  SIN MARCA  GENERAL  composicion edited  0  0  3.00  2.00  Media  Grabado  No  Si",
+          "3  1234  Producto 01 Edited 2 ee  GENERAL  SIN MARCA  GENERAL  composicion edited  0  0  3.00  2.00  Media  Grabado  No  Si",
+          "4  ad1qasdasd  Producto 4  tipoo producto 2  Gloria edi  Botella  Agua 400 Mlt  0  3  5.50  2.30  Media  Estante A4  Grabado  Si  Si",
+          "5  angu-001  producto angular last  tipoo producto 2  asdsad  Botella  angular  0  1  2.00  1.00  Media  estante a  Grabado  No  Si",
+          "6  213dasxxx  producto asds sad sadas  tipoo producto 2  Gloria edi  GENERAL  asd sads asdad  109  3  11.00  8.00  Media  asdsad  Grabado  Si  Si",
+          "7  asdsad  producto asdsad  GENERAL  SIN MARCA  GENERAL  asdsa  10  0  3.60  3.50  Media  Grabado  No  Si",
+          "8  sadsadsad  producto asdsad123  GENERAL  SIN MARCA  GENERAL  sadsadsa  274  23  32.00  21.00  Media  sadasd  Grabado  No  Si",
+          "9  cod_angular  producto desde angular  GENERAL  SIN MARCA  GENERAL  compo angular  0  11  33.00  22.00  Media  ubica angular  Grabado  No  Si",
+          "10  543dsf43  Producto Sin Lotes  dasdsadsad  Gloria edi  GENERAL  209  5  7.00  5.00  Media  Grabado  No  No",
+          "11  cod-prod1  producto ultimo prueba  GENERAL  SIN MARCA  GENERAL  composicion producto  110  5  10.00  5.00  Media  estante a  Grabado  Si  Si",
+          "prueba",
+          "12  123124556  prueba producto con  GENERAL  SIN MARCA  GENERAL  hidrosetalina 500  0  15  30.00  20.00  Media  Grabado  No  Si",
+          "detalle uniadad",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

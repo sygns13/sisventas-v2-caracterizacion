@@ -125,6 +125,7 @@ func nuevoEjecutor(cfg config.Config, d legado.Datos, cmp legadoref.Compose) *ej
 		UsuarioPrueba: cfg.UsuarioPrueba,
 		ClavePrueba:   cfg.ClavePrueba,
 		BD:            cmp,
+		Documentos:    cmp,
 		HTTP:          &http.Client{},
 		TimeoutPaso:   60 * time.Second,
 		Reintentos:    20,

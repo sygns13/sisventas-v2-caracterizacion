@@ -18,6 +18,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
+	"github.com/sygns13/sisventas-v2-caracterizacion/internal/documento"
 	"github.com/sygns13/sisventas-v2-caracterizacion/internal/dorado"
 	"github.com/sygns13/sisventas-v2-caracterizacion/internal/escenario"
 	"github.com/sygns13/sisventas-v2-caracterizacion/internal/legado"
@@ -31,8 +32,14 @@ type BD interface {
 	Consultar(ctx context.Context, sql string) ([]map[string]*string, error)
 }
 
+// Documentos convierte a texto los PDF que devuelve el legado (los XLSX se leen en proceso).
+type Documentos interface {
+	TextoPDF(ctx context.Context, pdf []byte) (string, error)
+}
+
 // Ejecutor de escenarios.
 type Ejecutor struct {
+	Documentos    Documentos // nil: un PDF es un error
 	URLBase       string
 	Cliente       legado.Cliente
 	UsuarioPrueba string
@@ -87,7 +94,10 @@ func (x *Ejecutor) Correr(ctx context.Context, e *escenario.Escenario) (Salida, 
 		if t, ok := buscarToken(crudo); ok {
 			sensibles = append(sensibles, t...)
 		}
-		norm := reglas.Cuerpo(cuerpo)
+		norm, err := x.normalizado(ctx, reglas, cuerpo)
+		if err != nil {
+			return Salida{}, fmt.Errorf("paso %s: %w", p.Nombre, err)
+		}
 		if estado != p.Estado {
 			return Salida{}, fmt.Errorf("paso %s: estado %d, se esperaba %d; cuerpo: %s", p.Nombre, estado, p.Estado, resumen(norm))
 		}
@@ -117,6 +127,30 @@ func (x *Ejecutor) Correr(ctx context.Context, e *escenario.Escenario) (Salida, 
 		return Salida{}, fmt.Errorf("escenario %s: %w", e.ID, err)
 	}
 	return Salida{JSON: b, Sensibles: sensibles}, nil
+}
+
+// normalizado devuelve el cuerpo para el dorado. Los PDF se guardan como texto y los XLSX como CSV: los
+// binarios llevan fecha de creación e ids que cambian en cada petición.
+func (x *Ejecutor) normalizado(ctx context.Context, r normalizar.Reglas, cuerpo []byte) (any, error) {
+	switch {
+	case documento.EsPDF(cuerpo):
+		if x.Documentos == nil {
+			return nil, errors.New("respuesta PDF sin conversor a texto")
+		}
+		t, err := x.Documentos.TextoPDF(ctx, cuerpo)
+		if err != nil {
+			return nil, err
+		}
+		return r.Valor(map[string]any{"formato": "pdf", "texto": documento.Lineas(t)}), nil
+	case documento.EsXLSX(cuerpo):
+		hojas, err := documento.CSV(cuerpo)
+		if err != nil {
+			return nil, err
+		}
+		return r.Valor(map[string]any{"formato": "xlsx", "hojas": hojas}), nil
+	default:
+		return r.Cuerpo(cuerpo), nil
+	}
 }
 
 // preparar ejecuta la preparación del escenario sobre la copia restaurada. Devuelve el hash usado

@@ -1,0 +1,23 @@
+# 12-reportes T1, escenario 2: ticket de factura (ticketFacturaElectronica), texto del PDF.
+nombre: ticket-factura
+descripcion: >-
+  Factura de la venta 450 (57.00, 2 líneas). El QR es una imagen: no sale en el texto; sus campos están en
+  facturacion/ticket-hash-vacio (hash vacío). Se pide al backend descomprimido: ver
+  reportes/plantillas-dentro-del-jar.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 2)'
+  - '.specs/00-evaluacion/reportes.md §3.7'
+  - 'Java-Backend/sisventas-backend/src/main/resources/comprobantes/ticketFacturaElectronica.jrxml'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/comprobantes/impl/FacturaDetailReportServiceImpl.java'
+decision_v2: >-
+  Preservar el ticket de 75 mm como T_FACTURA con hash y QR reales de ComprobanteFirmado (L2, H-REP-04).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: pdf
+    metodo: POST
+    ruta: /api/descomprimido/ventas/comprobante/factura/450
+    estado: 200
+normalizar:
+  patrones:   # la fecha de emisión queda
+    - {regex: '(FECHA DE IMPRESIÓN:\s*)\d{2}/\d{2}/\d{4}', reemplazo: '$1<HOY>'}

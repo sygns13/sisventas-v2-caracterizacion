@@ -1,0 +1,28 @@
+# 12-reportes T1, escenario 1: reportProductosInventario en XLSX (CSV) y PDF (texto).
+nombre: productos-inventario
+descripcion: >-
+  Inventario de la sucursal 1. Se pide al backend descomprimido: ver reportes/plantillas-dentro-del-jar.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 1)'
+  - '.specs/00-evaluacion/reportes.md §3 y §4.3'
+  - 'Java-Backend/sisventas-backend/src/main/resources/reportes/reportProductosInventario.jrxml'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/ProductosInventarioReportServiceImpl.java'
+decision_v2: >-
+  Preservar filtros y columnas como L_PROD_INVENTARIO (12-reportes design §3, H-REP-03). La fuga entre
+  empresas está en reportes/fuga-otra-empresa.
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+pasos:
+  - nombre: xlsx
+    metodo: POST
+    ruta: /api/descomprimido/producto_reportes/inventario/export-xls
+    cuerpo: {almacenId: 1}
+    estado: 200
+  - nombre: pdf
+    metodo: POST
+    ruta: /api/descomprimido/producto_reportes/inventario/export-pdf
+    cuerpo: {almacenId: 1}
+    estado: 200
+normalizar:
+  patrones:   # solo la fecha de impresión del pie; las fechas de los datos quedan
+    - {regex: '^(,*)\d{2}/\d{2}/\d{4}(,+\d*,*|\s+Página.*)$', reemplazo: '$1<HOY>$2'}

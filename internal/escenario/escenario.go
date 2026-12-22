@@ -54,8 +54,9 @@ type Paso struct {
 // Nunca toca el MySQL80 del host. Admite las variables {{usuario_prueba}} y {{hash_clave_prueba}}
 // (bcrypt de la clave de prueba).
 type Preparacion struct {
-	Nombre string `yaml:"nombre"`
-	SQL    string `yaml:"sql"`
+	Nombre  string `yaml:"nombre"`
+	SQL     string `yaml:"sql"`
+	Archivo string `yaml:"archivo"` // en vez de sql: escenarios/<componente>/<nombre>.sql, compartido entre escenarios
 }
 
 // Verificacion es una consulta SQL de solo lectura sobre el MySQL legado-ref.
@@ -78,6 +79,7 @@ type Patron struct {
 
 var (
 	reNombre = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
+	reSQL    = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*\.sql$`)
 	reVar    = regexp.MustCompile(`^[a-z_][a-z0-9_]*$`)
 	// Solo lectura: las verificaciones no deben cambiar el estado que verifican.
 	reSoloLectura = regexp.MustCompile(`(?is)^\s*(select|show|with)\b`)
@@ -102,10 +104,34 @@ func Cargar(dir, id string) (*Escenario, error) {
 		return nil, fmt.Errorf("escenario %s: %w", id, err)
 	}
 	e.ID = id
+	if err := e.leerArchivos(dir); err != nil {
+		return nil, fmt.Errorf("escenario %s: %w", id, err)
+	}
 	if err := e.validar(); err != nil {
 		return nil, fmt.Errorf("escenario %s: %w", id, err)
 	}
 	return &e, nil
+}
+
+// leerArchivos reemplaza `archivo` por su contenido en cada preparación, para validarlo como cualquier sql.
+func (e *Escenario) leerArchivos(dir string) error {
+	for i, p := range e.Preparacion {
+		if p.Archivo == "" {
+			continue
+		}
+		if p.SQL != "" {
+			return fmt.Errorf("preparación %s: sql y archivo son excluyentes", p.Nombre)
+		}
+		if !reSQL.MatchString(p.Archivo) {
+			return fmt.Errorf("preparación %s: archivo %q debe ser <componente>/<nombre>.sql", p.Nombre, p.Archivo)
+		}
+		b, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(p.Archivo))) // #nosec G304 -- ruta validada, del propio repo
+		if err != nil {
+			return fmt.Errorf("preparación %s: %w", p.Nombre, err)
+		}
+		e.Preparacion[i].SQL = string(b)
+	}
+	return nil
 }
 
 // Listar devuelve los ids de todos los escenarios bajo dir, ordenados.

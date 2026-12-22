@@ -1,0 +1,49 @@
+{
+  "escenario": "reportes/ticket-factura",
+  "pasos": [
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/ventas/comprobante/factura/450",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "EMPRESA SINTETICA 1",
+          "COMERCIAL SINTETICA 1",
+          "DIRECCION EMPRESA  HUARAZ",
+          "RUC:  20000000001",
+          "FACTURA ELECTRÓNICA",
+          "FA01-00000016",
+          "FECHA DE EMISIÓN:  17/01/2024",
+          "FECHA DE IMPRESIÓN: <HOY>",
+          "CLIENTE:",
+          "RUC:  90000160000",
+          "RAZÓN SOCIAL: CLIENTE 016",
+          "CANT  PRODUCTO  P.U.  TOTAL",
+          "2.0  UNIDAD GENERAL  11.00  22.00",
+          "PRODUCTO ASDS SAD",
+          "SADAS GLORIA EDI",
+          "5.0  UNIDAD GENERAL  7.00  35.00",
+          "PRODUCTO SIN LOTES",
+          "GLORIA EDI",
+          "OP. GRABADA:  46.61",
+          "OP. INAFECTA:  0.00",
+          "OP. EXONERADA  0.00",
+          "DESCUENTO GLOBAL:  0.00",
+          "IMPORTE TOTAL:  57.00",
+          "IGV:  8.70",
+          "ISC:  1.69",
+          "OTROS TRIBUTOS:  0.00",
+          "OTROS CARGOS:  0.00",
+          "SON: CINCUENTA Y SIETE Y 00/100 SOLES",
+          "TIPO DE MONEDA: S/ SOLES",
+          "Representación Impresa de la Factura de Venta",
+          "Consulte en:",
+          "https://cpe.ejemplo.test",
+          "GRACIAS POR SU COMPRA!"
+        ]
+      }
+    }
+  ]
+}

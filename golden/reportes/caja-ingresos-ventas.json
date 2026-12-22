@@ -1,0 +1,90 @@
+{
+  "escenario": "reportes/caja-ingresos-ventas",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/ingresos_ventas/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Ingresos por Ventas Realizadas,,,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,,,",
+              "Fecha Desde:,,,21/11/2023,,,,,Fecha Hasta:,27/11/2023,",
+              "Estado de Venta:,,,Todos,,,,,,,",
+              "Cliente:,,,Todos,,,,,,,",
+              "Comprobante:,,,Todos,,,,,Tipo:,Todas,",
+              "Ingreso por Ventas - Monto Total (S/.):,,,,,,,,,,91.00",
+              "N°,,Sucursal,N° de Venta (Interno),Fecha,Hora,Estado de Venta,Tipo,Comprobante,Cliente,Importe Pagado por Venta (S/.)",
+              "1,,Sede Principal,S001-0000000400,27/11/2023,22:44:50,VENTA FACTURADA PAGADA,Venta de Servicios,Boleta BA01 00000009,CLIENTE 033 DNI 9,10.00",
+              "2,,Sede Principal,S001-0000000399,26/11/2023,02:48:41,VENTA INICIADA,Venta de Servicios,,CLIENTE 033 DNI 9,0.00",
+              "3,,Sede Principal,S001-0000000398,23/11/2023,04:41:16,VENTA FACTURADA PAGADA PARCIALMENTE,Venta de Servicios,Factura FA01 00000010,CLIENTE 016 RUC 90000160000,6.00",
+              "4,,Sede Principal,S001-0000000397,23/11/2023,04:40:35,VENTA FACTURADA NO PAGADA,Venta de Servicios,Boleta BA01 00000008,CLIENTE 019 DNI 90000190,0.00",
+              "5,,Sede Principal,S001-0000000397,23/11/2023,18:55:22,VENTA INICIADA,Venta de Servicios,,,0.00",
+              "6,,Sede Principal,S001-0000000396,23/11/2023,18:12:21,VENTA FACTURADA PAGADA,Venta de Servicios,Factura FA01 00000009,CLIENTE 016 RUC 90000160000,17.00",
+              "7,,Sede Principal,S001-0000000394,22/11/2023,01:45:18,VENTA FACTURADA PAGADA,Venta de Servicios,Factura FA01 00000008,CLIENTE 016 RUC 90000160000,7.00",
+              "8,,Sede Principal,S001-0000000393,22/11/2023,00:48:42,VENTA FACTURADA PAGADA,Venta de Servicios,Boleta BA01 00000005,CLIENTE 033 DNI 9,17.00",
+              "9,,Sede Principal,S001-0000000391,22/11/2023,00:25:04,VENTA FACTURADA PAGADA,Venta de Servicios,Boleta BA01 00000006,CLIENTE 012 DNI 90000120,17.00",
+              "10,,Sede Principal,S001-0000000390,22/11/2023,18:43:11,VENTA INICIADA,Venta de Servicios,,CLIENTE 033 DNI 9,0.00",
+              "11,,Sede Principal,S001-0000000389,22/11/2023,18:43:06,VENTA INICIADA,Venta de Servicios,,CLIENTE 033 DNI 9,0.00",
+              "12,,Sede Principal,S001-0000000388,22/11/2023,18:42:54,VENTA INICIADA,Venta de Servicios,,CLIENTE 012 DNI 90000120,0.00",
+              "13,,Sede Principal,S001-0000000387,22/11/2023,18:42:40,VENTA INICIADA,Venta de Servicios,,CLIENTE 012 DNI 90000120,0.00",
+              "14,,Sede Principal,S001-0000000386,22/11/2023,17:18:53,VENTA INICIADA,Venta de Servicios,,CLIENTE 033 DNI 9,0.00",
+              "15,,Sede Principal,S001-0000000385,22/11/2023,17:18:29,VENTA INICIADA,Venta de Servicios,,CLIENTE 033 DNI 9,0.00",
+              "16,,Sede Principal,S001-0000000384,22/11/2023,17:12:58,VENTA INICIADA,Venta de Servicios,,CLIENTE 033 DNI 9,0.00",
+              "17,,Sede Principal,S001-0000000383,22/11/2023,16:40:39,VENTA INICIADA,Venta de Servicios,,CLIENTE 033 DNI 9,0.00",
+              "18,,Sede Principal,S001-0000000382,21/11/2023,04:39:44,VENTA FACTURADA PAGADA,Venta de Servicios,Factura FA01 00000007,CLIENTE 012 DNI 90000120,17.00",
+              "<HOY>,,,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/ingresos_ventas/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Ingresos por Ventas Realizadas",
+          "Sucursal:  Todas las sucursales",
+          "Fecha Desde:  21/11/2023  Fecha Hasta:  27/11/2023",
+          "Estado de Venta:  Todos",
+          "Cliente:  Todos",
+          "Comprobante:  Todos  Tipo:  Todas",
+          "Ingreso por Ventas - Monto Total (S/.):  91.00",
+          "N° de Venta  Importe Pagado por Venta",
+          "N°  Sucursal  Fecha  Hora  Estado de Venta  Tipo  Comprobante  Cliente",
+          "(Interno)  (S/.)",
+          "1  Sede Principal  S001-0000000400  27/11/2023  22:44:50  VENTA FACTURADA PAGADA Venta de Servicios  Boleta BA01 00000009  CLIENTE 033 DNI 9  10.00",
+          "2  Sede Principal  S001-0000000399  26/11/2023  02:48:41  VENTA INICIADA  Venta de Servicios  CLIENTE 033 DNI 9  0.00",
+          "3  Sede Principal  S001-0000000398  23/11/2023  04:41:16  VENTA FACTURADA PAGADA Venta de Servicios  Factura FA01 00000010  CLIENTE 016 RUC 90000160000  6.00",
+          "PARCIALMENTE",
+          "4  Sede Principal  S001-0000000397  23/11/2023  04:40:35  VENTA FACTURADA NO  Venta de Servicios  Boleta BA01 00000008  CLIENTE 019 DNI 90000190  0.00",
+          "PAGADA",
+          "5  Sede Principal  S001-0000000397  23/11/2023  18:55:22  VENTA INICIADA  Venta de Servicios  0.00",
+          "6  Sede Principal  S001-0000000396  23/11/2023  18:12:21  VENTA FACTURADA PAGADA Venta de Servicios  Factura FA01 00000009  CLIENTE 016 RUC 90000160000  17.00",
+          "7  Sede Principal  S001-0000000394  22/11/2023  01:45:18  VENTA FACTURADA PAGADA Venta de Servicios  Factura FA01 00000008  CLIENTE 016 RUC 90000160000  7.00",
+          "8  Sede Principal  S001-0000000393  22/11/2023  00:48:42  VENTA FACTURADA PAGADA Venta de Servicios  Boleta BA01 00000005  CLIENTE 033 DNI 9  17.00",
+          "9  Sede Principal  S001-0000000391  22/11/2023  00:25:04  VENTA FACTURADA PAGADA Venta de Servicios  Boleta BA01 00000006  CLIENTE 012 DNI 90000120  17.00",
+          "10  Sede Principal  S001-0000000390  22/11/2023  18:43:11  VENTA INICIADA  Venta de Servicios  CLIENTE 033 DNI 9  0.00",
+          "11  Sede Principal  S001-0000000389  22/11/2023  18:43:06  VENTA INICIADA  Venta de Servicios  CLIENTE 033 DNI 9  0.00",
+          "12  Sede Principal  S001-0000000388  22/11/2023  18:42:54  VENTA INICIADA  Venta de Servicios  CLIENTE 012 DNI 90000120  0.00",
+          "13  Sede Principal  S001-0000000387  22/11/2023  18:42:40  VENTA INICIADA  Venta de Servicios  CLIENTE 012 DNI 90000120  0.00",
+          "14  Sede Principal  S001-0000000386  22/11/2023  17:18:53  VENTA INICIADA  Venta de Servicios  CLIENTE 033 DNI 9  0.00",
+          "15  Sede Principal  S001-0000000385  22/11/2023  17:18:29  VENTA INICIADA  Venta de Servicios  CLIENTE 033 DNI 9  0.00",
+          "16  Sede Principal  S001-0000000384  22/11/2023  17:12:58  VENTA INICIADA  Venta de Servicios  CLIENTE 033 DNI 9  0.00",
+          "17  Sede Principal  S001-0000000383  22/11/2023  16:40:39  VENTA INICIADA  Venta de Servicios  CLIENTE 033 DNI 9  0.00",
+          "18  Sede Principal  S001-0000000382  21/11/2023  04:39:44  VENTA FACTURADA PAGADA Venta de Servicios  Factura FA01 00000007  CLIENTE 012 DNI 90000120  17.00",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

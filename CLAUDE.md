@@ -16,13 +16,14 @@ Arnés de caracterización (ADR-016): levanta el legado en un compose aislado (`
 
 ## Arquitectura
 
-- `compose.legado-ref.yaml`: MySQL 8.0.28 + security/backend/gateway construidos con los `Dockerfile` del legado. Red `sv-legado-ref` interna; solo el gateway se publica en `127.0.0.1:${SV_LEGADO_PORT}`. El servicio `cli` (perfil `herramientas`) crea el snapshot y lee contadores del `MySQL80`.
-- `cmd/arnes` (Go): `snapshot`, `restaurar`, `probar`, `verificar`. `internal/`: `config` (entorno), `legado` (lee `application.properties` en runtime), `legadoref` (docker compose exec/run), `escenario` (YAML), `ejecutor` (HTTP con deadline), `normalizar`, `dorado`.
+- `compose.legado-ref.yaml`: MySQL 8.0.28 + security/backend/gateway construidos con los `Dockerfile` del legado. Red `sv-legado-ref` interna; solo el gateway se publica en `127.0.0.1:${SV_LEGADO_PORT}`. `backend-descomprimido` (misma imagen, JAR descomprimido, ruta `/api/descomprimido/**`) solo para reportes y tickets: 24 de 28 plantillas dan 500 dentro del JAR. `pdf`: `pdftotext` fijado en `versions.env`. El servicio `cli` (perfil `herramientas`) crea el snapshot y lee contadores del `MySQL80`.
+- `cmd/arnes` (Go): `snapshot`, `restaurar`, `probar`, `verificar`. `internal/`: `config` (entorno), `legado` (lee `application.properties` en runtime), `legadoref` (docker compose exec/run), `escenario` (YAML), `ejecutor` (HTTP con deadline), `documento` (XLSX → CSV, texto de PDF), `normalizar`, `dorado`.
 - `escenarios/<componente>/<nombre>.yaml` → `golden/<componente>/<nombre>.json`. Formato en `README.md`.
 - Solo lectura sobre `../../Java-Backend`, `../../Angular-Frontend` y `../../bd`. No escribir en el MySQL local del host (MySQL80:3306).
 - Los dorados no llevan secretos: los tokens se reemplazan por `<TOKEN>` y el arnés falla si aparece un valor sensible conocido. Las peticiones no se graban.
 - Cuando un escenario registra un bug conocido del legado, anotar `decision_v2` (corregir o preservar) con la referencia.
 - Datos que el legado no deja crear por API: sección `preparacion:` (SQL de escritura solo en la copia `legado-ref`, R117). Usuarios extra por API con `{{clave_prueba}}`; nombres `sv-*` y emails `@ejemplo.test`.
+- Reportes: `preparacion` con `archivo: reportes/datos-sinteticos.sql` (reemplaza datos personales en la copia; en un PDF no se puede normalizar por columna). Solo se normaliza la fecha de impresión, no las de los datos.
 - Claims y datos personales del dump se normalizan en los dorados (R118); también `fecha`/`timestamp` de los errores y `password` (hash) de las altas.
 
 ## Reglas de oro

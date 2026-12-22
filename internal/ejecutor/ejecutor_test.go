@@ -200,6 +200,42 @@ func TestCorrerEstadoInesperado(t *testing.T) {
 	}
 }
 
+type pdfFalso struct{ texto string }
+
+func (p pdfFalso) TextoPDF(context.Context, []byte) (string, error) { return p.texto, nil }
+
+func TestCorrerPDFComoTexto(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("%PDF-1.5 binario"))
+	}))
+	t.Cleanup(srv.Close)
+	e := &escenario.Escenario{
+		ID:    "reportes/marcas",
+		Pasos: []escenario.Paso{{Nombre: "pdf", Metodo: "GET", Ruta: "/api/x", Auth: escenario.AuthNinguna, Estado: 200}},
+		Normalizar: escenario.Normalizacion{Patrones: []escenario.Patron{
+			{Regex: `\d{2}/\d{2}/\d{4}(\s+Página)`, Reemplazo: "<HOY>$1"},
+		}},
+	}
+	x := nuevo(srv, &bdFalsa{})
+	if _, err := x.Correr(context.Background(), e); err == nil || !strings.Contains(err.Error(), "sin conversor") {
+		t.Fatalf("error = %v", err)
+	}
+	x.Documentos = pdfFalso{"Marcas 01/02/2024\n\n22/12/2026     Página 1 de 1\n"}
+	sal, err := x.Correr(context.Background(), e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"formato": "pdf"`, `"Marcas 01/02/2024"`, `"<HOY>  Página 1 de 1"`} {
+		if !strings.Contains(string(sal.JSON), want) {
+			t.Errorf("falta %s en:\n%s", want, sal.JSON)
+		}
+	}
+	x.Documentos = pdfFalso{"clave-prueba"}
+	if _, err := x.Correr(context.Background(), e); !errors.Is(err, dorado.ErrSecreto) {
+		t.Fatalf("error = %v; se esperaba ErrSecreto dentro del texto de un PDF", err)
+	}
+}
+
 func TestTokenCredencialesInvalidasNoReintenta(t *testing.T) {
 	srv := legadoFalso(t, false)
 	x := nuevo(srv, &bdFalsa{})

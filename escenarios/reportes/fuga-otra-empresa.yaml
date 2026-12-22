@@ -1,0 +1,97 @@
+# 12-reportes T1, escenario 4: 5 reportes de productos no filtran por empresa (P-REP-08).
+nombre: fuga-otra-empresa
+descripcion: >-
+  La preparación crea la empresa 2 (almacén 100, producto 900 con stock, lote vencido y un movimiento) solo en
+  la copia legado-ref. El usuario de prueba es de la empresa 1. Con "Todas las sucursales", los 5 reportes
+  muestran SV-PRODUCTO-EMPRESA-2: EMPRESA_ID se pierde en params.clear(). Con almacen_id=100 devuelven solo
+  los datos de la empresa 2, con el nombre de su almacén en la cabecera: nadie valida que el almacén sea de la
+  empresa del token.
+referencias:
+  - '12-reportes/tasks.md T1 (escenario 4); P-REP-08'
+  - '.specs/00-evaluacion/reportes.md §4.2'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/ProductosSucursalReportServiceImpl.java:54,106 (params.clear)'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/ProductosInventarioReportServiceImpl.java:69,263'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/ProductosBajoStockReportServiceImpl.java:71,141'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/ProductosVencidosReportServiceimpl.java:77,200'
+  - 'Java-Backend/sisventas-backend/src/main/java/com/bcs/ventas/service/reportes/impl/MovimientosProductosReportServiceImpl.java:64,172'
+decision_v2: >-
+  Corregir (P-REP-08, requirements.md §3 L4, REP-R3): tenant del token más RLS sin excepciones en el modelo de
+  lectura (ADR-005); un establecimiento de otro tenant responde 404. Lo prueba 12-reportes T7.
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+  - nombre: empresa-2-con-producto
+    sql: |
+      INSERT INTO empresas (id, ruc, razonsocial, descripcion, telefono, direccion, email, activo, borrado, user_id, nombre_comercial, activo_cpe)
+      VALUES (2, '20000000002', 'EMPRESA SINTETICA 2', 'Empresa de caracterizacion', '', '', 'empresa2@ejemplo.test', 1, 0, 1, 'EMPRESA SINTETICA 2', 0);
+      INSERT INTO almacens (id, nombre, direccion, empresa_id, user_id, activo, borrado, created_at, updated_at, distrito_id, codigo)
+      VALUES (100, 'sv-almacen-empresa-2', 'Direccion sintetica', 2, 1, 1, 0, '2026-01-01', '2026-01-01', 85, 'sv-e2');
+      INSERT INTO tipo_productos (id, tipo, user_id, empresa_id, activo, borrado) VALUES (900, 'SV-TIPO-E2', 1, 2, 1, 0);
+      INSERT INTO marcas (id, nombre, user_id, empresa_id, activo, borrado) VALUES (900, 'SV-MARCA-E2', 1, 2, 1, 0);
+      INSERT INTO presentacions (id, presentacion, user_id, empresa_id, activo, borrado) VALUES (900, 'SV-PRES-E2', 1, 2, 1, 0);
+      INSERT INTO productos (id, nombre, tipo_producto_id, marca_id, stock_minimo, precio_unidad, precio_compra, fecha, codigo_unidad, codigo_producto,
+        presentacion_id, composicion, prioridad, ubicacion, activo_lotes, user_id, empresa_id, activo, borrado, afecto_isc, tipo_tasa_isc, tasa_isc, afecto_igv)
+      SELECT 900, 'SV-PRODUCTO-EMPRESA-2', 900, 900, 50, 20, 10, fecha, 'SV900', 'SV900',
+        900, '', prioridad, '', 1, 1, 2, 1, 0, afecto_isc, tipo_tasa_isc, tasa_isc, afecto_igv FROM productos WHERE id = 15;
+      INSERT INTO stocks (almacen_id, producto_id, cantidad, activo, borrado, user_id, empresa_id) VALUES (100, 900, 5, 1, 0, 1, 2);
+      INSERT INTO lotes (id, orden, nombre, fecha_ingreso, fecha_vencimiento, activo_vencimiento, producto_id, cantidad, observacion, user_id, empresa_id, activo, borrado, almacen_id, unidad_id)
+      VALUES (900, 1, 'SV-LOTE-E2', '2020-01-01', '2020-06-15', 1, 900, 5, '', 1, 2, 1, 0, 100, 1);
+      INSERT INTO retiro_entrada_productos (fecha, motivo, lote_id, hora, cantidad_real, user_id, empresa_id, activo, borrado, tipo, almacen_id, producto_id)
+      VALUES ('2023-12-20', 'Movimiento de la empresa 2', 900, '10:00:00', 5, 1, 2, 1, 0, 1, 100, 900);
+      UPDATE lotes SET fecha_vencimiento = IF(fecha_vencimiento < '2025-01-01', '2020-06-15', '2099-12-31') WHERE fecha_vencimiento IS NOT NULL;
+pasos:
+  - nombre: sucursal-todas
+    metodo: GET
+    ruta: /api/descomprimido/producto_reportes/sucursal/export-xls?almacen_id=0
+    estado: 200
+  - nombre: sucursal-almacen-ajeno
+    metodo: GET
+    ruta: /api/descomprimido/producto_reportes/sucursal/export-xls?almacen_id=100
+    estado: 200
+  - nombre: inventario-todas
+    metodo: POST
+    ruta: /api/descomprimido/producto_reportes/inventario/export-xls
+    cuerpo: {}
+    estado: 200
+  - nombre: inventario-almacen-ajeno
+    metodo: POST
+    ruta: /api/descomprimido/producto_reportes/inventario/export-xls
+    cuerpo: {almacenId: 100}
+    estado: 200
+  - nombre: bajo-stock-todas
+    metodo: POST
+    ruta: /api/descomprimido/producto_reportes/bajo_stock/export-xls
+    cuerpo: {}
+    estado: 200
+  - nombre: bajo-stock-almacen-ajeno
+    metodo: POST
+    ruta: /api/descomprimido/producto_reportes/bajo_stock/export-xls
+    cuerpo: {almacenId: 100}
+    estado: 200
+  - nombre: vencidos-todas
+    metodo: POST
+    ruta: /api/descomprimido/producto_reportes/vencidos/export-xls
+    cuerpo: {tipo: 0}
+    estado: 200
+  - nombre: vencidos-almacen-ajeno
+    metodo: POST
+    ruta: /api/descomprimido/producto_reportes/vencidos/export-xls
+    cuerpo: {tipo: 0, almacenId: 100}
+    estado: 200
+  - nombre: movimientos-todas
+    metodo: POST
+    ruta: /api/descomprimido/movimiento_productos_reportes/movimiento/export-xls
+    cuerpo: {fechaInicio: "2023-12-15", fechaFinal: "2023-12-31"}
+    estado: 200
+  - nombre: movimientos-almacen-ajeno
+    metodo: POST
+    ruta: /api/descomprimido/movimiento_productos_reportes/movimiento/export-xls
+    cuerpo: {almacenId: 100, fechaInicio: "2023-12-15", fechaFinal: "2023-12-31"}
+    estado: 200
+verificaciones:
+  - nombre: empresa-del-usuario-y-del-producto
+    sql: >-
+      SELECT (SELECT empresa_id FROM users WHERE name = 'admin2') AS empresa_usuario,
+      (SELECT empresa_id FROM productos WHERE id = 900) AS empresa_producto, (SELECT empresa_id FROM almacens WHERE id = 100) AS empresa_almacen
+normalizar:
+  patrones:   # fecha de impresión del pie
+    - {regex: '^(,*)\d{2}/\d{2}/\d{4}(,+\d*,*|\s+Página.*)$', reemplazo: '$1<HOY>$2'}

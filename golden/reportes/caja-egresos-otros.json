@@ -1,0 +1,52 @@
+{
+  "escenario": "reportes/caja-egresos-otros",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/egresos_otros/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Egresos por Otros Movimientos realizados,,,,,,,",
+              "Sucursal:,,,Todas las sucursales,,,,,",
+              "Fecha Desde:,,,01/12/2023,,,Fecha Hasta:,31/12/2025,",
+              "Tipo de Movimiento o Comprobante:,,,Todos,,,,,",
+              "Egreso por Otros Registros - Monto Total (S/.):,,,,,,,,512.30",
+              "N°,,Sucursal,Concepto,Fecha,Hora,Tipo de Movimiento o Comprobante,Nro de Comprobante en caso aplique,Importe de Egreso (S/.)",
+              "1,,Sede Principal,CONCEPTO 7,12/08/2025,03:44,Boleta,ba001-123456,500.00",
+              "2,,Sede Principal,CONCEPTO 5,27/12/2023,00:04,Boleta,B001-12345634,12.30",
+              "<HOY>,,,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "POST",
+      "ruta": "/api/descomprimido/caja_reportes/egresos_otros/export-pdf",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Egresos por Otros Movimientos realizados",
+          "Sucursal:  Todas las sucursales",
+          "Fecha Desde:  01/12/2023  Fecha Hasta:  31/12/2025",
+          "Tipo de Movimiento o Comprobante:  Todos",
+          "Egreso por Otros Registros - Monto Total (S/.):  512.30",
+          "Tipo de Movimiento o  Nro de Comprobante en  Importe de Egreso (S/.)",
+          "N°  Sucursal  Concepto  Fecha  Hora",
+          "Comprobante  caso aplique",
+          "1  Sede Principal  CONCEPTO 7  12/08/2025  03:44  Boleta  ba001-123456  500.00",
+          "2  Sede Principal  CONCEPTO 5  27/12/2023  00:04  Boleta  B001-12345634  12.30",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

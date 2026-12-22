@@ -1,0 +1,64 @@
+{
+  "escenario": "reportes/productos-sucursal",
+  "pasos": [
+    {
+      "nombre": "xlsx",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/producto_reportes/sucursal/export-xls?almacen_id=1",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              "Reporte de Producto por Sucursal,,,,,,",
+              "Sucursal:,Sede Principal,,,Unidad de Medida:,Unidad,",
+              "N°,Código,Producto,Tipo de Producto,Marca,Cantidad,",
+              "1,asdsadded,ABC Producto,GENERAL,SIN MARCA,3184,",
+              "2,123456,Producto 01 Edited 2 e,GENERAL,SIN MARCA,0,",
+              "3,1234,Producto 01 Edited 2 ee,GENERAL,SIN MARCA,0,",
+              "4,ad1qasdasd,Producto 4,tipoo producto 2,Gloria edi,0,",
+              "5,angu-001,producto angular last,tipoo producto 2,asdsad,0,",
+              "6,213dasxxx,producto asds sad sadas,tipoo producto 2,Gloria edi,109,",
+              "7,asdsad,producto asdsad,GENERAL,SIN MARCA,10,",
+              "8,sadsadsad,producto asdsad123,GENERAL,SIN MARCA,274,",
+              "9,cod_angular,producto desde angular,GENERAL,SIN MARCA,0,",
+              "10,543dsf43,Producto Sin Lotes,dasdsadsad,Gloria edi,209,",
+              "11,cod-prod1,producto ultimo prueba,GENERAL,SIN MARCA,110,",
+              "12,123124556,prueba producto con detalle uniadad,GENERAL,SIN MARCA,0,",
+              "<HOY>,,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "pdf",
+      "metodo": "GET",
+      "ruta": "/api/descomprimido/producto_reportes/sucursal/export-pdf?almacen_id=1",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "pdf",
+        "texto": [
+          "Reporte de Producto por Sucursal",
+          "Sucursal: Sede Principal  Unidad de Medida:  Unidad",
+          "N°  Código  Producto  Tipo de Producto  Marca  Cantidad",
+          "1  asdsadded  ABC Producto  GENERAL  SIN MARCA  3184",
+          "2  123456  Producto 01 Edited 2 e  GENERAL  SIN MARCA  0",
+          "3  1234  Producto 01 Edited 2 ee  GENERAL  SIN MARCA  0",
+          "4  ad1qasdasd  Producto 4  tipoo producto 2  Gloria edi  0",
+          "5  angu-001  producto angular last  tipoo producto 2  asdsad  0",
+          "6  213dasxxx  producto asds sad sadas  tipoo producto 2  Gloria edi  109",
+          "7  asdsad  producto asdsad  GENERAL  SIN MARCA  10",
+          "8  sadsadsad  producto asdsad123  GENERAL  SIN MARCA  274",
+          "9  cod_angular  producto desde angular  GENERAL  SIN MARCA  0",
+          "10  543dsf43  Producto Sin Lotes  dasdsadsad  Gloria edi  209",
+          "11  cod-prod1  producto ultimo prueba  GENERAL  SIN MARCA  110",
+          "12  123124556  prueba producto con detalle uniadad  GENERAL  SIN MARCA  0",
+          "<HOY>  Página 1 de 1"
+        ]
+      }
+    }
+  ]
+}

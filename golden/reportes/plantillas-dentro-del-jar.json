@@ -1,0 +1,358 @@
+{
+  "escenario": "reportes/plantillas-dentro-del-jar",
+  "pasos": [
+    {
+      "nombre": "marcas",
+      "metodo": "GET",
+      "ruta": "/api/backend/marca_reportes/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/marca_reportes/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportMarcas.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportMarcas.jrxml"
+      }
+    },
+    {
+      "nombre": "categorias",
+      "metodo": "GET",
+      "ruta": "/api/backend/tipo_producto_reportes/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/tipo_producto_reportes/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportTipoProductos.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportTipoProductos.jrxml"
+      }
+    },
+    {
+      "nombre": "clientes",
+      "metodo": "GET",
+      "ruta": "/api/backend/cliente_reportes/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/cliente_reportes/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportClientes.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportClientes.jrxml"
+      }
+    },
+    {
+      "nombre": "proveedores",
+      "metodo": "GET",
+      "ruta": "/api/backend/proveedor_reportes/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/proveedor_reportes/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportProveedores.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportProveedores.jrxml"
+      }
+    },
+    {
+      "nombre": "productos-sucursal",
+      "metodo": "GET",
+      "ruta": "/api/backend/producto_reportes/sucursal/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/producto_reportes/sucursal/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportProductosSucursal.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportProductosSucursal.jrxml"
+      }
+    },
+    {
+      "nombre": "productos-inventario",
+      "metodo": "POST",
+      "ruta": "/api/backend/producto_reportes/inventario/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/producto_reportes/inventario/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportProductosInventario.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportProductosInventario.jrxml"
+      }
+    },
+    {
+      "nombre": "productos-precio",
+      "metodo": "GET",
+      "ruta": "/api/backend/producto_reportes/precio/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/producto_reportes/precio/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportProductosPrecio.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportProductosPrecio.jrxml"
+      }
+    },
+    {
+      "nombre": "productos-vencidos",
+      "metodo": "POST",
+      "ruta": "/api/backend/producto_reportes/vencidos/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/producto_reportes/vencidos/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportProductosVencidos.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportProductosVencidos.jrxml"
+      }
+    },
+    {
+      "nombre": "movimientos-productos",
+      "metodo": "POST",
+      "ruta": "/api/backend/movimiento_productos_reportes/movimiento/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/movimiento_productos_reportes/movimiento/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportMovimientosProductos.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportMovimientosProductos.jrxml"
+      }
+    },
+    {
+      "nombre": "compras-generales",
+      "metodo": "POST",
+      "ruta": "/api/backend/entrada_stock_report/general/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/entrada_stock_report/general/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportComprasGenerales.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportComprasGenerales.jrxml"
+      }
+    },
+    {
+      "nombre": "compras-detalladas",
+      "metodo": "POST",
+      "ruta": "/api/backend/entrada_stock_report/detallada/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/entrada_stock_report/detallada/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportComprasDetalladas.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportComprasDetalladas.jrxml"
+      }
+    },
+    {
+      "nombre": "cuentas-pagar-general",
+      "metodo": "POST",
+      "ruta": "/api/backend/entrada_stock_report/cuentas_pagar_general/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/entrada_stock_report/cuentas_pagar_general/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportCuentasPagarGeneral.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportCuentasPagarGeneral.jrxml"
+      }
+    },
+    {
+      "nombre": "cuentas-pagar-detallado",
+      "metodo": "POST",
+      "ruta": "/api/backend/entrada_stock_report/cuentas_pagar_detallado/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/entrada_stock_report/cuentas_pagar_detallado/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportCuentasPagarDetallado.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportCuentasPagarDetallado.jrxml"
+      }
+    },
+    {
+      "nombre": "ventas-generales",
+      "metodo": "POST",
+      "ruta": "/api/backend/venta_report/general/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/venta_report/general/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportVentasGenerales.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportVentasGenerales.jrxml"
+      }
+    },
+    {
+      "nombre": "ventas-top-productos",
+      "metodo": "POST",
+      "ruta": "/api/backend/venta_report/top_productos/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/venta_report/top_productos/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportVentasTopProductos.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportVentasTopProductos.jrxml"
+      }
+    },
+    {
+      "nombre": "cuentas-cobrar-general",
+      "metodo": "POST",
+      "ruta": "/api/backend/venta_report/cuentas_cobrar_general/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/venta_report/cuentas_cobrar_general/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportCuentasCobrarGeneral.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportCuentasCobrarGeneral.jrxml"
+      }
+    },
+    {
+      "nombre": "cuentas-cobrar-detallado",
+      "metodo": "POST",
+      "ruta": "/api/backend/venta_report/cuentas_cobrar_detallado/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/venta_report/cuentas_cobrar_detallado/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportCuentasCobrarDetallado.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportCuentasCobrarDetallado.jrxml"
+      }
+    },
+    {
+      "nombre": "caja-resumen",
+      "metodo": "POST",
+      "ruta": "/api/backend/caja_reportes/resumen/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/caja_reportes/resumen/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportResumenCaja.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportResumenCaja.jrxml"
+      }
+    },
+    {
+      "nombre": "caja-ingresos-ventas",
+      "metodo": "POST",
+      "ruta": "/api/backend/caja_reportes/ingresos_ventas/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/caja_reportes/ingresos_ventas/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportCajaIngresoVentas.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportCajaIngresoVentas.jrxml"
+      }
+    },
+    {
+      "nombre": "caja-ingresos-otros",
+      "metodo": "POST",
+      "ruta": "/api/backend/caja_reportes/ingresos_otros/export-pdf",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/caja_reportes/ingresos_otros/export-pdf",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [reportes/reportCajaIngresoOtros.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/reportes/reportCajaIngresoOtros.jrxml"
+      }
+    },
+    {
+      "nombre": "ticket-boleta",
+      "metodo": "POST",
+      "ruta": "/api/backend/ventas/comprobante/boleta/456",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/ventas/comprobante/boleta/456",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [comprobantes/ticketBoletaElectronica.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/comprobantes/ticketBoletaElectronica.jrxml"
+      }
+    },
+    {
+      "nombre": "ticket-factura",
+      "metodo": "POST",
+      "ruta": "/api/backend/ventas/comprobante/factura/450",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/ventas/comprobante/factura/450",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [comprobantes/ticketFacturaElectronica.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/comprobantes/ticketFacturaElectronica.jrxml"
+      }
+    },
+    {
+      "nombre": "ticket-nota-venta",
+      "metodo": "POST",
+      "ruta": "/api/backend/ventas/comprobante/nota_venta/454",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/ventas/comprobante/nota_venta/454",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [comprobantes/ticketNotaVenta.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/comprobantes/ticketNotaVenta.jrxml"
+      }
+    },
+    {
+      "nombre": "ticket-compra",
+      "metodo": "POST",
+      "ruta": "/api/backend/entrada-stock/comprobante/74",
+      "estado": 500,
+      "cuerpo": {
+        "detalles": "uri=/entrada-stock/comprobante/74",
+        "fecha": "<FECHA>",
+        "mensaje": "class path resource [comprobantes/ticketEntradaStock.jrxml] cannot be resolved to absolute file path because it does not reside in the file system: jar:file:/app/app.jar!/BOOT-INF/classes!/comprobantes/ticketEntradaStock.jrxml"
+      }
+    },
+    {
+      "nombre": "productos-bajo-stock",
+      "metodo": "POST",
+      "ruta": "/api/backend/producto_reportes/bajo_stock/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Productos Bajos de Stock,,",
+              "Sucursal:,,Todas las sucursales,",
+              "Criterio de Búsqueda:,,sv-sin-resultados,",
+              ",<HOY>,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "ventas-detallado",
+      "metodo": "POST",
+      "ruta": "/api/backend/venta_report/detallada/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Ventas Detallado,,,,",
+              "Sucursal:,,Todas las sucursales,,,",
+              "Fecha Desde:,,01/01/2030,Fecha Hasta:,31/01/2030,",
+              "Estado de Venta:,,Todos,Usuario:,Todos,",
+              "Cliente:,,Todos,,,",
+              "Comprobante:,,Todos,Tipo:,Todas,",
+              "Producto:,,Todos,,,",
+              "<HOY>,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "caja-egresos-compras",
+      "metodo": "POST",
+      "ruta": "/api/backend/caja_reportes/egresos_compras/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Egresos por Compras Realizadas,,,,",
+              "Sucursal:,,Todas las sucursales,,,",
+              "Fecha Desde:,,01/01/2030,Fecha Hasta:,31/01/2030,",
+              "Estado de Compra:,,Todos,,,",
+              "Proveedor:,,Todos,,,",
+              "Egresos por Compras - Monto Total (S/.):,,,,,0.00",
+              "<HOY>,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "caja-egresos-otros",
+      "metodo": "POST",
+      "ruta": "/api/backend/caja_reportes/egresos_otros/export-xls",
+      "estado": 200,
+      "cuerpo": {
+        "formato": "xlsx",
+        "hojas": [
+          {
+            "filas": [
+              ",Reporte de Egresos por Otros Movimientos realizados,,,,",
+              "Sucursal:,,Todas las sucursales,,,",
+              "Fecha Desde:,,01/01/2030,Fecha Hasta:,31/01/2030,",
+              "Tipo de Movimiento o Comprobante:,,Todos,,,",
+              "Egreso por Otros Registros - Monto Total (S/.):,,,,,0.00",
+              "<HOY>,,,,,1"
+            ],
+            "nombre": "hoja1"
+          }
+        ]
+      }
+    }
+  ]
+}
