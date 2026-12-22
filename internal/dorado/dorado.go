@@ -14,7 +14,8 @@ import (
 // Resultado de un escenario, ya normalizado.
 type Resultado struct {
 	Escenario      string                 `json:"escenario"`
-	Pasos          []Paso                 `json:"pasos"`
+	UI             any                    `json:"ui,omitempty"` // lo que registró el flujo de Playwright
+	Pasos          []Paso                 `json:"pasos,omitempty"`
 	Verificaciones []VerificacionResuelta `json:"verificaciones,omitempty"`
 }
 

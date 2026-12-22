@@ -1,0 +1,219 @@
+{
+  "escenario": "frontend/venta-nota-venta",
+  "ui": [
+    {
+      "observado": {
+        "cliente": {
+          "documento": "",
+          "nombre": ""
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [],
+        "numero": "N° de Venta:",
+        "totales": {
+          "exonerada": "",
+          "gravada": "",
+          "icbper": "",
+          "igv": "",
+          "inafecta": "",
+          "isc": "",
+          "total": ""
+        }
+      },
+      "paso": "seleccionar-local",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "mensajes": [
+        "error: Error: No se ha registrado la Venta"
+      ],
+      "observado": {
+        "foco": "Cobrar Venta"
+      },
+      "paso": "cobrar-sin-productos",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cliente": {
+          "documento": "9",
+          "nombre": "CLIENTE 033"
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [
+          [
+            "",
+            "1",
+            "543dsf43",
+            "GENERAL Producto Sin Lotes Gloria edi",
+            "Unidad",
+            "No Aplica",
+            "No Aplica",
+            "1",
+            "S/.7.00",
+            "0.00 %",
+            "S/.7.00"
+          ]
+        ],
+        "numero": "N° de Venta: S001-0000000424",
+        "totales": {
+          "exonerada": "0.00",
+          "gravada": "5.93",
+          "icbper": "0.00",
+          "igv": "1.07",
+          "inafecta": "0.00",
+          "isc": "0.00",
+          "total": "7.00"
+        }
+      },
+      "paso": "lector",
+      "peticiones": [
+        {
+          "estado": 201,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/add-producto-venta"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "errores": [
+        "ERROR HttpErrorResponse"
+      ],
+      "mensajes": [
+        "success: Confirmado: La Venta se ha Cobrado Exitosamente",
+        "error: Error Interno: Error del servidor, pruebe nuevamente, si continúa por favor comuníquese con el administrador"
+      ],
+      "observado": {
+        "cliente": {
+          "documento": "",
+          "nombre": ""
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [],
+        "numero": "N° de Venta:",
+        "totales": {
+          "exonerada": "",
+          "gravada": "",
+          "icbper": "",
+          "igv": "",
+          "inafecta": "",
+          "isc": "",
+          "total": ""
+        }
+      },
+      "paso": "cobrar-ticket-falla",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/cobrarventa"
+        },
+        {
+          "estado": 500,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/comprobante/nota_venta/463"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "mensajes": [
+        "error: Error Interno: No se encontró producto con el código enviado.",
+        "error: Error Interno: No se encontró producto con el código enviado."
+      ],
+      "observado": {
+        "cliente": {
+          "documento": "9",
+          "nombre": "CLIENTE 033"
+        },
+        "codigo": "543dsf43cod-prod1",
+        "foco": "codigoProducto",
+        "lineas": [],
+        "numero": "N° de Venta: S001-0000000426",
+        "totales": {
+          "exonerada": "",
+          "gravada": "",
+          "icbper": "0.00",
+          "igv": "",
+          "inafecta": "",
+          "isc": "",
+          "total": ""
+        }
+      },
+      "paso": "dos-lecturas-seguidas",
+      "peticiones": [
+        {
+          "estado": 201,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas"
+        },
+        {
+          "estado": 201,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas"
+        },
+        {
+          "estado": 422,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/add-producto-venta"
+        },
+        {
+          "estado": 422,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/add-producto-venta"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "ventas",
+      "filas": [
+        {
+          "cliente_id": "33",
+          "estado": "4",
+          "id": "463",
+          "numero_venta": "S001-0000000424",
+          "pagado": "1",
+          "total_monto": "7"
+        },
+        {
+          "cliente_id": "33",
+          "estado": "1",
+          "id": "464",
+          "numero_venta": "S001-0000000425",
+          "pagado": "0",
+          "total_monto": "0"
+        },
+        {
+          "cliente_id": "33",
+          "estado": "1",
+          "id": "465",
+          "numero_venta": "S001-0000000426",
+          "pagado": "0",
+          "total_monto": "0"
+        }
+      ]
+    },
+    {
+      "nombre": "lineas",
+      "filas": [
+        {
+          "cantidad": "1",
+          "producto_id": "15",
+          "venta_id": "463"
+        }
+      ]
+    }
+  ]
+}

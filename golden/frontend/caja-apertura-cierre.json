@@ -1,0 +1,410 @@
+{
+  "escenario": "frontend/caja-apertura-cierre",
+  "ui": [
+    {
+      "observado": {
+        "cajas": [
+          [
+            "1",
+            "caja 1",
+            "Activo",
+            ""
+          ],
+          [
+            "2",
+            "caja 2",
+            "Activo",
+            ""
+          ]
+        ],
+        "diferencia": "",
+        "foco": null,
+        "inicio": "",
+        "sustento": "",
+        "ultimoCierre": ""
+      },
+      "paso": "abrir",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/cajas/get_by_almacen_user?buscar=&almacen_id=1"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/cajas/get_caja_iniciada"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/clientes/tipodocumentos"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/clientes?page=0&size=10&buscar="
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/configs/cajas_enabled"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/detalleunidadproducto/almacens"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/productos/productosventa"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/unidads/listar-all"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "mensajes": [
+        "warn: Advertencia: Debe seleccionar una caja para iniciar"
+      ],
+      "paso": "aperturar-sin-elegir-caja",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "diferencia": "0.00",
+        "foco": "txtMontoCajaInicio",
+        "inicio": "32",
+        "sustento": "",
+        "ultimoCierre": "32.00"
+      },
+      "paso": "elegir-caja",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/cajas/get_last_caja"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "diferencia": "18.00",
+        "foco": "txtMontoCajaDiferencia",
+        "inicio": "50",
+        "sustento": "",
+        "ultimoCierre": "32.00"
+      },
+      "paso": "monto-distinto-del-cierre",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "mensajes": [
+        "warn: Advertencia: Si existe diferencia entre el último cierre de caja y el monto de inicio de caja, debe ingresar un sustento"
+      ],
+      "observado": {
+        "diferencia": "18.00",
+        "foco": "txtSustentoCajaInicio",
+        "inicio": "50",
+        "sustento": "",
+        "ultimoCierre": "32.00"
+      },
+      "paso": "aperturar-sin-sustento",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cajaEnPantalla": 1,
+        "cliente": {
+          "documento": "",
+          "nombre": ""
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [],
+        "numero": "N° de Venta:",
+        "totales": {
+          "exonerada": "",
+          "gravada": "",
+          "icbper": "",
+          "igv": "",
+          "inafecta": "",
+          "isc": "",
+          "total": ""
+        }
+      },
+      "paso": "aperturar",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/cajas/iniciar_caja"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "errores": [
+        "ERROR HttpErrorResponse"
+      ],
+      "mensajes": [
+        "success: Confirmado: La Venta se ha Cobrado Exitosamente",
+        "error: Error Interno: Error del servidor, pruebe nuevamente, si continúa por favor comuníquese con el administrador"
+      ],
+      "observado": {
+        "cliente": {
+          "documento": "",
+          "nombre": ""
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [],
+        "numero": "N° de Venta:",
+        "totales": {
+          "exonerada": "",
+          "gravada": "",
+          "icbper": "",
+          "igv": "",
+          "inafecta": "",
+          "isc": "",
+          "total": ""
+        }
+      },
+      "paso": "venta-en-efectivo",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/cobrarventa"
+        },
+        {
+          "estado": 500,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/comprobante/nota_venta/463"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cliente": {
+          "documento": "",
+          "nombre": ""
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [],
+        "numero": "N° de Venta:",
+        "totales": {
+          "exonerada": "",
+          "gravada": "",
+          "icbper": "",
+          "igv": "",
+          "inafecta": "",
+          "isc": "",
+          "total": ""
+        }
+      },
+      "paso": "volver-a-la-pantalla",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/cajas/get_by_almacen_user?buscar=&almacen_id=1"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/cajas/get_caja_iniciada"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/clientes/tipodocumentos"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/clientes?page=0&size=10&buscar="
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/configs/cajas_enabled"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/detalleunidadproducto/almacens"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/productos/productosventa"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/unidads/listar-all"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "calculado": "75.00",
+        "diferencia": "0.00",
+        "foco": "txtMontoCajaRealCierre",
+        "inicio": "50.00",
+        "real": "75",
+        "sustento": ""
+      },
+      "paso": "cerrar-caja",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/cajas/get_caja_iniciada"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "calculado": "75.00",
+        "diferencia": "-20.00",
+        "foco": "txtMontoCajaDiferenciaCierre",
+        "inicio": "50.00",
+        "real": "55",
+        "sustento": ""
+      },
+      "paso": "monto-real-menor",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "pregunta": "¿Confirma que desea realizar el Cierre de la Caja?"
+      },
+      "paso": "ejecutar-cierre-sin-sustento",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cajas": [
+          [
+            "1",
+            "caja 1",
+            "Activo",
+            ""
+          ],
+          [
+            "2",
+            "caja 2",
+            "Activo",
+            ""
+          ]
+        ],
+        "diferencia": "",
+        "foco": null,
+        "inicio": "",
+        "sustento": "",
+        "ultimoCierre": ""
+      },
+      "paso": "confirmar-cierre",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/cajas/cierre_caja"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/cajas/get_by_almacen_user?buscar=&almacen_id=1"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/cajas/get_caja_iniciada"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/clientes/tipodocumentos"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/detalleunidadproducto/almacens"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/unidads/listar-all"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "sesion",
+      "filas": [
+        {
+          "caja_id": "2",
+          "estado": "2",
+          "id": "6",
+          "monto_final": "55",
+          "monto_final_calc": "75",
+          "monto_final_dif": "-20",
+          "monto_inicio": "50",
+          "monto_inicio_calc": "32",
+          "monto_inicio_dif": "18",
+          "sustento_fin": "",
+          "sustento_ini": "sv-sencillo"
+        }
+      ]
+    },
+    {
+      "nombre": "movimientos",
+      "filas": [
+        {
+          "accion": "3",
+          "descripcion": "Ingreso de Dinero (Cuadrar Caja) con sustento: sv-sencillo",
+          "id": "14",
+          "monto": "18"
+        },
+        {
+          "accion": "1",
+          "descripcion": "Apertura de Caja con Monto: 50.00Monto Anterior 32.00",
+          "id": "15",
+          "monto": "50"
+        },
+        {
+          "accion": "3",
+          "descripcion": "COBRO VENTA N° S001-0000000424",
+          "id": "16",
+          "monto": "7"
+        },
+        {
+          "accion": "4",
+          "descripcion": "Salida de Dinero (Cuadrar Caja) con sustento: ",
+          "id": "17",
+          "monto": "20"
+        },
+        {
+          "accion": "0",
+          "descripcion": "Cierre de Caja con Monto: 55.00",
+          "id": "18",
+          "monto": "55"
+        }
+      ]
+    }
+  ]
+}

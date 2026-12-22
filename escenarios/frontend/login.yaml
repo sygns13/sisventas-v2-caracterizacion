@@ -1,0 +1,18 @@
+# 14-frontend T1, flujo 1: login, sesión, menú y cierre de sesión.
+nombre: login
+ui: true
+descripcion: >-
+  Sin sesión, una ruta protegida lleva a /login y no recuerda la ruta pedida. Con clave incorrecta (400) el aviso es
+  "No se enviaron los datos correctamente", igual que con los campos vacíos. "¿Olvidaste tu contraseña?" lleva a la
+  página 404. Enter en la clave inicia sesión; los tokens quedan en sessionStorage y se imprimen en la consola. El
+  menú es el mismo para todos los roles. Inicio muestra datos fijos de la plantilla. Al salir, el token viaja en la
+  ruta de un GET.
+referencias:
+  - '14-frontend/tasks.md T1 (flujo 1); requirements.md L4, H-FE-01, H-FE-02'
+  - '.specs/00-evaluacion/frontend.md §7 D9-D13, D16'
+  - 'Angular-Frontend/src/app/paginas/login/login/login.component.ts:30-41'
+  - 'Angular-Frontend/src/app/_service/login.service.ts:113-126'
+decision_v2: >-
+  Corregir D10, D11, D12, D13 y D16 (H-FE-01, H-FE-02). Preservar el menú por áreas (L4), filtrado por permisos.
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}

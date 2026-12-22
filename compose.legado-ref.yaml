@@ -147,6 +147,68 @@ services:
       <<: *salud-java
       test: ["CMD-SHELL", "nc -z 127.0.0.1 8020"]
 
+  # --- UI (14-frontend T1), perfil `ui`: task legado:ui ---
+  # Frontend del legado con `ng serve`. La imagen solo lleva node_modules (`npm ci` con el package-lock del legado,
+  # porque sv-legado-ref no tiene internet); el código se monta en solo lectura y no se copia a la imagen.
+  legado-frontend:
+    build:
+      context: ${SV_LEGADO_RAIZ:-../..}/Angular-Frontend
+      dockerfile_inline: |
+        FROM ${SV_IMG_NODE_LEGADO:?falta versions.env}
+        WORKDIR /app
+        RUN chown node:node /app
+        USER node
+        COPY --chown=node:node package.json package-lock.json ./
+        RUN npm ci --no-audit --no-fund
+    image: sv-legado-ref/frontend:local
+    profiles: [ui]
+    init: true
+    command: ["npx", "ng", "serve", "--host", "0.0.0.0", "--port", "4200", "--live-reload=false", "--watch=false"]
+    environment:
+      NG_CLI_ANALYTICS: "false"
+    volumes:
+      - ${SV_LEGADO_RAIZ:-../..}/Angular-Frontend/src:/app/src:ro
+      - ${SV_LEGADO_RAIZ:-../..}/Angular-Frontend/angular.json:/app/angular.json:ro
+      - ${SV_LEGADO_RAIZ:-../..}/Angular-Frontend/tsconfig.json:/app/tsconfig.json:ro
+      - ${SV_LEGADO_RAIZ:-../..}/Angular-Frontend/tsconfig.app.json:/app/tsconfig.app.json:ro
+      - ${SV_LEGADO_RAIZ:-../..}/Angular-Frontend/.browserslistrc:/app/.browserslistrc:ro
+    restart: "no"
+    networks: [sv-legado-ref]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 4g
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:4200/"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+
+  # Navegador de los flujos de escenarios/frontend. Sin puertos ni salida a internet: Chromium resuelve
+  # localhost:4200 y localhost:8020 (HOST fijo de environment.ts) hacia legado-frontend y gateway.
+  playwright:
+    build:
+      dockerfile_inline: |
+        FROM ${SV_IMG_PLAYWRIGHT:?falta versions.env}
+        WORKDIR /arnes
+        RUN npm init -y >/dev/null && npm install --no-audit --no-fund --save-exact playwright@${SV_PLAYWRIGHT_VERSION:?falta versions.env}
+        USER pwuser
+    image: sv-legado-ref/playwright:local
+    profiles: [ui]
+    init: true
+    command: ["sleep", "infinity"]
+    environment:
+      TZ: America/Lima
+    volumes:
+      - ./escenarios/frontend:/arnes/flujos:ro
+      - ./tmp/frontend:/salida   # trazas y capturas; en git solo van las capturas (golden/frontend/capturas)
+    restart: "no"
+    networks: [sv-legado-ref]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    shm_size: 1g
+    mem_limit: 2g
+
   # Herramienta de un solo uso (docker compose run): crea el snapshot y lee contadores del MySQL80 del host.
   # Con el host solo hace mysqldump --single-transaction y SHOW GLOBAL STATUS (lectura).
   cli:

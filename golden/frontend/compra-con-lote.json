@@ -1,0 +1,309 @@
+{
+  "escenario": "frontend/compra-con-lote",
+  "ui": [
+    {
+      "observado": {
+        "local": "Sede Principal"
+      },
+      "paso": "abrir",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/configs/cajas_enabled"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/detalleunidadproducto/almacens"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/productos/productosventa"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/proveedors/tipodocumentos"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/proveedors?page=0&size=10&buscar="
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/unidads/listar-all"
+        }
+      ],
+      "ruta": "/compras/compra"
+    },
+    {
+      "observado": {
+        "foco": null,
+        "lineas": [],
+        "proveedor": {
+          "documento": "",
+          "nombre": ""
+        },
+        "total": ""
+      },
+      "paso": "seleccionar-local",
+      "ruta": "/compras/compra"
+    },
+    {
+      "mensajes": [
+        "error: Error: No se ha registrado la Compra"
+      ],
+      "paso": "registrar-sin-productos",
+      "ruta": "/compras/compra"
+    },
+    {
+      "observado": {
+        "foco": "Documento de Identidad",
+        "lineas": [],
+        "proveedor": {
+          "documento": "80000010000",
+          "nombre": "PROVEEDOR 001"
+        },
+        "total": ""
+      },
+      "paso": "proveedor-por-documento",
+      "peticiones": [
+        {
+          "estado": 201,
+          "metodo": "POST",
+          "ruta": "/api/backend/entrada-stock"
+        },
+        {
+          "estado": 200,
+          "metodo": "PUT",
+          "ruta": "/api/backend/entrada-stock/updateproveedor"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/proveedors/getbydoc/80000010000"
+        }
+      ],
+      "ruta": "/compras/compra"
+    },
+    {
+      "observado": {
+        "filas": [
+          [
+            "1",
+            "cod-prod1",
+            "producto ultimo prueba",
+            "GENERAL",
+            "composicion producto prueba",
+            "GENERAL",
+            "SIN MARCA",
+            "Unidad",
+            "S/.5.00",
+            "estante a"
+          ]
+        ],
+        "foco": "Palabra Clave"
+      },
+      "paso": "buscar-producto",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/productos/productosventa"
+        }
+      ],
+      "ruta": "/compras/compra"
+    },
+    {
+      "observado": {
+        "cantidad": "1",
+        "costo": "5",
+        "foco": "lote",
+        "lote": "",
+        "total": "5.00",
+        "vencimiento": ""
+      },
+      "paso": "elegir-producto",
+      "ruta": "/compras/compra"
+    },
+    {
+      "mensajes": [
+        "error: Alerta: La fecha de Vencimiento indicada no corresponde a una fecha válida, por favor ingrese una fecha correcta"
+      ],
+      "observado": {
+        "cantidad": "1",
+        "costo": "5",
+        "foco": "Agregar Producto",
+        "lote": "sv-lote-ui",
+        "total": "5.00",
+        "vencimiento": "31/02/2030"
+      },
+      "paso": "vencimiento-invalido",
+      "ruta": "/compras/compra"
+    },
+    {
+      "observado": {
+        "cantidad": "12",
+        "costo": "4.50",
+        "foco": "precioTotal",
+        "lote": "sv-lote-ui",
+        "total": "54.00",
+        "vencimiento": "31/12/2030"
+      },
+      "paso": "cantidad-y-costo",
+      "ruta": "/compras/compra"
+    },
+    {
+      "observado": {
+        "foco": null,
+        "lineas": [
+          [
+            "",
+            "1",
+            "cod-prod1",
+            "GENERAL producto ultimo prueba SIN MARCA",
+            "Unidad",
+            "sv-lote-ui",
+            "31/12/2030",
+            "12",
+            "S/.4.50",
+            "S/.54.00"
+          ]
+        ],
+        "proveedor": {
+          "documento": "80000010000",
+          "nombre": "PROVEEDOR 001"
+        },
+        "total": "54.00"
+      },
+      "paso": "agregar-producto",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/entrada-stock/add-detalle-entrada-stock"
+        }
+      ],
+      "ruta": "/compras/compra"
+    },
+    {
+      "observado": {
+        "actualizarStock": "Si",
+        "comprobante": "Nota de Venta",
+        "facturado": "Si",
+        "foco": "Registrar Compra",
+        "metodo": "Efectivo",
+        "pagado": "54",
+        "total": "54.00",
+        "vuelto": "0.00"
+      },
+      "paso": "registrar",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/bancos/listar-all"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/metodopagos/listar-all"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/tipocomprobantes/listar-all"
+        }
+      ],
+      "ruta": "/compras/compra"
+    },
+    {
+      "observado": {
+        "comprobante": null
+      },
+      "paso": "sin-factura",
+      "ruta": "/compras/compra"
+    },
+    {
+      "observado": {
+        "pregunta": "¿Confirma que desea realizar el Cobro de la Compra?"
+      },
+      "paso": "confirmar-pago",
+      "ruta": "/compras/compra"
+    },
+    {
+      "descargas": [
+        {
+          "archivo": "ReporteCompra.pdf",
+          "formato": "pdf"
+        }
+      ],
+      "mensajes": [
+        "success: Confirmado: La Compra se ha Registrado Exitosamente"
+      ],
+      "observado": {
+        "foco": null,
+        "lineas": [],
+        "proveedor": {
+          "documento": "",
+          "nombre": ""
+        },
+        "total": ""
+      },
+      "paso": "pagar-e-imprimir",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/entrada-stock/pago-proveedor"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/descomprimido/entrada-stock/comprobante/76"
+        }
+      ],
+      "ruta": "/compras/compra"
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "compra",
+      "filas": [
+        {
+          "actualizado": "1",
+          "estado": "4",
+          "facturado": "0",
+          "id": "76",
+          "proveedor_id": "1",
+          "total_monto": "54"
+        }
+      ]
+    },
+    {
+      "nombre": "lote",
+      "filas": [
+        {
+          "activo": "1",
+          "activo_vencimiento": "1",
+          "cantidad": "12",
+          "fecha_vencimiento": "2030-12-31",
+          "nombre": "sv-lote-ui",
+          "orden": "3"
+        }
+      ]
+    },
+    {
+      "nombre": "stock",
+      "filas": [
+        {
+          "cantidad": "122"
+        }
+      ]
+    }
+  ]
+}

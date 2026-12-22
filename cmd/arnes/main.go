@@ -2,9 +2,12 @@
 //
 //	arnes snapshot [-origen dump|local]    crea el snapshot en el volumen sv-legado-snapshot
 //	arnes restaurar                        carga el snapshot en el MySQL legado-ref
-//	arnes probar [-actualizar] [id...]     corre escenarios y compara con golden/ (sin id: todos)
-//	arnes verificar [id]                   pruebas de T9: dos ejecuciones idénticas, legado sin cambios en git
-//	                                       y sin escrituras en el MySQL80 del host
+//	arnes probar [-actualizar] [-ui] [id...]
+//	                                       corre escenarios y compara con golden/ (sin id: todos los HTTP;
+//	                                       con -ui: todos los flujos de navegador)
+//	arnes verificar [-ui] [id]             pruebas de T9: dos ejecuciones idénticas, legado sin cambios en git
+//	                                       y sin escrituras en el MySQL80 del host (sin id: el humo; con -ui:
+//	                                       todos los flujos de navegador)
 //
 // Se ejecuta con `task` (carga .env y versions.env). Ver README.md.
 package main
@@ -97,6 +100,7 @@ func correr(ctx context.Context, args []string) error {
 	case "probar":
 		fs := flag.NewFlagSet(sub, flag.ContinueOnError)
 		actualizar := fs.Bool("actualizar", false, "reescribir los dorados")
+		ui := fs.Bool("ui", false, "sin id: los flujos de navegador (escenarios/"+escenario.ComponenteUI+")")
 		if err := fs.Parse(resto); err != nil {
 			return err
 		}
@@ -105,15 +109,28 @@ func correr(ctx context.Context, args []string) error {
 			if ids, err = escenario.Listar(filepath.Join(repo, "escenarios")); err != nil {
 				return err
 			}
+			ids = escenario.Filtrar(ids, *ui)
 		}
 		return probar(ctx, nuevoEjecutor(cfg, datos, cmp), repo, ids, *actualizar)
 
 	case "verificar":
-		id := escenarioHumo
-		if len(resto) > 0 {
-			id = resto[0]
+		fs := flag.NewFlagSet(sub, flag.ContinueOnError)
+		ui := fs.Bool("ui", false, "sin id: todos los flujos de navegador")
+		if err := fs.Parse(resto); err != nil {
+			return err
 		}
-		return verificar(ctx, cfg, datos, cmp, repo, id)
+		ids := fs.Args()
+		switch {
+		case len(ids) > 0:
+		case *ui:
+			if ids, err = escenario.Listar(filepath.Join(repo, "escenarios")); err != nil {
+				return err
+			}
+			ids = escenario.Filtrar(ids, true)
+		default:
+			ids = []string{escenarioHumo}
+		}
+		return verificar(ctx, cfg, datos, cmp, repo, ids)
 	}
 	return fmt.Errorf("subcomando desconocido %q", sub)
 }
@@ -126,6 +143,7 @@ func nuevoEjecutor(cfg config.Config, d legado.Datos, cmp legadoref.Compose) *ej
 		ClavePrueba:   cfg.ClavePrueba,
 		BD:            cmp,
 		Documentos:    cmp,
+		Navegador:     cmp,
 		HTTP:          &http.Client{},
 		TimeoutPaso:   60 * time.Second,
 		Reintentos:    20,
@@ -166,6 +184,11 @@ func probarUno(ctx context.Context, x *ejecutor.Ejecutor, repo, id string, actua
 	if err != nil {
 		return nil, err
 	}
+	if escrito && e.UI {
+		if err := copiarCapturas(repo, e.Nombre); err != nil {
+			return nil, err
+		}
+	}
 	rel, _ := filepath.Rel(repo, ruta)
 	switch {
 	case escrito:
@@ -185,9 +208,38 @@ func probarUno(ctx context.Context, x *ejecutor.Ejecutor, repo, id string, actua
 	return sal.JSON, nil
 }
 
-// verificar ejecuta las pruebas de T9: dos ejecuciones del humo con el mismo dorado, el legado sin cambios
+// copiarCapturas reemplaza golden/frontend/capturas/<nombre> por las capturas de la última ejecución. Son
+// referencia visual: no se comparan. La traza (tmp/frontend/<nombre>/traza.zip) lleva tokens y no se copia.
+func copiarCapturas(repo, nombre string) error {
+	pngs, err := filepath.Glob(filepath.Join(repo, "tmp", escenario.ComponenteUI, nombre, "*.png"))
+	if err != nil {
+		return err
+	}
+	if len(pngs) == 0 {
+		return fmt.Errorf("el flujo %s no dejó capturas", nombre)
+	}
+	dir := filepath.Join(repo, "golden", escenario.ComponenteUI, "capturas", nombre)
+	if err := os.RemoveAll(dir); err != nil { // #nosec G703 -- nombre validado por escenario.Cargar ([a-z0-9-])
+		return err
+	}
+	if err := os.MkdirAll(dir, 0o750); err != nil { // #nosec G703 -- ídem
+		return err
+	}
+	for _, p := range pngs {
+		b, err := os.ReadFile(p) // #nosec G304 G703 -- capturas del propio arnés
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(dir, filepath.Base(p)), b, 0o600); err != nil { // #nosec G703 -- ídem
+			return err
+		}
+	}
+	return nil
+}
+
+// verificar ejecuta las pruebas de T9: dos ejecuciones de cada escenario con el mismo dorado, el legado sin cambios
 // (git status de sus 4 repos igual antes y después, y limpio) y sin escrituras en el MySQL80 del host.
-func verificar(ctx context.Context, cfg config.Config, d legado.Datos, cmp legadoref.Compose, repo, id string) error {
+func verificar(ctx context.Context, cfg config.Config, d legado.Datos, cmp legadoref.Compose, repo string, ids []string) error {
 	gitAntes, err := estadoGitLegado(ctx, cfg.RaizLegado)
 	if err != nil {
 		return err
@@ -199,15 +251,17 @@ func verificar(ctx context.Context, cfg config.Config, d legado.Datos, cmp legad
 	fmt.Println("MySQL80 (host), contadores antes:", formatear(hostAntes))
 
 	x := nuevoEjecutor(cfg, d, cmp)
-	var salidas [2][]byte
-	for i := range salidas {
-		fmt.Printf("— ejecución %d de %s\n", i+1, id)
-		if salidas[i], err = probarUno(ctx, x, repo, id, false); err != nil {
-			return err
+	for _, id := range ids {
+		var salidas [2][]byte
+		for i := range salidas {
+			fmt.Printf("— ejecución %d de %s\n", i+1, id)
+			if salidas[i], err = probarUno(ctx, x, repo, id, false); err != nil {
+				return fmt.Errorf("%s: %w", id, err)
+			}
 		}
-	}
-	if string(salidas[0]) != string(salidas[1]) {
-		return errors.New("las dos ejecuciones produjeron dorados distintos")
+		if string(salidas[0]) != string(salidas[1]) {
+			return fmt.Errorf("%s: las dos ejecuciones produjeron dorados distintos", id)
+		}
 	}
 	fmt.Println("dos ejecuciones → mismo archivo dorado")
 

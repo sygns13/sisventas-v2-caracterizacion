@@ -22,6 +22,9 @@ const (
 	AuthNinguna = "ninguna"
 )
 
+// ComponenteUI es la única carpeta con flujos de navegador (se monta en el contenedor playwright).
+const ComponenteUI = "frontend"
+
 // Escenario es una secuencia HTTP contra el gateway legado, con verificaciones SQL del estado resultante.
 type Escenario struct {
 	Nombre         string         `yaml:"nombre"`
@@ -29,6 +32,7 @@ type Escenario struct {
 	Referencias    []string       `yaml:"referencias"` // reglas / bugs del legado (backend.md, trazabilidad.md)
 	DecisionV2     string         `yaml:"decision_v2"` // corregir o preservar, con referencia (EJECUCION.md §3.2)
 	Preparacion    []Preparacion  `yaml:"preparacion"` // SQL de escritura sobre la copia legado-ref, tras restaurar
+	UI             bool           `yaml:"ui"`          // flujo de Playwright: escenarios/<componente>/<nombre>.mjs (14-frontend T1)
 	Pasos          []Paso         `yaml:"pasos"`
 	Verificaciones []Verificacion `yaml:"verificaciones"`
 	Normalizar     Normalizacion  `yaml:"normalizar"`
@@ -152,6 +156,17 @@ func Listar(dir string) ([]string, error) {
 	return ids, err
 }
 
+// Filtrar devuelve los ids que son (ui) o no son (!ui) flujos de navegador: necesitan servicios distintos.
+func Filtrar(ids []string, ui bool) []string {
+	var out []string
+	for _, id := range ids {
+		if strings.HasPrefix(id, ComponenteUI+"/") == ui {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
 // validarID evita rutas fuera de escenarios/ y golden/: <componente>/<nombre> en minúsculas.
 func validarID(id string) error {
 	partes := strings.Split(id, "/")
@@ -167,8 +182,11 @@ func (e *Escenario) validar() error {
 	if e.Nombre != partes[len(partes)-1] {
 		errs = append(errs, fmt.Errorf("nombre %q distinto del archivo", e.Nombre))
 	}
-	if len(e.Pasos) == 0 {
+	if len(e.Pasos) == 0 && !e.UI {
 		errs = append(errs, errors.New("sin pasos"))
+	}
+	if e.UI != (partes[0] == ComponenteUI) {
+		errs = append(errs, fmt.Errorf("ui: true es obligatorio en escenarios/%s y solo se admite ahí", ComponenteUI))
 	}
 	vistosPrep := map[string]bool{}
 	for i, p := range e.Preparacion {

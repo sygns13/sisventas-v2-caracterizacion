@@ -1,0 +1,19 @@
+# 14-frontend T1, flujo 6: validaciones de los campos numéricos (L3).
+nombre: validaciones-numericas
+ui: true
+descripcion: >-
+  Por campo y texto: qué queda en pantalla y qué queda en el modelo de Angular (lo que se envía), al teclear y al pegar. Las
+  directivas appSolo* corrigen solo la pantalla: "12.345" se ve "12.34" pero el modelo guarda "12.345", y "10a" en
+  el importe recibido se ve "10" con vuelto "NaN". "1,50" se convierte en 150. Los filtros por keypress no
+  actúan al pegar ("-5", "12a", "1e3" pasan) y el costo de compra admite "1.2.3" y 3 decimales. La letra de serie
+  rechaza ñ y tildes en pantalla, no en el modelo.
+referencias:
+  - '14-frontend/tasks.md T1 (flujo 6); requirements.md L3, H-FE-08'
+  - '.specs/00-evaluacion/frontend.md §7 D20'
+  - 'Angular-Frontend/src/app/solo-numeros.directive.ts; solo-numeros-enteros.directive.ts; solo-letras.directive.ts'
+  - 'Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:2547-2589'
+decision_v2: >-
+  Preservar L3 (2 decimales, solo números). Corregir D20: validar el valor del formulario, no solo las teclas, y aceptar el
+  formato es-PE. Corregir también (P-FE-30, R310): nunca mostrar un valor distinto del que se envía.
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}

@@ -63,6 +63,22 @@ tasks:
     cmds:
       - '{{.ARNES}} probar {{if eq (default "0" .ACTUALIZAR) "1"}}-actualizar{{end}} {{.ESC}}'
 
+  legado:ui:up:
+    desc: "Levanta la UI del legado (ng serve) y Playwright; requiere legado:up. La 1.ª vez instala dependencias"
+    deps: [env]
+    cmds:
+      - "{{.COMPOSE}} --profile ui up -d --build --wait --wait-timeout 420 legado-frontend playwright"
+
+  legado:ui:
+    desc: "Corre los flujos de navegador contra golden/frontend: task legado:ui [ESC=frontend/login] [ACTUALIZAR=1]"
+    cmds:
+      - '{{.ARNES}} probar -ui {{if eq (default "0" .ACTUALIZAR) "1"}}-actualizar{{end}} {{.ESC}}'
+
+  legado:ui:verificar:
+    desc: "Cada flujo de navegador 2 veces = mismo dorado; git del legado limpio; MySQL80 del host sin escrituras"
+    cmds:
+      - "{{.ARNES}} verificar -ui {{.ESC}}"
+
   legado:verificar:
     desc: "Pruebas de T9: humo 2 veces = mismo dorado; git del legado limpio; MySQL80 del host sin escrituras"
     cmds:
@@ -77,9 +93,9 @@ tasks:
   legado:down:
     desc: Detiene legado-ref (conserva el snapshot y los datos)
     cmds:
-      - "{{.COMPOSE}} down --remove-orphans"
+      - "{{.COMPOSE}} --profile ui down --remove-orphans"
 
   legado:down:volumes:
     desc: Detiene legado-ref y borra sus volúmenes, incluido el snapshot (sv-legado-mysql, sv-legado-snapshot)
     cmds:
-      - "{{.COMPOSE}} --profile herramientas down --remove-orphans -v"
+      - "{{.COMPOSE}} --profile herramientas --profile ui down --remove-orphans -v"

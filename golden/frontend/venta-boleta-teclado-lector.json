@@ -1,0 +1,592 @@
+{
+  "escenario": "frontend/venta-boleta-teclado-lector",
+  "ui": [
+    {
+      "observado": {
+        "foco": null,
+        "local": "Sede Principal"
+      },
+      "paso": "abrir",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/cajas/get_by_almacen_user?buscar=&almacen_id=1"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/cajas/get_caja_iniciada"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/clientes/tipodocumentos"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/clientes?page=0&size=10&buscar="
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/configs/cajas_enabled"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/detalleunidadproducto/almacens"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/productos/productosventa"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/unidads/listar-all"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cliente": {
+          "documento": "",
+          "nombre": ""
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [],
+        "numero": "N° de Venta:",
+        "totales": {
+          "exonerada": "",
+          "gravada": "",
+          "icbper": "",
+          "igv": "",
+          "inafecta": "",
+          "isc": "",
+          "total": ""
+        }
+      },
+      "paso": "seleccionar-local",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "mensajes": [
+        "error: Error Interno: No se encontró producto con el código enviado."
+      ],
+      "observado": {
+        "cliente": {
+          "documento": "9",
+          "nombre": "CLIENTE 033"
+        },
+        "codigo": "sv-no-existe",
+        "foco": "codigoProducto",
+        "lineas": [],
+        "numero": "N° de Venta: S001-0000000424",
+        "totales": {
+          "exonerada": "",
+          "gravada": "",
+          "icbper": "0.00",
+          "igv": "",
+          "inafecta": "",
+          "isc": "",
+          "total": ""
+        }
+      },
+      "paso": "lector-codigo-inexistente",
+      "peticiones": [
+        {
+          "estado": 201,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas"
+        },
+        {
+          "estado": 422,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/add-producto-venta"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cliente": {
+          "documento": "9",
+          "nombre": "CLIENTE 033"
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [
+          [
+            "",
+            "1",
+            "543dsf43",
+            "GENERAL Producto Sin Lotes Gloria edi",
+            "Unidad",
+            "No Aplica",
+            "No Aplica",
+            "1",
+            "S/.7.00",
+            "0.00 %",
+            "S/.7.00"
+          ]
+        ],
+        "numero": "N° de Venta: S001-0000000424",
+        "totales": {
+          "exonerada": "0.00",
+          "gravada": "5.93",
+          "icbper": "0.00",
+          "igv": "1.07",
+          "inafecta": "0.00",
+          "isc": "0.00",
+          "total": "7.00"
+        }
+      },
+      "paso": "lector-despues-del-error",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/add-producto-venta"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cliente": {
+          "documento": "9",
+          "nombre": "CLIENTE 033"
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [
+          [
+            "",
+            "1",
+            "543dsf43",
+            "GENERAL Producto Sin Lotes Gloria edi",
+            "Unidad",
+            "No Aplica",
+            "No Aplica",
+            "2",
+            "S/.7.00",
+            "0.00 %",
+            "S/.14.00"
+          ]
+        ],
+        "numero": "N° de Venta: S001-0000000424",
+        "totales": {
+          "exonerada": "0.00",
+          "gravada": "11.86",
+          "icbper": "0.00",
+          "igv": "2.14",
+          "inafecta": "0.00",
+          "isc": "0.00",
+          "total": "14.00"
+        }
+      },
+      "paso": "lector-mismo-codigo",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/add-producto-venta"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cliente": {
+          "documento": "9",
+          "nombre": "CLIENTE 033"
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [
+          [
+            "",
+            "1",
+            "543dsf43",
+            "GENERAL Producto Sin Lotes Gloria edi",
+            "Unidad",
+            "No Aplica",
+            "No Aplica",
+            "2",
+            "S/.7.00",
+            "0.00 %",
+            "S/.14.00"
+          ],
+          [
+            "",
+            "2",
+            "cod-prod1",
+            "GENERAL producto ultimo prueba SIN MARCA",
+            "Unidad",
+            "lotel1",
+            "07/08/2022",
+            "1",
+            "S/.10.00",
+            "0.00 %",
+            "S/.10.00"
+          ]
+        ],
+        "numero": "N° de Venta: S001-0000000424",
+        "totales": {
+          "exonerada": "0.00",
+          "gravada": "19.04",
+          "icbper": "0.00",
+          "igv": "3.67",
+          "inafecta": "0.00",
+          "isc": "1.29",
+          "total": "24.00"
+        }
+      },
+      "paso": "lector-producto-con-lotes",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/add-producto-venta"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "boton": "Agregar Producto",
+        "cantidad": "5",
+        "disponible": "209",
+        "total": "35.00",
+        "unitario": "7.00"
+      },
+      "paso": "editar-cantidad",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/stocks/almacen-productos-lote/1/15/0"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cliente": {
+          "documento": "9",
+          "nombre": "CLIENTE 033"
+        },
+        "codigo": "",
+        "foco": null,
+        "lineas": [
+          [
+            "",
+            "1",
+            "543dsf43",
+            "GENERAL Producto Sin Lotes Gloria edi",
+            "Unidad",
+            "No Aplica",
+            "No Aplica",
+            "5",
+            "S/.7.00",
+            "0.00 %",
+            "S/.35.00"
+          ],
+          [
+            "",
+            "2",
+            "cod-prod1",
+            "GENERAL producto ultimo prueba SIN MARCA",
+            "Unidad",
+            "lotel1",
+            "07/08/2022",
+            "1",
+            "S/.10.00",
+            "0.00 %",
+            "S/.10.00"
+          ]
+        ],
+        "numero": "N° de Venta: S001-0000000424",
+        "totales": {
+          "exonerada": "0.00",
+          "gravada": "36.84",
+          "icbper": "0.00",
+          "igv": "6.87",
+          "inafecta": "0.00",
+          "isc": "1.29",
+          "total": "45.00"
+        }
+      },
+      "paso": "guardar-cantidad",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/modificar-detalle-venta"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "cliente": {
+          "documento": "90000010",
+          "nombre": "CLIENTE 001"
+        },
+        "codigo": "",
+        "foco": "Documento de Identidad",
+        "lineas": [
+          [
+            "",
+            "1",
+            "543dsf43",
+            "GENERAL Producto Sin Lotes Gloria edi",
+            "Unidad",
+            "No Aplica",
+            "No Aplica",
+            "5",
+            "S/.7.00",
+            "0.00 %",
+            "S/.35.00"
+          ],
+          [
+            "",
+            "2",
+            "cod-prod1",
+            "GENERAL producto ultimo prueba SIN MARCA",
+            "Unidad",
+            "lotel1",
+            "07/08/2022",
+            "1",
+            "S/.10.00",
+            "0.00 %",
+            "S/.10.00"
+          ]
+        ],
+        "numero": "N° de Venta: S001-0000000424",
+        "totales": {
+          "exonerada": "0.00",
+          "gravada": "36.84",
+          "icbper": "0.00",
+          "igv": "6.87",
+          "inafecta": "0.00",
+          "isc": "1.29",
+          "total": "45.00"
+        }
+      },
+      "paso": "cliente-por-documento",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/clientes/getbydoc/90000010"
+        },
+        {
+          "estado": 200,
+          "metodo": "PUT",
+          "ruta": "/api/backend/ventas/updateclient"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "comprobante": "Factura",
+        "foco": "montoAbonado",
+        "metodo": "Efectivo",
+        "recibido": "45",
+        "serie": "FA01",
+        "total": "45.00",
+        "vuelto": "0.00"
+      },
+      "paso": "cobrar",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/bancos/listar-all"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/detalle-metodo-pago/listar-all?metodos_pago_id=1&banco_id=1"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/init-comprobante/listar-all?tipo_comprobante_id=1&almacen_id=1"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/metodopagos/listar-all"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/tipocomprobantes/listar-all"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "comprobante": "Boleta",
+        "foco": "clsTipoComprobante",
+        "metodo": "Efectivo",
+        "recibido": "45",
+        "serie": "BA01",
+        "total": "45.00",
+        "vuelto": "0.00"
+      },
+      "paso": "elegir-boleta",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/init-comprobante/listar-all?tipo_comprobante_id=2&almacen_id=1"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "comprobante": "Boleta",
+        "foco": "montoVuelto",
+        "metodo": "Efectivo",
+        "recibido": "20",
+        "serie": "BA01",
+        "total": "45.00",
+        "vuelto": "-25.00"
+      },
+      "paso": "recibido-menor-que-el-total",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "comprobante": "Boleta",
+        "foco": "montoVuelto",
+        "metodo": "Efectivo",
+        "recibido": "50",
+        "serie": "BA01",
+        "total": "45.00",
+        "vuelto": "5.00"
+      },
+      "paso": "recibido-y-vuelto",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "comprobante": "Boleta",
+        "foco": "montoAbonado",
+        "metodo": "Efectivo",
+        "recibido": "50",
+        "serie": "BA01",
+        "total": "45.00",
+        "vuelto": "5.00"
+      },
+      "paso": "enter-no-confirma",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "foco": "Confirmar Pago",
+        "pregunta": "¿Confirma que desea realizar el Cobro de la Venta?"
+      },
+      "paso": "confirmar-pago",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "descargas": [
+        {
+          "archivo": "BoletaVenta.pdf",
+          "formato": "pdf"
+        }
+      ],
+      "mensajes": [
+        "success: Confirmado: La Venta se ha Cobrado Exitosamente"
+      ],
+      "observado": {
+        "cliente": {
+          "documento": "",
+          "nombre": ""
+        },
+        "codigo": "",
+        "foco": "codigoProducto",
+        "lineas": [],
+        "numero": "N° de Venta:",
+        "totales": {
+          "exonerada": "",
+          "gravada": "",
+          "icbper": "",
+          "igv": "",
+          "inafecta": "",
+          "isc": "",
+          "total": ""
+        }
+      },
+      "paso": "cobrar-e-imprimir",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/cobrarventa"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/descomprimido/ventas/comprobante/boleta/463"
+        }
+      ],
+      "ruta": "/ventas/venta"
+    }
+  ],
+  "verificaciones": [
+    {
+      "nombre": "venta",
+      "filas": [
+        {
+          "cliente_id": "1",
+          "estado": "4",
+          "id": "463",
+          "numero_venta": "S001-0000000424",
+          "pagado": "1",
+          "total_monto": "45"
+        }
+      ]
+    },
+    {
+      "nombre": "lineas",
+      "filas": [
+        {
+          "cantidad": "5",
+          "lote_id": null,
+          "precio_total": "35",
+          "producto_id": "15",
+          "venta_id": "463"
+        },
+        {
+          "cantidad": "1",
+          "lote_id": "46",
+          "precio_total": "10",
+          "producto_id": "20",
+          "venta_id": "463"
+        }
+      ]
+    },
+    {
+      "nombre": "cobro",
+      "filas": [
+        {
+          "importe": "45",
+          "venta_id": "463"
+        }
+      ]
+    }
+  ]
+}

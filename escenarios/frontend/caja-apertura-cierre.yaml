@@ -1,0 +1,26 @@
+# 14-frontend T1, flujo 4: apertura con diferencia, venta en efectivo y cierre con faltante.
+nombre: caja-apertura-cierre
+ui: true
+descripcion: >-
+  Con las cajas habilitadas, la venta pide abrir una caja asignada. El monto inicial propone el último cierre (32.00); con
+  50 exige sustento. Al volver a la pantalla se entra directo a vender con la caja abierta. El cierre propone el monto
+  calculado, 75.00 = 50 + 7 + 18, con la diferencia de apertura contada dos veces (P-CAJ-06). Un cierre con faltante de 20
+  no exige sustento, al contrario que la apertura, y termina sin mensaje.
+referencias:
+  - '14-frontend/tasks.md T1 (flujo 4)'
+  - 'Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:334-347, 460-494, 2340-2418'
+  - 'caja/apertura-distinta-del-cierre; caja/cierre-con-diferencia; P-CAJ-01, P-CAJ-06 (R287)'
+decision_v2: >-
+  Preservar la propuesta del último cierre y el sustento en la apertura. Corregir el doble conteo (R287) y pedir sustento al
+  cerrar con diferencia (P-CAJ-01).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+  - nombre: habilitar-cajas   # en el snapshot, cajas_enabled = 0
+    sql: UPDATE configs SET valor = '1' WHERE id = 'cajas_enabled';
+verificaciones:
+  - nombre: sesion
+    sql: >-
+      SELECT id, caja_id, monto_inicio, monto_inicio_calc, monto_inicio_dif, monto_final, monto_final_calc, monto_final_dif,
+      estado, sustento_ini, sustento_fin FROM caja_datos WHERE id > 5 ORDER BY id
+  - nombre: movimientos   # accion: 1 apertura, 0 cierre, 3 ingreso, 4 salida
+    sql: SELECT id, accion, monto, descripcion FROM caja_accions WHERE caja_dato_id > 5 ORDER BY id

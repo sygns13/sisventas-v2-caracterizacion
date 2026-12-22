@@ -6,6 +6,7 @@ package legadoref
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -167,6 +168,17 @@ func (c Compose) TextoPDF(ctx context.Context, pdf []byte) (string, error) {
 		return "", fmt.Errorf("texto del PDF: %w", err)
 	}
 	return string(out), nil
+}
+
+// Flujo corre escenarios/frontend/<nombre>.mjs en el contenedor playwright y devuelve su registro (JSON por
+// stdout). La clave va por stdin, no por la línea de comandos. Traza y capturas quedan en tmp/frontend/<nombre>.
+func (c Compose) Flujo(ctx context.Context, nombre, usuario, clave string) ([]byte, error) {
+	entrada, err := json.Marshal(map[string]string{"usuario": usuario, "clave": clave})
+	if err != nil {
+		return nil, err
+	}
+	return c.cmd(ctx, []string{"COMPOSE_PROFILES=ui"}, bytes.NewReader(entrada), "exec", "-T", "playwright",
+		"node", "/arnes/flujos/lib/correr.mjs", nombre)
 }
 
 // ContadoresEscritura del servidor: si alguno cambia, alguien escribió.

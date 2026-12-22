@@ -19,6 +19,9 @@ task legado:up                    # MySQL 8.0.28 + security, backend y gateway d
 task legado:test                  # todos los escenarios contra sus dorados
 task legado:test ESC=plataforma/humo-marcas ACTUALIZAR=1   # (re)grabar un dorado
 task legado:verificar             # pruebas de T9 (ver abajo)
+task legado:ui:up                 # UI del legado (ng serve) y Playwright, después de legado:up (1.ª vez: varios minutos)
+task legado:ui                    # flujos de navegador contra golden/frontend [ESC=frontend/login] [ACTUALIZAR=1]
+task legado:ui:verificar          # cada flujo 2 veces, git del legado limpio y MySQL80 sin escrituras
 task legado:down                  # detener (conserva snapshot y datos); legado:down:volumes los borra
 task test / task lint / task secretos
 ```
@@ -44,6 +47,17 @@ escenarios/<componente>/<nombre>.yaml ──► arnes probar ──► golden/<c
 - **Secretos.** El client id y el secreto OAuth, y las credenciales del `MySQL80` (solo para la verificación), se leen en runtime de `Java-Backend/sisventas-security/src/main/resources/application.properties` y no se escriben en disco. El MySQL del contenedor usa una clave nueva de `.env`. El snapshot (hashes y tokens del legado, P-SEG-11) vive solo en el volumen `sv-legado-snapshot`.
 - **Usuario de prueba.** En la copia restaurada, el hash de `SV_LEGADO_USUARIO_PRUEBA` (por defecto `admin2`, empresa 1) se reemplaza por `bcrypt(SV_LEGADO_CLAVE_PRUEBA)`. El dump original no cambia.
 - **Dorados.** Guardan solo respuestas (estado y cuerpo) y filas de las verificaciones, en JSON con claves ordenadas. Los tokens (`access_token`, `refresh_token`, `jti` y cualquier JWT) se reemplazan siempre por `<TOKEN>`. Cada escenario agrega sus reglas en `normalizar`. Si el resultado contiene la clave de prueba, su hash de preparación, el secreto del cliente o un token, la ejecución falla.
+
+## Flujos de UI (`14-frontend` T1)
+
+Un escenario de `escenarios/frontend/` lleva `ui: true` y un flujo de Playwright con el mismo nombre (`<nombre>.mjs`). El arnés restaura y prepara la copia igual que en los demás, corre el flujo y añade las verificaciones SQL. `task legado:test` no los incluye.
+
+- **Servicios** (perfil `ui`, sin puertos publicados). `legado-frontend`: `ng serve` con el código del legado montado en solo lectura; la imagen solo lleva `node_modules`, porque la red interna no tiene internet. `playwright`: Chromium con `--host-resolver-rules`, que lleva `localhost:4200` y `localhost:8020` (fijo en `environment.ts`) a los contenedores.
+- **Dorado** (`golden/frontend/<nombre>.json`). Por paso: ruta, peticiones al backend (método, ruta, estado), avisos, descargas, errores de consola y los valores de pantalla que el flujo observa. La fecha de hoy queda como `<HOY>`.
+- **Capturas** (`golden/frontend/capturas/<nombre>/`). Referencia visual: se reemplazan con `ACTUALIZAR=1` y no se comparan.
+- **Trazas** (`tmp/frontend/<nombre>/traza.zip`, se abren con `npx playwright show-trace`). Llevan la clave de prueba, los tokens y el secreto del cliente OAuth: no van a git ni se comparten.
+- **Un flujo a la vez.** Comparten BD y usuario, y dos logins simultáneos del mismo usuario lo dejan sin acceso en el legado.
+- **Resultado:** [`escenarios/frontend/COMPORTAMIENTOS.md`](escenarios/frontend/COMPORTAMIENTOS.md), qué preservar y qué corregir en la v2.
 
 ## Formato de escenario
 
