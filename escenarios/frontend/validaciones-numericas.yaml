@@ -14,6 +14,6 @@ referencias:
   - 'Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:2547-2589'
 decision_v2: >-
   Preservar L3 (2 decimales, solo números). Corregir D20: validar el valor del formulario, no solo las teclas, y aceptar el
-  formato es-PE. Propuesta (P-FE-30): nunca mostrar un valor distinto del que se envía.
+  formato es-PE. Corregir también (P-FE-30, R310): nunca mostrar un valor distinto del que se envía.
 preparacion:
   - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}

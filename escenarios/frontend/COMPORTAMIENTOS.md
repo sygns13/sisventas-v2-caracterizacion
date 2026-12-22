@@ -4,7 +4,7 @@ Resultado de `14-frontend` T1. La evidencia es el dorado de cada flujo (`golden/
 paréntesis) y sus capturas (`golden/frontend/capturas/<flujo>/`).
 
 - **Referencia**: L1–L5 en `14-frontend/requirements.md` §3; D1–D20 en `00-evaluacion/frontend.md` §7.
-- **Corregir (propuesta)**: defecto nuevo, fuera de D1–D20. Lo decide el usuario en la revisión (P-FE-30).
+- **Corregir: defectos nuevos**: fuera de D1–D20. El usuario decidió corregirlos todos en la v2 (P-FE-30, R310).
 
 Flujos: `login`, `venta-boleta-teclado-lector` (boleta), `venta-nota-venta` (NV), `compra-con-lote` (compra),
 `caja-apertura-cierre` (caja), `exportar-reporte` (reporte), `validaciones-numericas` (validaciones).
@@ -42,9 +42,9 @@ Flujos: `login`, `venta-boleta-teclado-lector` (boleta), `venta-nota-venta` (NV)
 | C9 | La diferencia de apertura se cuenta dos veces en el cierre (75.00 en vez de 57.00) | caja (`cerrar-caja`) | P-CAJ-06 (R287) |
 | C10 | La letra de serie rechaza ñ y tildes, y no filtra lo que se envía | validaciones (`letra-de-serie`) | D20; H-FE-08 |
 
-## Corregir (propuesta, P-FE-30)
+## Corregir: defectos nuevos (P-FE-30, R310)
 
-| # | Defecto nuevo | Evidencia | Propuesta para la v2 |
+| # | Defecto nuevo | Evidencia | v2 |
 |---|---|---|---|
 | N1 | **Dos lecturas seguidas del lector se pierden.** Si la segunda llega antes de la respuesta de la primera, los códigos se juntan en uno inexistente y se crean dos ventas vacías | NV (`dos-lecturas-seguidas`) | Limpiar el campo al leer, encolar las lecturas y crear un solo borrador |
 | N2 | **La pantalla muestra un valor y envía otro.** `appSoloNumeros` corrige solo lo visible: "12.345" se ve "12.34" y se envía "12.345"; "12a" se ve "12" y se envía "12a" | validaciones (`precio-de-producto`, `numero-de-comprobante`) | El campo muestra siempre el valor del formulario |

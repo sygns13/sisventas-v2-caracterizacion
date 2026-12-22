@@ -11,7 +11,7 @@ referencias:
   - 'Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:586-640 (iniciarVentaT2), 1364-1424'
   - 'reportes/plantillas-dentro-del-jar; P-REP-03'
 decision_v2: >-
-  Corregir: ticket pendiente con reintento, sin bloquear la siguiente venta (H-FE-07). Propuesta (P-FE-30): encolar las
+  Corregir: ticket pendiente con reintento, sin bloquear la siguiente venta (H-FE-07). También (P-FE-30, R310): encolar las
   lecturas del lector y crear un solo borrador.
 preparacion:
   - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}

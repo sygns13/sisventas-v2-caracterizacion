@@ -15,7 +15,7 @@ referencias:
   - 'reportes/plantillas-dentro-del-jar; inventario/venta-lote-vencido-menor-orden'
 decision_v2: >-
   Preservar L1 y L2: foco, lectura con Enter, acumulación, impresión al cobrar y venta en blanco. Corregir D18. Los
-  defectos nuevos, en COMPORTAMIENTOS.md (P-FE-30).
+  defectos nuevos, en COMPORTAMIENTOS.md: se corrigen (P-FE-30, R310).
 preparacion:
   - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
 verificaciones:
