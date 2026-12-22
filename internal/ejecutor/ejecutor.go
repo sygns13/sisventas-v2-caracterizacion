@@ -37,8 +37,14 @@ type Documentos interface {
 	TextoPDF(ctx context.Context, pdf []byte) (string, error)
 }
 
+// Navegador corre el flujo de Playwright de un escenario `ui` y devuelve lo que registró (JSON).
+type Navegador interface {
+	Flujo(ctx context.Context, nombre, usuario, clave string) ([]byte, error)
+}
+
 // Ejecutor de escenarios.
 type Ejecutor struct {
+	Navegador     Navegador  // nil: un escenario `ui` es un error
 	Documentos    Documentos // nil: un PDF es un error
 	URLBase       string
 	Cliente       legado.Cliente
@@ -85,6 +91,11 @@ func (x *Ejecutor) Correr(ctx context.Context, e *escenario.Escenario) (Salida, 
 	}
 
 	res := dorado.Resultado{Escenario: e.ID}
+	if e.UI {
+		if res.UI, err = x.flujo(ctx, e, reglas); err != nil {
+			return Salida{}, err
+		}
+	}
 	for _, p := range e.Pasos {
 		estado, cuerpo, err := x.paso(ctx, p, vars, token)
 		if err != nil {
@@ -127,6 +138,25 @@ func (x *Ejecutor) Correr(ctx context.Context, e *escenario.Escenario) (Salida, 
 		return Salida{}, fmt.Errorf("escenario %s: %w", e.ID, err)
 	}
 	return Salida{JSON: b, Sensibles: sensibles}, nil
+}
+
+// flujo corre el escenario en el navegador, con el legado ya restaurado y preparado.
+func (x *Ejecutor) flujo(ctx context.Context, e *escenario.Escenario, r normalizar.Reglas) (any, error) {
+	if x.Navegador == nil {
+		return nil, errors.New("escenario ui sin navegador")
+	}
+	// El primer token por el gateway espera a que Zuul y security terminen de arrancar.
+	if _, err := x.Token(ctx); err != nil {
+		return nil, err
+	}
+	b, err := x.Navegador.Flujo(ctx, e.Nombre, x.UsuarioPrueba, x.ClavePrueba)
+	if err != nil {
+		return nil, fmt.Errorf("flujo %s: %w", e.Nombre, err)
+	}
+	if !json.Valid(b) {
+		return nil, fmt.Errorf("flujo %s: la salida no es JSON", e.Nombre)
+	}
+	return r.Cuerpo(b), nil
 }
 
 // normalizado devuelve el cuerpo para el dorado. Los PDF se guardan como texto y los XLSX como CSV: los

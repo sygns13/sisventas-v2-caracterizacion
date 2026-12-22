@@ -1,0 +1,16 @@
+# 14-frontend T1, flujo 5: exportar un reporte y qué se ve cuando falla.
+nombre: exportar-reporte
+ui: true
+descripcion: >-
+  Ventas detalladas abre con la fecha de hoy y pide el listado dos veces. Cada filtro busca al cambiar. Una fecha
+  incompleta se borra y avisa. Excel y PDF se descargan con nombre fijo, sin el rango, y cada descarga deja un enlace oculto
+  en la página. En Marcas el PDF da 500 (plantilla dentro del JAR): solo un "Error Interno" genérico.
+referencias:
+  - '14-frontend/tasks.md T1 (flujo 5); requirements.md L5, H-FE-07'
+  - '.specs/00-evaluacion/frontend.md §7 D18'
+  - 'Angular-Frontend/src/app/paginas/reporte/ventasdetalladas/ventasdetalladas.component.ts:1239-1298'
+  - 'reportes/ventas-detallado; reportes/plantillas-dentro-del-jar'
+decision_v2: >-
+  Preservar L5 (PDF y Excel desde la pantalla). Corregir D18 y usar el nombre de Content-Disposition (H-FE-07).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}

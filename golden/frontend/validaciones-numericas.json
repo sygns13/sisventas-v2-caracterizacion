@@ -1,0 +1,400 @@
+{
+  "escenario": "frontend/validaciones-numericas",
+  "ui": [
+    {
+      "observado": {
+        "-5": {
+          "pegado": {
+            "modelo": "-5",
+            "pantalla": "5"
+          },
+          "tecleado": {
+            "modelo": "5",
+            "pantalla": "5"
+          }
+        },
+        ".5": {
+          "pegado": {
+            "modelo": ".5",
+            "pantalla": ".5"
+          },
+          "tecleado": {
+            "modelo": ".5",
+            "pantalla": ".5"
+          }
+        },
+        "007": {
+          "pegado": {
+            "modelo": "007",
+            "pantalla": "007"
+          },
+          "tecleado": {
+            "modelo": "007",
+            "pantalla": "007"
+          }
+        },
+        "1,50": {
+          "pegado": {
+            "modelo": "1,50",
+            "pantalla": "150"
+          },
+          "tecleado": {
+            "modelo": "150",
+            "pantalla": "150"
+          }
+        },
+        "1.2.3": {
+          "pegado": {
+            "modelo": "1.2.3",
+            "pantalla": "1.2"
+          },
+          "tecleado": {
+            "modelo": "1.23",
+            "pantalla": "1.23"
+          }
+        },
+        "12.34": {
+          "pegado": {
+            "modelo": "12.34",
+            "pantalla": "12.34"
+          },
+          "tecleado": {
+            "modelo": "12.34",
+            "pantalla": "12.34"
+          }
+        },
+        "12.345": {
+          "pegado": {
+            "modelo": "12.345",
+            "pantalla": "12.34"
+          },
+          "tecleado": {
+            "modelo": "12.345",
+            "pantalla": "12.34"
+          }
+        },
+        "12a": {
+          "pegado": {
+            "modelo": "12a",
+            "pantalla": "12"
+          },
+          "tecleado": {
+            "modelo": "12a",
+            "pantalla": "12"
+          }
+        },
+        "1e3": {
+          "pegado": {
+            "modelo": "1e3",
+            "pantalla": "13"
+          },
+          "tecleado": {
+            "modelo": "13",
+            "pantalla": "13"
+          }
+        },
+        "abc": {
+          "pegado": {
+            "modelo": "abc",
+            "pantalla": ""
+          },
+          "tecleado": {
+            "modelo": "c",
+            "pantalla": ""
+          }
+        }
+      },
+      "paso": "precio-de-producto",
+      "ruta": "/almacen/productos"
+    },
+    {
+      "observado": {
+        "-5": {
+          "pegado": {
+            "modelo": "-5",
+            "pantalla": "5"
+          },
+          "tecleado": {
+            "modelo": "5",
+            "pantalla": "5"
+          }
+        },
+        "007": {
+          "pegado": {
+            "modelo": "007",
+            "pantalla": "007"
+          },
+          "tecleado": {
+            "modelo": "007",
+            "pantalla": "007"
+          }
+        },
+        "1.5": {
+          "pegado": {
+            "modelo": "1.5",
+            "pantalla": "15"
+          },
+          "tecleado": {
+            "modelo": "15",
+            "pantalla": "15"
+          }
+        },
+        "12": {
+          "pegado": {
+            "modelo": "12",
+            "pantalla": "12"
+          },
+          "tecleado": {
+            "modelo": "12",
+            "pantalla": "12"
+          }
+        },
+        "12a": {
+          "pegado": {
+            "modelo": "12a",
+            "pantalla": "12"
+          },
+          "tecleado": {
+            "modelo": "12a",
+            "pantalla": "12"
+          }
+        }
+      },
+      "paso": "numero-de-comprobante",
+      "ruta": "/configs/init-comprobantes"
+    },
+    {
+      "observado": {
+        "1": {
+          "pegado": {
+            "modelo": "1",
+            "pantalla": ""
+          },
+          "tecleado": {
+            "modelo": "1",
+            "pantalla": ""
+          }
+        },
+        "b": {
+          "pegado": {
+            "modelo": "b",
+            "pantalla": "B"
+          },
+          "tecleado": {
+            "modelo": "b",
+            "pantalla": "B"
+          }
+        },
+        "á": {
+          "pegado": {
+            "modelo": "á",
+            "pantalla": ""
+          },
+          "tecleado": {
+            "modelo": "á",
+            "pantalla": ""
+          }
+        },
+        "ñ": {
+          "pegado": {
+            "modelo": "ñ",
+            "pantalla": ""
+          },
+          "tecleado": {
+            "modelo": "ñ",
+            "pantalla": ""
+          }
+        }
+      },
+      "paso": "letra-de-serie",
+      "ruta": "/configs/init-comprobantes"
+    },
+    {
+      "observado": {
+        "-5": {
+          "pegado": {
+            "modelo": "-5",
+            "pantalla": "-5"
+          },
+          "tecleado": {
+            "modelo": "5",
+            "pantalla": "5"
+          }
+        },
+        "007": {
+          "pegado": {
+            "modelo": "007",
+            "pantalla": "007"
+          },
+          "tecleado": {
+            "modelo": "007",
+            "pantalla": "007"
+          }
+        },
+        "1.5": {
+          "pegado": {
+            "modelo": "1.5",
+            "pantalla": "1.5"
+          },
+          "tecleado": {
+            "modelo": "15",
+            "pantalla": "15"
+          }
+        },
+        "12": {
+          "pegado": {
+            "modelo": "12",
+            "pantalla": "12"
+          },
+          "tecleado": {
+            "modelo": "12",
+            "pantalla": "12"
+          }
+        },
+        "12a": {
+          "pegado": {
+            "modelo": "12a",
+            "pantalla": "12a"
+          },
+          "tecleado": {
+            "modelo": "12",
+            "pantalla": "12"
+          }
+        }
+      },
+      "paso": "cantidad-de-venta",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "mensajes": [
+        "error: Aviso: Ingrese un valor numérico de descuento porcentual: entre 0 a 100"
+      ],
+      "observado": {
+        "descuento": "150",
+        "total": ""
+      },
+      "paso": "descuento-fuera-de-rango",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "comprobante": "Factura",
+        "foco": "montoVuelto",
+        "metodo": "Efectivo",
+        "modelo": "10a",
+        "recibido": "10",
+        "serie": "FA01",
+        "total": "7.00",
+        "vuelto": "NaN"
+      },
+      "paso": "importe-recibido-con-letra",
+      "ruta": "/ventas/venta"
+    },
+    {
+      "observado": {
+        "-5": {
+          "pegado": {
+            "modelo": "-5",
+            "pantalla": "-5"
+          },
+          "tecleado": {
+            "modelo": "5",
+            "pantalla": "5"
+          }
+        },
+        ".5": {
+          "pegado": {
+            "modelo": ".5",
+            "pantalla": ".5"
+          },
+          "tecleado": {
+            "modelo": ".5",
+            "pantalla": ".5"
+          }
+        },
+        "007": {
+          "pegado": {
+            "modelo": "007",
+            "pantalla": "007"
+          },
+          "tecleado": {
+            "modelo": "007",
+            "pantalla": "007"
+          }
+        },
+        "1,50": {
+          "pegado": {
+            "modelo": "1,50",
+            "pantalla": "1,50"
+          },
+          "tecleado": {
+            "modelo": "150",
+            "pantalla": "150"
+          }
+        },
+        "1.2.3": {
+          "pegado": {
+            "modelo": "1.2.3",
+            "pantalla": "1.2.3"
+          },
+          "tecleado": {
+            "modelo": "1.2.3",
+            "pantalla": "1.2.3"
+          }
+        },
+        "12.34": {
+          "pegado": {
+            "modelo": "12.34",
+            "pantalla": "12.34"
+          },
+          "tecleado": {
+            "modelo": "12.34",
+            "pantalla": "12.34"
+          }
+        },
+        "12.345": {
+          "pegado": {
+            "modelo": "12.345",
+            "pantalla": "12.345"
+          },
+          "tecleado": {
+            "modelo": "12.345",
+            "pantalla": "12.345"
+          }
+        },
+        "12a": {
+          "pegado": {
+            "modelo": "12a",
+            "pantalla": "12a"
+          },
+          "tecleado": {
+            "modelo": "12",
+            "pantalla": "12"
+          }
+        },
+        "1e3": {
+          "pegado": {
+            "modelo": "1e3",
+            "pantalla": "1e3"
+          },
+          "tecleado": {
+            "modelo": "13",
+            "pantalla": "13"
+          }
+        },
+        "abc": {
+          "pegado": {
+            "modelo": "abc",
+            "pantalla": "abc"
+          },
+          "tecleado": {
+            "modelo": "",
+            "pantalla": ""
+          }
+        }
+      },
+      "paso": "costo-de-compra",
+      "ruta": "/compras/compra"
+    }
+  ]
+}

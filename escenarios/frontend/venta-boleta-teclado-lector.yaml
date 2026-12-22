@@ -1,0 +1,28 @@
+# 14-frontend T1, flujo 2: venta completa con teclado y lector, boleta.
+nombre: venta-boleta-teclado-lector
+ui: true
+descripcion: >-
+  El foco inicial está en "Agregar Productos por Código": el lector escribe y termina en Enter. Cada lectura suma 1 a la
+  línea del mismo producto, limpia el campo y conserva el foco. Un código inexistente avisa, deja el texto y crea
+  igual la venta. Un producto con lotes toma el de menor orden, vencido en 2022, sin avisar. Cobrar abre con el foco en el
+  importe recibido y Factura elegida; acepta menos que el total (vuelto -25.00) y Enter no confirma. Al confirmar se
+  descarga BoletaVenta.pdf y queda una venta en blanco con el foco en el código. El ticket se pide al backend
+  descomprimido: ver venta-nota-venta para lo que pasa con el JAR.
+referencias:
+  - '14-frontend/tasks.md T1 (flujo 2); requirements.md L1, L2, H-FE-05; design.md §5'
+  - '.specs/00-evaluacion/frontend.md §7 D8, D18'
+  - 'Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:1364-1424, 2238-2268, 2420-2545'
+  - 'reportes/plantillas-dentro-del-jar; inventario/venta-lote-vencido-menor-orden'
+decision_v2: >-
+  Preservar L1 y L2: foco, lectura con Enter, acumulación, impresión al cobrar y venta en blanco. Corregir D18. Los
+  defectos nuevos, en COMPORTAMIENTOS.md (P-FE-30).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+verificaciones:
+  - nombre: venta
+    sql: SELECT id, numero_venta, estado, pagado, total_monto, cliente_id FROM ventas WHERE id > 462 ORDER BY id
+  - nombre: lineas
+    sql: >-
+      SELECT venta_id, producto_id, cantidad, precio_total, lote_id FROM detalle_ventas WHERE venta_id > 462 ORDER BY id
+  - nombre: cobro   # recibido 50, importe 45: el vuelto no se guarda
+    sql: SELECT venta_id, importe FROM cobro_ventas WHERE venta_id > 462 ORDER BY id

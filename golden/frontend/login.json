@@ -1,0 +1,170 @@
+{
+  "escenario": "frontend/login",
+  "ui": [
+    {
+      "observado": {
+        "foco": null,
+        "sesion": []
+      },
+      "paso": "ruta-protegida-sin-sesion",
+      "ruta": "/login"
+    },
+    {
+      "errores": [
+        "ERROR HttpErrorResponse"
+      ],
+      "mensajes": [
+        "error: Advertencia: No se enviaron los datos correctamente"
+      ],
+      "observado": {
+        "claveSeConserva": true,
+        "sesion": [],
+        "tarjetaDeError": 0
+      },
+      "paso": "clave-incorrecta",
+      "peticiones": [
+        {
+          "estado": 400,
+          "metodo": "POST",
+          "ruta": "/api/security/oauth/token"
+        }
+      ],
+      "ruta": "/login"
+    },
+    {
+      "errores": [
+        "ERROR HttpErrorResponse"
+      ],
+      "mensajes": [
+        "error: Advertencia: No se enviaron los datos correctamente"
+      ],
+      "observado": {
+        "sesion": []
+      },
+      "paso": "campos-vacios",
+      "peticiones": [
+        {
+          "estado": 400,
+          "metodo": "POST",
+          "ruta": "/api/security/oauth/token"
+        }
+      ],
+      "ruta": "/login"
+    },
+    {
+      "paso": "olvidaste-tu-contrasena",
+      "ruta": "/not-404"
+    },
+    {
+      "observado": {
+        "menu": [
+          "Inicio",
+          "Configuraciones",
+          "Configuraciones",
+          "Gestión de Usuarios",
+          "Config Métodos de Pago",
+          "Iniciar Comprobantes",
+          "Tablas Base",
+          "Gestión de Locales",
+          "Tipos de Productos",
+          "Gestión de Marcas",
+          "Presentaciones de Productos",
+          "Gestión de Unidades",
+          "Almacén",
+          "Catálogo de Productos",
+          "Inventario",
+          "Gestión de Salidas e Ingresos Libres de Productos",
+          "Reporte de de Salidas e Ingresos Libres de Productos",
+          "Productos Bajos de Stock",
+          "productos Vencidos",
+          "Ventas",
+          "Clientes",
+          "Venta de Productos",
+          "Ventas Realizadas",
+          "Cuentas por Cobrar",
+          "Compras",
+          "Proveedores",
+          "Compras a Proveedores",
+          "Compras Realizadas",
+          "Cuentas por Pagar",
+          "Tesorería Sucursal",
+          "Movimientos por Sucursal",
+          "Caja del Día por  Sucursal",
+          "Reportes",
+          "Reporte de Clientes",
+          "Proveedores",
+          "Reporte de Marcas",
+          "Tipos de Productos",
+          "Productos",
+          "Entradas y Salidas Libres",
+          "Compras",
+          "Ventas",
+          "Caja"
+        ],
+        "sesion": [
+          "access_token",
+          "refresh_token"
+        ]
+      },
+      "paso": "login-con-enter",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/configs/cajas_enabled"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/security/oauth/token"
+        }
+      ],
+      "ruta": "/principal",
+      "tokensEnConsola": 1
+    },
+    {
+      "observado": {
+        "sesion": [
+          "access_token",
+          "refresh_token"
+        ]
+      },
+      "paso": "recargar-conserva-la-sesion",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/configs/cajas_enabled"
+        }
+      ],
+      "ruta": "/principal"
+    },
+    {
+      "observado": {
+        "enlaces": 0,
+        "tarjetas": "Ventas 6401420 Completed Caja $57K$9,640 Income Clientes 857225402 Registered Facturación 80585 Responded Ventas Diarias"
+      },
+      "paso": "inicio",
+      "ruta": "/principal"
+    },
+    {
+      "observado": {
+        "sesion": []
+      },
+      "paso": "cerrar-sesion",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/configs/cajas_enabled"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/security/tokens/anular/<TOKEN>"
+        }
+      ],
+      "ruta": "/login"
+    }
+  ]
+}

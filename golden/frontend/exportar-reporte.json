@@ -1,0 +1,169 @@
+{
+  "escenario": "frontend/exportar-reporte",
+  "ui": [
+    {
+      "observado": {
+        "desde": "<HOY>",
+        "hasta": "<HOY>"
+      },
+      "paso": "abrir",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/clientes?page=0&size=10&buscar="
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/configs/cajas_enabled"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/detalleunidadproducto/almacens"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/productos?page=0&size=10&buscar=undefined"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/tipocomprobantes/listar-all"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/users/listar_all"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/get_ventas_detallado?page=0&size=10"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/get_ventas_detallado?page=0&size=10"
+        }
+      ],
+      "ruta": "/reporte/ventas-detalladas"
+    },
+    {
+      "mensajes": [
+        "error: Alerta: La fecha de Inicio indicada no corresponde a una fecha válida, por favor ingrese una fecha correcta",
+        "error: Alerta: La fecha de Inicio indicada no corresponde a una fecha válida, por favor ingrese una fecha correcta"
+      ],
+      "observado": {
+        "desde": "",
+        "hasta": "<HOY>"
+      },
+      "paso": "fecha-incompleta",
+      "ruta": "/reporte/ventas-detalladas"
+    },
+    {
+      "observado": {
+        "desde": "14/12/2025",
+        "filas": 5,
+        "hasta": "15/12/2025"
+      },
+      "paso": "rango-con-ventas",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/get_ventas_detallado?page=0&size=10"
+        },
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/ventas/get_ventas_detallado?page=0&size=10"
+        }
+      ],
+      "ruta": "/reporte/ventas-detalladas"
+    },
+    {
+      "descargas": [
+        {
+          "archivo": "VentasDetalladas.xlsx",
+          "formato": "xlsx"
+        }
+      ],
+      "observado": {
+        "enlacesSinQuitar": 1
+      },
+      "paso": "exportar-excel",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/venta_report/detallada/export-xls"
+        }
+      ],
+      "ruta": "/reporte/ventas-detalladas"
+    },
+    {
+      "descargas": [
+        {
+          "archivo": "VentasDetalladas.pdf",
+          "formato": "pdf"
+        }
+      ],
+      "observado": {
+        "enlacesSinQuitar": 2
+      },
+      "paso": "exportar-pdf",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "POST",
+          "ruta": "/api/backend/venta_report/detallada/export-pdf"
+        }
+      ],
+      "ruta": "/reporte/ventas-detalladas"
+    },
+    {
+      "paso": "abrir-marcas",
+      "peticiones": [
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/configs/cajas_enabled"
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/marcas?page=0&size=10&buscar="
+        },
+        {
+          "estado": 200,
+          "metodo": "GET",
+          "ruta": "/api/backend/marcas?page=0&size=10&buscar="
+        }
+      ],
+      "ruta": "/reporte/marcas"
+    },
+    {
+      "errores": [
+        "ERROR HttpErrorResponse"
+      ],
+      "mensajes": [
+        "error: Error Interno: Error del servidor, pruebe nuevamente, si continúa por favor comuníquese con el administrador"
+      ],
+      "observado": {
+        "enlacesSinQuitar": 0
+      },
+      "paso": "exportar-pdf-que-falla",
+      "peticiones": [
+        {
+          "estado": 500,
+          "metodo": "GET",
+          "ruta": "/api/backend/marca_reportes/export-pdf"
+        }
+      ],
+      "ruta": "/reporte/marcas"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# 14-frontend T1, flujo 3: compra de un producto con lote y vencimiento.
+nombre: compra-con-lote
+ui: true
+descripcion: >-
+  No hay entrada por código: el producto se busca y se elige con doble clic. Elegir al proveedor ya crea la compra. El lote
+  se escribe a mano; una fecha imposible (31/02/2030) avisa y no agrega. Al registrar vienen elegidos "Actualizar
+  Stocks: Si" y "Facturado: Si". Al confirmar se descarga ReporteCompra.pdf (backend descomprimido) y queda una
+  compra en blanco.
+referencias:
+  - '14-frontend/tasks.md T1 (flujo 3)'
+  - 'Angular-Frontend/src/app/paginas/compras/entradastock/entradastock.component.ts:761-795, 1063-1160, 1839-2045'
+  - 'inventario/compra-actualizar-sube-stock; reportes/ticket-compra'
+decision_v2: >-
+  Preservar lote y vencimiento en la línea y el comprobante al registrar. La recepción es un paso aparte (08-compras).
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+verificaciones:
+  - nombre: compra
+    sql: SELECT id, estado, facturado, actualizado, total_monto, proveedor_id FROM entrada_stocks WHERE id > 75 ORDER BY id
+  - nombre: lote
+    sql: SELECT nombre, cantidad, fecha_vencimiento, activo_vencimiento, orden, activo FROM lotes WHERE nombre = 'sv-lote-ui'
+  - nombre: stock   # 110 + 12
+    sql: SELECT cantidad FROM stocks WHERE producto_id = 20 AND almacen_id = 1

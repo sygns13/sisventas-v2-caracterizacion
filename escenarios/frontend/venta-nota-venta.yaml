@@ -1,0 +1,22 @@
+# 14-frontend T1, flujo 2 (variante): nota de venta, ticket que falla y dos lecturas seguidas.
+nombre: venta-nota-venta
+ui: true
+descripcion: >-
+  Nota de venta sin elegir cliente (el backend asigna el genérico). Con el JAR normal el ticket da 500: aparecen a la vez
+  "Cobrado Exitosamente" y "Error Interno", la venta queda cobrada y la pantalla pasa a otra venta sin ofrecer
+  reimprimir. Después, dos lecturas seguidas antes de la primera respuesta (aquí demorada 1.5 s): se crean dos ventas,
+  los dos códigos se juntan en uno que no existe y no se agrega ningún producto.
+referencias:
+  - '14-frontend/tasks.md T1 (flujo 2); requirements.md L1, L2, H-FE-05, H-FE-07, FE-NF3'
+  - 'Angular-Frontend/src/app/paginas/ventas/venta/venta.component.ts:586-640 (iniciarVentaT2), 1364-1424'
+  - 'reportes/plantillas-dentro-del-jar; P-REP-03'
+decision_v2: >-
+  Corregir: ticket pendiente con reintento, sin bloquear la siguiente venta (H-FE-07). Propuesta (P-FE-30): encolar las
+  lecturas del lector y crear un solo borrador.
+preparacion:
+  - {nombre: datos-sinteticos, archivo: reportes/datos-sinteticos.sql}
+verificaciones:
+  - nombre: ventas   # 464 y 465: las dos ventas vacías de las lecturas seguidas
+    sql: SELECT id, numero_venta, estado, pagado, total_monto, cliente_id FROM ventas WHERE id > 462 ORDER BY id
+  - nombre: lineas
+    sql: SELECT venta_id, producto_id, cantidad FROM detalle_ventas WHERE venta_id > 462 ORDER BY id
